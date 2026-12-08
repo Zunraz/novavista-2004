@@ -1,0 +1,81 @@
+.first-case-coach {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  background: #e9f2fb;
+  color: #173a56;
+  border-bottom: 1px solid #aebed4;
+  text-align: left;
+}
+.first-case-coach[hidden] { display: none; }
+.coach-copy { flex: 1; min-width: 0; }
+.coach-copy b { display: block; font-size: 12px; }
+.coach-copy p { margin-top: 3px; font-size: 11px; line-height: 1.4; }
+.coach-close {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: #355877;
+  width: 25px;
+  min-height: 25px;
+  font-size: 17px;
+  cursor: pointer;
+}
+.coach-close:hover { background: #d3e2f5; }
+.coach-action { flex: none; min-height: 26px; }
+.coach-desktop {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: min(390px, calc(100% - 36px));
+  flex-wrap: wrap;
+  border: 1px solid #99b5cf;
+  border-radius: 6px;
+  box-shadow: 0 5px 16px #13274457;
+  pointer-events: auto;
+}
+.coach-desktop .coach-action { margin-left: 34px; order: 2; }
+.coach-desktop .coach-copy { flex-basis: calc(100% - 80px); }
+.coach-desktop .coach-close { align-self: flex-start; }
+.desktop-icon > .icon { width: 36px; height: 36px; }
+.desktop-icon:focus-visible { background: #173a627f; }
+.net-contracts > .net-top, .net-contracts > .net-console-wrap { display: none; }
+.ctf-flash, .web-devtools:not(.hidden), .first-case-coach { animation: nova-feedback 150ms ease-out both; }
+@keyframes nova-feedback { from { opacity: .65; } to { opacity: 1; } }
+#start-menu:not(.hidden) { animation: nova-feedback 120ms ease-out both; }
+.tb-btn, .start-btn, .xp-btn, .desktop-icon { transition: filter 100ms ease-out, background-color 100ms ease-out; }
+@media (max-width: 640px) {
+  #quicklaunch { display: none; }
+  #tray-clock { white-space: nowrap; }
+  #windows-layer .window {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0;
+    min-height: 0;
+  }
+  #windows-layer .win-resize, #windows-layer .wc-max { display: none; }
+  .era-nova #windows-layer { bottom: 56px; }
+  .web-toolbar { flex-wrap: wrap; }
+  .web-toolbar .web-addr { min-width: 100px; }
+  .web-favs { overflow: auto; }
+  .web-fav { flex: none; }
+  .net-root { flex: 1; min-height: 0; height: auto; }
+  .ctf-layout { flex-direction: column; }
+  .ctf-board { flex: 0 1 32%; border-right: 0; border-bottom: 1px solid #718398; }
+  .ctf-layout-active .ctf-board { display: none; }
+  .ctf-right { min-height: 0; }
+  .ctf-hub-head { flex-wrap: wrap; }
+  .ctf-nav button { padding-left: 7px; padding-right: 7px; }
+  .first-case-coach { gap: 6px; flex-wrap: wrap; }
+  .first-case-coach .coach-copy { flex-basis: calc(100% - 75px); }
+  .first-case-coach .coach-action { margin-left: 30px; order: 2; }
+  .coach-desktop { top: auto; bottom: 12px; }
+  #desktop-icons:has(.coach-desktop:not([hidden])) > .mission-guide { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctf-flash, .web-devtools:not(.hidden), .first-case-coach, #start-menu:not(.hidden) { animation: none; }
+  .tb-btn, .start-btn, .xp-btn, .desktop-icon { transition: none; }
+}

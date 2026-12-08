@@ -20,7 +20,7 @@
         '¿has visto el nuevo fondo de pantalla de MyNova? es la caña',
         'te escribo desde el ciber. el teclado huele a cola...',
         'oye oye, ¿me pasas 2 $? luego te los devuelvo, prometido',
-        'has probado el CTF de inspeccionar la web?? mira los comentarios HTML!!',
+        'has abierto el expediente de NovaCorp?? en los comentarios HTML a veces quedan notas!!',
         'k tal tu botnet?? yo no tengo ni uno :('
       ],
       gift: 2
@@ -63,7 +63,7 @@
       replies: [
         'NovaCoins a 12 $, ¡COMPRA YA! (no es consejo financiero)',
         'he minado 3 NovaCoins esta noche. la granja de bots se paga sola',
-        'los CTF secundarios dan fama y pasta. 100% real no fake',
+        'los encargos secundarios dan fama y pasta. 100% real no fake',
         'el precio sube y baja. compra barato, vende caro, repite',
         'no me hagas caso, soy un meme andante'
       ],

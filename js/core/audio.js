@@ -66,7 +66,11 @@
       tone(1046.5, 0.12, 'sine', 0.16); tone(783.99, 0.12, 'sine', 0.16, 0.12);
       tone(659.25, 0.12, 'sine', 0.16, 0.24); tone(523.25, 0.4, 'sine', 0.16, 0.36);
     },
-    bootBeep: function () { tone(880, 0.05, 'square', 0.06); }
+    bootBeep: function () { tone(880, 0.05, 'square', 0.06); },
+    eraBoot: function (id) {
+      var notes = { aero: [392, 523.25, 659.25, 880], metro: [261.63, 392, 523.25, 698.46], nova: [329.63, 493.88, 739.99, 987.77] }[id] || [523.25, 659.25];
+      notes.forEach(function (note, index) { tone(note, index === notes.length - 1 ? 0.42 : 0.18, id === 'metro' ? 'triangle' : 'sine', 0.12, index * 0.15); });
+    }
   };
 
   NS.Audio = S;

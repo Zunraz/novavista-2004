@@ -329,9 +329,15 @@ ok(!State.claimAchievement('a-boss5').ok, 'logro incompleto no se puede reclamar
 /* ================= épocas e historia ================= */
 console.log('épocas e historia');
 var eraState = State.get();
-eraState.currencies.cash = 25000;
+var aeroMemory = State.hardwareForEra(1);
+eraState.currencies.cash = 25000 + aeroMemory.price;
 eraState.currencies.novaCoins = 10;
 eraState.currencies.level = 8;
+eq(State.upgradeEra().why, 'hardware', 'Aero exige memoria compatible');
+ok(State.orderHardware(aeroMemory.id) && !State.orderHardware(aeroMemory.id), 'se cobra un único pedido por componente');
+eq(State.upgradeEra().why, 'hardware', 'un pedido entregado todavía no cuenta');
+ok(State.installHardware(aeroMemory.id), 'se monta la memoria entregada');
+eq(State.maxEnergy(), 15, 'la memoria instalada aumenta la energía máxima');
 var eraResult = State.upgradeEra();
 ok(eraResult.ok && State.get().meta.era === 1, 'actualización a Aero');
 eq(State.get().currencies.cash, 0, 'la época cobra su coste en dinero');

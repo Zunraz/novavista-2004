@@ -6,6 +6,58 @@
   try { lang = localStorage.getItem('novavista.language') === 'en' ? 'en' : 'es'; } catch (e) {}
 
   var D = {
+    'Abrir el registro de RED-NOVA':'Open the RED-NOVA directory',
+    'Adjunta solo las fuentes que justifiquen tu respuesta. Archivos adjuntos:':'Attach only the records that support your findings. Attached files:',
+    'Referencia o nombre del responsable':'Reference or authorized person',
+    'La referencia coincide, pero falta al menos un documento que la justifique. Adjunta las fuentes desde el archivo.':'The reference matches, but at least one supporting record is missing. Attach the sources from the archive.',
+    'Leer hoja de custodia':'Read the custody sheet',
+    'Reinvestigar expediente':'Reinvestigate case',
+    'Revisión del expediente completada.':'Case review complete.',
+    'Lee tu primer encargo en':'Read your first case in',
+    'Investiga en':'Investigate in',
+    'Entrega la evidencia en':'Submit your evidence in',
+    'Leer el correo':'Read the mail',
+    'Investigaciones':'Investigations',
+    'NovaOps — Investigaciones':'NovaOps — Investigations',
+    'Expedientes abiertos':'Open cases',
+    'Leer correo del cliente':'Read client mail',
+    'Consultar parte de cabina':'Read the studio log',
+    'Abrir catálogo de moldes':'Open the template catalog',
+    'Identifica la emisión de NullPointer':'Identify NullPointer’s broadcast',
+    'Lee el parte de cabina, elige una toma y ajusta el dial hasta reconocer el indicativo. Entrega la frase que lo sigue.':'Read the studio log, choose a recording and adjust the dial until you recognize the call sign. Submit the phrase after it.',
+    'Identifica el molde compartido':'Identify the shared template',
+    'Cruza la ficha descargada con el catálogo de moldes. Entrega el identificador de la única fila que coincide en serie, revisión y lote.':'Compare the downloaded report with the template catalog. Submit the ID of the only row that matches series, revision and batch.',
+    'Guarda la ficha y descarga wordlist.txt para adjuntar ambas fuentes al informe.':'Save the report and download wordlist.txt to include both sources in your findings.',
+    'Accede al respaldo':'Access the backup',
+    'Lee el banner de NovaFTP. La clave une PROJECT en minúsculas y YEAR con dos cifras, sin espacios. Después de entrar, usa LS para listar los archivos y GET para descargar el informe.':'Read the NovaFTP banner. Join lowercase PROJECT and two-digit YEAR with no spaces. After logging in, use LS to list the files and GET to download the report.',
+    'Abre role.txt en Mis Archivos. Copia el texto que aparece después de FLAG= y entrégalo en NovaOps.':'Open role.txt in My Files. Copy the text after FLAG= and submit it in NovaOps.',
+    'Lee role.txt':'Read role.txt',
+    'Abrir NovaOps':'Open NovaOps',
+    'Explorar el escritorio':'Explore the desktop',
+    'Ver actualización':'View update',
+    'Ver siguiente caso':'View next case',
+    'Abrir':'Open',
+    'NovaNet conserva páginas que nadie recuerda haber publicado. Tu primer cliente espera una respuesta.':'NovaNet holds pages nobody remembers publishing. Your first client is waiting for an answer.',
+    '① Acepta tu primer caso en':'① Accept your first case in',
+    '② Investiga la web en':'② Investigate the website in',
+    '③ Regresa con la evidencia y sigue el rastro':'③ Return with evidence and follow the trail',
+    'Los adjuntos se guardan en Mis Archivos. NovaLab y la terminal te ayudarán a investigarlos. El Manual queda en el escritorio.':'Attachments are saved in My Files. NovaLab and the terminal help you investigate them. The Manual is on your desktop.',
+    'DIRECCIÓN A INVESTIGAR':'TARGET ADDRESS',
+    'Abrir terminal':'Open terminal',
+    'En NovaNet Explorer, haz clic derecho sobre la página y elige Inspeccionar elemento. Busca un comentario HTML. También puedes usar Ver → Código fuente.':'In NovaNet Explorer, right-click the page and choose Inspect element. Look for an HTML comment. You can also use View → Page source.',
+    'La web se abrirá en NovaNet Explorer. Investiga lo que publica y vuelve con la evidencia.':'The website opens in NovaNet Explorer. Investigate it and return with evidence.',
+    'Evidencia encontrada':'Recovered evidence',
+    'SERVIDOR DE RESPALDO':'BACKUP SERVER',
+    'ADJUNTO DEL CLIENTE':'CLIENT ATTACHMENT',
+    'Guardar evidencia en Mis Archivos':'Save evidence to My Files',
+    'El acceso se realiza con el cliente FTP de la terminal. Consulta HELP y el banner del servidor.':'Access the backup with the terminal FTP client. Read HELP and the server banner.',
+    'Conserva el adjunto, ábrelo desde Mis Archivos y utiliza NovaLab para analizarlo. Entrega aquí lo que descubras.':'Save the attachment, open it from My Files, and analyze it in NovaLab. Submit your findings here.',
+    'Respuesta de la investigación':'Investigation findings',
+    'Investiga la portada':'Investigate the homepage',
+    'La web parece vacía de pistas. Averigua qué dejó escrito su autor sin publicarlo a simple vista.':'The website appears to contain no clues. Find what its author wrote out of plain sight.',
+    'Tu equipo. Tu mundo. Tu historia.':'Your computer. Your world. Your story.',
+    'Todo empieza en tu escritorio.':'It all starts on your desktop.',
+    'Bienvenido a casa.':'Welcome home.',
     'Haz historia en cada rincón de NovaVista.':'Make history across every corner of NovaVista.',
     'Inicio':'Start','Cerrar sesión':'Log off','Reiniciar equipo':'Restart computer','Apagar equipo...':'Turn off computer...',
     'Panel de control':'Control Panel','Mapa de Red':'Network Map','Mapa de red':'Network Map','Mis Archivos':'My Files',
@@ -144,8 +196,8 @@
     [/SALTO (\d+)/g,'HOP $1'],[/Integridad/g,'Integrity'],[/energía/g,'energy'],[/brecha/g,'breach'],[/rastro/g,'trace'],[/Enfoque/g,'Focus'],[/sigilo/g,'stealth'],[/alijo/g,'cache'],[/Gusano/g,'Worm'],[/Túnel/g,'Tunnel'],[/Descifrador/g,'Decryptor'],[/Cobrar y salir/g,'Cash out'],[/ignora el ICE/g,'ignore ICE'],
     [/Lento, pero limpia tu huella\./g,'Slow, but cleans your footprint.'],[/Equilibrado y eficiente\./g,'Balanced and efficient.'],[/Rápido, caro y ruidoso\./g,'Fast, expensive, and loud.'],[/Consume 2 de Focus e ignora el ICE\./g,'Spend 2 Focus and ignore ICE.']
   ];
-  var originals = new Map();
-  var attrOriginals = new Map();
+  var originals = new WeakMap();
+  var attrOriginals = new WeakMap();
   var busy = false;
 
   function t(value) {
@@ -158,10 +210,15 @@
   }
   function translateText(node) {
     if (!node || !node.nodeValue || !node.nodeValue.trim()) return;
-    var p = node.parentNode;
-    if (p && /^(SCRIPT|STYLE|TEXTAREA)$/i.test(p.nodeName)) return;
-    if (!originals.has(node)) originals.set(node, node.nodeValue);
-    var out = t(originals.get(node));
+    var p = node.parentElement;
+    if (p && p.closest('script,style,textarea,[data-original-text]')) return;
+    var entry = originals.get(node);
+    if (!entry || entry.translated !== node.nodeValue) {
+      entry = { original: node.nodeValue, translated: t(node.nodeValue) };
+      if (entry.original === entry.translated) return;
+      originals.set(node, entry);
+    }
+    var out = entry.translated;
     if (node.nodeValue !== out) node.nodeValue = out;
   }
   function translateRoot(root) {
@@ -187,15 +244,26 @@
   }
   function restore() {
     busy = true;
-    originals.forEach(function (value, node) { if (node && node.isConnected) node.nodeValue = value; });
-    attrOriginals.forEach(function (saved, el) { if (el && el.isConnected) Object.keys(saved).forEach(function (a) { el.setAttribute(a, saved[a]); }); });
-    originals.clear(); attrOriginals.clear(); busy = false;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var entry = originals.get(node);
+      if (entry && node.nodeValue === entry.translated) node.nodeValue = entry.original;
+    }
+    document.querySelectorAll('[title],[placeholder]').forEach(function (el) {
+      var saved = attrOriginals.get(el);
+      if (saved) Object.keys(saved).forEach(function (attr) { el.setAttribute(attr, saved[attr]); });
+    });
+    originals = new WeakMap();
+    attrOriginals = new WeakMap();
+    busy = false;
   }
   function rerender() {
     try {
       if (NS.WM && NS.WM.openList) NS.WM.openList().forEach(function (o) { NS.WM.rerender(o.id); });
       if (NS.Taskbar) { NS.Taskbar.buildStartMenu(); NS.Taskbar.refresh(); NS.Taskbar.refreshTray(); NS.Taskbar.updateLanguage(); }
       if (NS.Desktop) NS.Desktop.refresh();
+      if (NS.Tutorial) NS.Tutorial.refresh();
     } catch (e) {}
   }
   function set(next, persist) {

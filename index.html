@@ -7,6 +7,9 @@
 <title>NovaVista 2004</title>
 <link rel="stylesheet" href="css/main.css">
 <link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/world.css">
+<link rel="stylesheet" href="css/experience.css">
+<link rel="stylesheet" href="css/case-world.css">
 </head>
 <body>
 
@@ -396,12 +399,21 @@
 
 <!-- ============ INICIO DE SESIÓN (cuentas de usuario) ============ -->
 <div id="login-screen" class="hidden">
+  <div class="login-brand">
+    <span class="login-edition">PERSONAL EDITION</span>
+    <span class="start-logo login-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="login-wordmark">NovaVista<span>2004</span></div>
+    <p>Tu equipo. Tu mundo. Tu historia.</p>
+    <div class="login-brand-rule"></div>
+    <small>Todo empieza en tu escritorio.</small>
+  </div>
   <div id="login-box">
     <div class="login-title">NovaVista 2004</div>
     <div class="login-sub">Para comenzar, haga clic en su nombre de usuario</div>
     <div id="login-users"></div>
     <button id="login-new" class="xp-btn primary">Crear cuenta nueva...</button>
   </div>
+  <div class="login-footer"><span>NovaVista 2004 · Personal Edition</span><span>Bienvenido a casa.</span></div>
 </div>
 
 <div id="desktop">
@@ -440,12 +452,14 @@
 
 <!-- ============ SCRIPTS (orden de dependencias) ============ -->
 <script src="js/core/utils.js"></script>
+<script src="js/core/digest.js"></script>
 <script src="js/core/i18n.js"></script>
 <script src="js/core/security.js"></script>
 <script src="js/core/audio.js"></script>
 <script src="js/core/catalog.js"></script>
 <script src="js/core/save.js"></script>
 <script src="js/core/assets.js"></script>
+<script src="js/core/era-icons.js"></script>
 <script src="js/core/online.js"></script>
 <script src="js/core/state.js"></script>
 <script src="js/core/wm.js"></script>
@@ -465,8 +479,15 @@
 <script src="js/apps/browser.js"></script>
 <script src="js/apps/av.js"></script>
 <script src="js/apps/ctf.js"></script>
+<script src="js/apps/investigation.js"></script>
+<script src="js/apps/case-world.js"></script>
+<script src="js/apps/dossiers.js"></script>
+<script src="js/apps/hardware-shop.js"></script>
+<script src="js/apps/era-web.js"></script>
+<script src="js/apps/web-secrets.js"></script>
 <script src="js/apps/net.js"></script>
 <script src="js/apps/manual.js"></script>
+<script src="js/apps/onboarding.js"></script>
 <script src="js/apps/msn.js"></script>
 <script src="js/apps/pinball.js"></script>
 <script src="js/apps/pool.js"></script>

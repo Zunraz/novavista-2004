@@ -141,7 +141,7 @@ function ok(cond, name, extra) {
   ok(m.hOverflow.length === 0, 'sin desbordes horizontales en la página', m.hOverflow.slice(0, 8));
   ok(m.zeroText.length === 0, 'sin texto con tamaño 0', m.zeroText.slice(0, 8));
   ok(m.winOverflow.length === 0, 'ventanas sin desbordar su marco', m.winOverflow.slice(0, 8));
-  var tutorialVisible = await page.$('.tutorial-step');
+  var tutorialVisible = await page.$('.first-case-coach');
   ok(!!tutorialVisible, 'tutorial guiado visible para una cuenta nueva');
   await page.evaluate(function () { window.NovaOS.UI.closeModals(); });
 
@@ -182,14 +182,21 @@ function ok(cond, name, extra) {
   });
   ok(ctfBoard, 'NovaOps abre por defecto el banco de trabajos CTF');
   await page.click('#win-net .ctf-start');
-  await page.click('#win-net .ctf-inspect-btn');
-  var inspectedFlag = await page.$eval('#win-net .ctf-devtools', function (el) { return el.textContent.indexOf('NOVA-ROOT-01') !== -1; });
+  await page.click('#win-net .ctf-target-link');
+  await page.waitForSelector('#win-browser .case-site');
+  await page.click('#win-browser .case-site h1', { button: 'right' });
+  await page.click('.ctx-menu button:first-child');
+  var inspectedFlag = await page.$eval('#win-browser .web-devtools', function (el) { return el.textContent.indexOf('NOVA-ROOT-01') !== -1; });
   ok(inspectedFlag, 'el primer CTF permite inspeccionar el HTML real del reto');
+  await page.evaluate(function () { window.NovaOS.WM.focus('net'); });
   await page.fill('#win-net .ctf-answer', 'NOVA-ROOT-01');
   await page.click('#win-net .ctf-submit-row .primary');
   await page.waitForTimeout(100);
-  var ctfCompleted = await page.evaluate(function () { return window.NovaOS.CTF.isCompleted('main-source'); });
-  ok(ctfCompleted, 'la bandera correcta completa el CTF y persiste el progreso');
+  var dossierOpened = await page.evaluate(function () {
+    var active = window.NovaOS.State.get().ctf.active;
+    return active && window.NovaOS.CTF.activeDefinition(active).stages[active.stage].kind === 'dossier';
+  });
+  ok(dossierOpened, 'la evidencia de la portada abre la etapa de archivo');
   await page.evaluate(function () { window.NovaOS.UI.closeModals(); });
   await page.click('#win-net .tab-btn[data-tab="mapa"]');
   await page.waitForTimeout(100);

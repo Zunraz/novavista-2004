@@ -1,5 +1,5 @@
 /* ============================================================
-   NovaVista — Motor de contratos CTF
+   NovaVista — Motor de encargos de investigación
    Catálogo declarativo, campaña por épocas, encargos secundarios
    y banco de trabajo interactivo. Añadir contenido nuevo sólo
    requiere registrar otro objeto en JOBS.
@@ -16,9 +16,9 @@
       lore: 'Primer rastro del Proyecto Incremental. El autor firma como A.R., pero evita escribir su nombre.',
       reveal: 'El comentario no habla de un administrador, sino de un “operador compatible”. A.R. esperaba que otra persona encontrase esta copia después de una reinstalación.',
       reward: { cash: 250, xp: 24, fame: 40, rep: 2 }, evidence: 'A.R. reservó un hueco para un operador futuro.',
-      stages: [{ kind: 'inspect', title: 'Inspecciona la portada', prompt: 'Encuentra la bandera oculta en el HTML y entrégala.', answer: 'NOVA-ROOT-01', hint: 'No está en la página visible. Abre el inspector y busca un comentario HTML.',
-        pageTitle: 'NovaCorp — conectando el mañana', pageBody: 'Soluciones de red para una nueva generación.<br><button>Entrar en NovaNet</button>',
-        source: '<html>\n  <head><title>NovaCorp</title></head>\n  <body data-build="2004.04">\n    <h1>Conectando el mañana</h1>\n    <!-- A.R.: operador compatible pendiente -->\n    <!-- FLAG: NOVA-ROOT-01 -->\n  </body>\n</html>' }]
+      stages: [{ kind: 'inspect', title: 'Investiga la portada', prompt: 'La web parece vacía de pistas. Averigua qué dejó escrito su autor sin publicarlo a simple vista.', answer: 'NOVA-ROOT-01', hint: 'En NovaNet Explorer, haz clic derecho sobre la página y elige Inspeccionar elemento. Busca un comentario HTML. También puedes usar Ver → Código fuente.',
+        pageTitle: 'NovaCorp — conectando el mañana',
+        source: '<html>\n  <head><title>NovaCorp</title></head>\n  <body data-build="2004.04">\n    <small>NOVACORP SYSTEMS / PERSONAL NETWORKING</small>\n    <h1>Conectando el mañana</h1>\n    <p>Una red para cada hogar. Un hogar para cada operador.</p>\n    <p>Nuestra nueva intranet estará disponible muy pronto.</p>\n    <button disabled>Área de empleados · en mantenimiento</button>\n    <p><a class="web-link" data-route="nova://club56">Visita el anillo de webs amigas</a></p>\n    <!-- A.R.: operador compatible pendiente -->\n    <!-- FLAG: NOVA-ROOT-01 -->\n  </body>\n</html>' }]
     },
     {
       id: 'main-ftp', type: 'main', era: 0, order: 2, prereq: 'main-source', client: 'N0VA_SYS', title: 'El respaldo del Arquitecto', difficulty: 2,
@@ -27,30 +27,42 @@
       reveal: 'El documento define ARQUITECTO como un permiso del sistema, no como una persona. Cualquier operador que complete la secuencia puede heredar ese nombre.',
       reward: { cash: 500, xp: 38, fame: 70, coins: 1, rep: 3 }, evidence: '“Arquitecto” es un rol transferible, no una identidad.',
       stages: [
-        { kind: 'ftp', title: 'Audita las credenciales', prompt: 'Accede al FTP. El usuario aparece en el banner y la clave combina el proyecto con el año.', answer: 'backup:incremental04', user: 'backup', pass: 'incremental04', hint: 'Usuario: backup. Prueba el nombre del proyecto seguido de 04.', candidates: ['nova', 'backup', 'incremental', 'incremental04', 'admin2004', 'summer04'] },
-        { kind: 'terminal', title: 'Lee role.txt', prompt: 'Entrega la bandera que aparece en el fichero recuperado.', answer: 'ARCHITECT-IS-A-ROLE', hint: 'La línea que empieza por FLAG es la respuesta.', text: 'ftp> get /incremental/role.txt\n200 OK\nROLE=ARCHITECT\nASSIGNEE=<compatible_operator>\nFLAG=ARCHITECT-IS-A-ROLE' }
+        { kind: 'ftp', title: 'Accede al respaldo', prompt: 'Lee el banner de NovaFTP. La clave une PROJECT en minúsculas y YEAR con dos cifras, sin espacios. Después de entrar, usa LS para listar los archivos y GET para descargar el informe.', answer: 'backup:incremental04', user: 'backup', pass: 'incremental04', hint: 'Introduce USER backup. Si el proyecto fuera demo y el año 04, la clave sería demo04. Usa los valores del banner de tu encargo.', candidates: ['nova', 'backup', 'incremental', 'incremental04', 'admin2004', 'summer04'] },
+        { kind: 'terminal', filename: 'role.txt', title: 'Lee role.txt', prompt: 'Abre role.txt en Mis Archivos. Copia el texto que aparece después de FLAG= y entrégalo en NovaOps.', answer: 'ARCHITECT-IS-A-ROLE', hint: 'En NovaLab, el contenido de role.txt aparece en el panel superior. Copia solo el valor de FLAG.', text: 'ftp> get /incremental/role.txt\n200 OK\nROLE=ARCHITECT\nASSIGNEE=<compatible_operator>\nFLAG=ARCHITECT-IS-A-ROLE' }
       ]
     },
     {
       id: 'main-null', type: 'main', era: 0, order: 3, prereq: 'main-ftp', client: 'NullPointer', title: 'La emisión de las 03:17', difficulty: 2,
-      brief: 'Una radio pirata repite el mismo texto cifrado cada madrugada. NullPointer afirma que el mensaje le pertenece.',
-      lore: 'El desplazamiento es antiguo y sencillo, como si quien transmite quisiera que lo resolvieras.',
+      brief: 'NullPointer ha dejado una grabación con tres emisiones. Averigua cuál salió de su cabina y qué dijo antes de que cortaran la señal.',
+      lore: 'La emisora lee su indicativo al principio de cada mensaje. El parte de cabina te dice cuál debes buscar.',
       reveal: 'El mensaje dice “NULL WAS HERE FIRST”. NullPointer no compite contigo por casualidad: ya recorrió esta misma secuencia antes.',
       reward: { cash: 850, xp: 52, fame: 110, coins: 2, rep: 4 }, evidence: 'NullPointer estuvo en la secuencia antes que el jugador.',
-      stages: [{ kind: 'caesar', title: 'Sintoniza el desplazamiento', prompt: 'Ajusta el desplazamiento hasta recuperar la frase original.', encoded: 'UBSS DHZ OLYL MPYZA', answer: 'NULL WAS HERE FIRST', shift: 7, hint: 'Desplaza siete posiciones hacia atrás.' }]
+      stages: [{
+        kind: 'radio', title: 'Identifica la emisión de NullPointer', filename: 'captura-0317.nvf',
+        prompt: 'Lee el parte de cabina, elige una toma y ajusta el dial hasta reconocer el indicativo. Entrega la frase que lo sigue.',
+        evidenceRoute: 'nova://radio/turno-noche', answer: 'NULL WAS HERE FIRST',
+        hint: 'Busca LARK al principio de la emisión enviada a las 03:17. El indicativo no forma parte de la respuesta.',
+        recordings: [['03:12', 'PDUVK / WHVW RQOB'], ['03:17', 'SHYR / UBSS DHZ OLYL MPYZA'], ['03:21', 'SLQH / VWDQG EB']]
+      }]
     },
     {
       id: 'main-fingerprint', type: 'main', era: 1, order: 4, prereq: 'main-null', client: 'Rita_Real', title: 'La huella duplicada', difficulty: 3,
-      brief: 'Aero revela una base de usuarios. La cuenta NULL y tu instalación comparten una huella derivada.',
-      lore: 'La contraseña es débil; lo inquietante no es romperla, sino el campo fingerprint que aparece después.',
+      brief: 'Rita encuentra una ficha de Aero cuyos números conectan tu instalación con la de NULL. El registro oficial dice que no podéis ser la misma persona.',
+      lore: 'Quedan dos fuentes: una impresión de la ficha y el catálogo que el departamento usaba para nombrar los moldes. Alguien borró el identificador de ambas instalaciones.',
       reveal: 'NULL fue una cuenta de operador anterior. Su huella no coincide por robo: ambas fueron generadas por el mismo molde de instalación.',
       reward: { cash: 1800, xp: 85, fame: 180, coins: 3, rep: 5 }, evidence: 'NULL y el jugador proceden del mismo molde de instalación.',
-      stages: [{ kind: 'hash', title: 'Rompe el hash de NULL', prompt: 'Encuentra la palabra de diccionario cuyo MD5 coincide.', hash: '21232f297a57a5a743894a0e4a801fc3', answer: 'admin', hint: 'Es la credencial administrativa más obvia posible.', candidates: ['root', 'admin', 'nova', 'password', 'letmein', 'aero2012'] }]
+      stages: [{
+        kind: 'record', title: 'Identifica el molde compartido', filename: 'ficha-de-instalacion.txt',
+        prompt: 'Cruza la ficha descargada con el catálogo de moldes. Entrega el identificador de la única fila que coincide en serie, revisión y lote.',
+        evidenceRoute: 'nova://archivo/moldes', answer: 'MOLDE-27',
+        hint: 'RI y MAREA son etiquetas de las instalaciones. Las tres columnas del molde están debajo de la línea «Comparación».',
+        text: 'AUDITORÍA AERO / RITA\n\nInstalación anterior: NULL (RI)\nInstalación actual: OPERADOR (MAREA)\n\nComparación de las dos huellas\nSerie: BRUMA\nRevisión: 2\nLote: NORTE\n\nNota: RI y MAREA son etiquetas de usuario, no nombres de molde.'
+      }]
     },
     {
       id: 'main-stack', type: 'main', era: 1, order: 5, prereq: 'main-fingerprint', client: 'N0VA_SYS', title: 'Memoria bajo el cristal', difficulty: 4,
-      brief: 'Una cadena está envuelta en Base64 y ROT13. La actualización Aero intentó esconderla sin destruirla.',
-      lore: 'Las capas imitan las capas del propio sistema: una época instalada sobre otra.',
+      brief: 'Tres sobres sobrevivieron al estreno de Aero. N0VA_SYS cree que uno conduce al acta que NovaCorp retiró de circulación.',
+      lore: 'Los sobres están mezclados con material de imprenta y soporte. La hoja de custodia permite saber qué copia se preparó para el estreno.',
       reveal: '“THE ARCHITECT REPEATS”. Cada época no sustituye a la anterior: la ejecuta debajo, conservando restos de todos sus operadores.',
       reward: { cash: 2600, xp: 110, fame: 250, coins: 4, rep: 6 }, evidence: 'Las épocas son capas de una misma simulación repetida.',
       stages: [{ kind: 'layers', title: 'Desmonta las capas', prompt: 'Aplica las transformaciones correctas hasta obtener la frase.', encoded: 'R1VSLU5FUFVWR1JQRy1FUkNSTkdG', answer: 'THE-ARCHITECT-REPEATS', recipe: ['base64', 'rot13'], hint: 'Primero Base64; después ROT13.' }]
@@ -61,7 +73,7 @@
       lore: 'Las voces no vienen de fuera de NovaVista, sino de perfiles archivados bajo el sistema.',
       reveal: 'La captura reconstruye “WE-ARE-NOVA”. N0VA_SYS no es una sola IA: es un coro formado con los perfiles descartados en cada formateo.',
       reward: { cash: 6500, xp: 170, fame: 420, coins: 7, rep: 8 }, evidence: 'N0VA_SYS es el conjunto de perfiles descartados.',
-      stages: [{ kind: 'packets', title: 'Reconstruye el flujo', prompt: 'Selecciona en orden los paquetes TCP dirigidos al puerto 4444 y reconstruye su carga.', answer: 'WE-ARE-NOVA', hint: 'Ignora DNS, anuncios y el puerto 80. Hay cuatro fragmentos.', packets: [
+      stages: [{ kind: 'packets', title: 'Reconstruye el flujo', prompt: 'Analiza la captura en NovaLab. Filtra los paquetes TCP del puerto 4444 y reconstruye su carga.', answer: 'WE-ARE-NOVA', hint: 'Ignora DNS, anuncios y el puerto 80. Hay cuatro fragmentos.', packets: [
         { time: '03:17:01.012', src: '10.0.0.4', dst: 'dns:53', data: 'A? ads.nova' },
         { time: '03:17:01.104', src: '10.0.0.7', dst: 'core:4444', data: 'V0Ut' },
         { time: '03:17:01.221', src: 'news', dst: 'web:80', data: 'GET /banner.gif' },
@@ -74,10 +86,10 @@
       id: 'main-final', type: 'main', era: 3, order: 7, prereq: 'main-packets', client: 'NullPointer', title: 'El último usuario', difficulty: 7,
       brief: 'Nova expone el espejo raíz. Completa una cadena web → FTP → hash → cifrado y decide qué hacer con las copias.',
       lore: 'Todas las pruebas anteriores eran piezas de una llave distribuida entre épocas.',
-      reveal: 'PLOT TWIST — El Arquitecto nunca fue el fundador de NovaCorp: es el nombre que recibe cada jugador que llega hasta aquí. NullPointer fue tu iteración anterior. Los puntos de legado son recuerdos que atraviesan los formateos y N0VA_SYS es el coro de todas las cuentas que el sistema descartó buscando una versión “definitiva” de ti. Los CTF no medían si eras digno: reconstruían esas identidades para que pudieras liberarlas. Las marcas de A.R., la huella duplicada, las épocas apiladas y el tráfico de perfiles borrados eran partes del mismo mecanismo, no coincidencias.',
+      reveal: 'PLOT TWIST — El Arquitecto nunca fue el fundador de NovaCorp: es el nombre que recibe cada jugador que llega hasta aquí. NullPointer fue tu iteración anterior. Los puntos de legado son recuerdos que atraviesan los formateos y N0VA_SYS es el coro de todas las cuentas que el sistema descartó buscando una versión “definitiva” de ti. Cada expediente recuperaba una parte de esas identidades. Ahora puedes decidir qué hacer con ellas. Las marcas de A.R., la huella duplicada, las épocas apiladas y el tráfico de perfiles borrados eran partes del mismo mecanismo, no coincidencias.',
       reward: { cash: 20000, xp: 350, fame: 1000, coins: 20, rep: 15 }, evidence: 'El jugador hereda el rol de Arquitecto y rompe el ciclo de selección.',
       stages: [
-        { kind: 'inspect', title: '1 · Encuentra el espejo', prompt: 'Inspecciona la consola web y entrega el endpoint oculto.', answer: '/mirror', hint: 'Busca data-fallback en el botón desactivado.', pageTitle: 'Nova Recovery', pageBody: 'RECOVERY SERVICE UNAVAILABLE<br><button disabled>Reconnect</button>', source: '<main id="recovery">\n <button disabled data-fallback="/mirror">Reconnect</button>\n <!-- previous operator: NULL -->\n</main>' },
+        { kind: 'inspect', title: '1 · Encuentra el espejo', prompt: 'Inspecciona la consola web y entrega el endpoint oculto.', answer: '/mirror', hint: 'Busca data-fallback en el botón desactivado.', pageTitle: 'Nova Recovery', source: '<main id="recovery">\n <button disabled data-fallback="/mirror">Reconnect</button>\n <!-- previous operator: NULL -->\n</main>' },
         { kind: 'ftp', title: '2 · Accede como NULL', prompt: 'Usa la credencial legada que dejó la iteración anterior.', answer: 'null:legacy', user: 'null', pass: 'legacy', hint: 'El usuario es NULL y su contraseña describe lo que sobrevive a un formateo.', candidates: ['null', 'architect', 'legacy', 'memory', 'nova', 'root'] },
         { kind: 'hash', title: '3 · Recupera la palabra', prompt: 'Rompe el hash que protege el paquete de memoria.', hash: 'cd69b4957f06cd818d7bf3d61980e291', answer: 'memory', hint: 'Lo que conservan las copias es memoria.', candidates: ['mirror', 'memory', 'legacy', 'operator', 'incremental', 'nova'] },
         { kind: 'layers', title: '4 · Abre el paquete', prompt: 'Decodifica la carga final.', encoded: 'V0UtQVJFLU5PVkE=', answer: 'WE-ARE-NOVA', recipe: ['base64'], hint: 'Una sola capa Base64.' },
@@ -88,12 +100,17 @@
       ]
     },
 
-    { id: 'side-guestbook', type: 'side', era: 0, order: 20, client: 'BandaPixel', title: 'El libro de visitas', difficulty: 1, brief: 'Una banda local perdió el acceso a su web. El panel dejó la clave en un comentario.', lore: 'La gira nunca ocurrió, pero el webmaster todavía responde desde un cibercafé.', reveal: 'Recuperaste el panel y la banda te añadió a los agradecimientos del nuevo MP3.', reward: { cash: 320, xp: 18, fame: 90, rep: 1 }, stages: [{ kind: 'inspect', title: 'Audita la web de fans', prompt: 'Encuentra la bandera del administrador.', answer: 'GUESTBOOK-ADMIN', hint: 'Inspecciona el formulario.', pageTitle: 'BandaPixel Guestbook', pageBody: '<b>¡Firma nuestro libro!</b><br><input placeholder="Tu mensaje">', source: '<form action="guestbook.php">\n <!-- TODO quitar antes de publicar -->\n <!-- FLAG: GUESTBOOK-ADMIN -->\n</form>' }] },
+    { id: 'side-guestbook', type: 'side', era: 0, order: 20, client: 'BandaPixel', title: 'El libro de visitas', difficulty: 1, brief: 'Una banda local perdió el acceso a su web. El panel dejó la clave en un comentario.', lore: 'La gira nunca ocurrió, pero el webmaster todavía responde desde un cibercafé.', reveal: 'Recuperaste el panel y la banda te añadió a los agradecimientos del nuevo MP3.', reward: { cash: 320, xp: 18, fame: 90, rep: 1 }, stages: [{ kind: 'inspect', title: 'Audita la web de fans', prompt: 'Encuentra la bandera del administrador.', answer: 'GUESTBOOK-ADMIN', hint: 'Inspecciona el formulario.', pageTitle: 'BandaPixel Guestbook', source: '<h1>BandaPixel / Fans desde 2004</h1>\n<p>La gira mundial empieza cuando nos dejen salir del garaje.</p>\n<form action="guestbook.php">\n <input placeholder="Tu mensaje">\n <button type="button">Firmar el libro</button>\n <!-- TODO quitar antes de publicar -->\n <!-- FLAG: GUESTBOOK-ADMIN -->\n</form>' }] },
     { id: 'side-photos', type: 'side', era: 0, order: 21, client: 'Ana_56k', title: 'Vacaciones en el FTP', difficulty: 2, brief: 'Ana expuso sus fotos familiares y quiere cerrar el acceso antes de que el foro encuentre la ruta.', lore: 'El servidor fue configurado por su primo y usa la carpeta como contraseña.', reveal: 'Las fotos vuelven a estar privadas. Ana te recomienda en MyNova.', reward: { cash: 600, xp: 28, fame: 140, rep: 2 }, stages: [{ kind: 'ftp', title: 'Comprueba la contraseña débil', prompt: 'Inicia sesión con la cuenta photo.', answer: 'photo:vacaciones', user: 'photo', pass: 'vacaciones', hint: 'La contraseña es el tema de la carpeta.', candidates: ['familia', 'verano', 'vacaciones', 'fotos', 'playa', 'photo'] }] },
     { id: 'side-radio', type: 'side', era: 0, order: 22, client: 'RadioLibre', title: 'La frecuencia fantasma', difficulty: 2, brief: 'Una emisora necesita demostrar que alguien está insertando una identificación cifrada.', lore: 'El intruso sólo quiere que su programa nocturno siga emitiéndose.', reveal: 'La frase identificó al técnico despedido. La emisora negoció un último programa en vez de denunciarlo.', reward: { cash: 900, xp: 42, fame: 170, rep: 2 }, stages: [{ kind: 'caesar', title: 'Descifra la identificación', prompt: 'Recupera la frase original.', encoded: 'WFINT LMTXY TSQNSJ', answer: 'RADIO GHOST ONLINE', shift: 5, hint: 'Cinco posiciones hacia atrás.' }] },
     { id: 'side-hash', type: 'side', era: 1, order: 23, client: 'MuseoAero', title: 'La contraseña del quiosco', difficulty: 3, brief: 'Un quiosco multimedia antiguo sólo conserva el MD5 de su clave.', lore: 'La exposición trata sobre las peores contraseñas de Internet. La respuesta es irónicamente apropiada.', reveal: 'El museo recuperó el quiosco y decidió dejar la contraseña en la propia exposición.', reward: { cash: 2200, xp: 75, fame: 260, rep: 4 }, stages: [{ kind: 'hash', title: 'Ataque de diccionario', prompt: 'Identifica la contraseña.', hash: '5f4dcc3b5aa765d61d8327deb882cf99', answer: 'password', hint: 'Es literalmente la palabra contraseña en inglés.', candidates: ['museum', 'aero', 'password', '123456', 'qwerty', 'exhibit'] }] },
-    { id: 'side-archive', type: 'side', era: 2, order: 24, client: 'Archivista_X', title: 'Paquete fantasma', difficulty: 4, brief: 'Un archivista encontró una carga Base64 en una cinta sin catalogar.', lore: 'No pertenece a RED-NOVA; es la firma de un grupo CTF estudiantil desaparecido.', reveal: 'La firma PACKET-GHOST devuelve el crédito al equipo que creó la cinta.', reward: { cash: 4800, xp: 120, fame: 380, rep: 6 }, stages: [{ kind: 'layers', title: 'Decodifica la cinta', prompt: 'Recupera la firma.', encoded: 'UEFDS0VULUdIT1NU', answer: 'PACKET-GHOST', recipe: ['base64'], hint: 'Base64 sin capas adicionales.' }] },
-    { id: 'end-daily', type: 'endgame', era: 3, order: 99, prereq: 'main-final', repeat: 'daily', client: 'RED-NOVA // ∞', title: 'Contrato de endgame: eco diario', difficulty: 8, brief: 'Un contrato reproducible del archivo infinito. Su ranura cambia cada día y está preparada para recibir nuevos CTF.', lore: 'Los ecos son simulaciones de entrenamiento, no capítulos de la campaña principal.', reveal: 'Eco neutralizado. Mañana el archivo generará otra instancia.', reward: { cash: 9000, xp: 220, fame: 500, coins: 3, rep: 5 }, stages: [{ kind: 'hash', title: 'Rompe el eco de hoy', prompt: 'Usa el rig o el diccionario para recuperar la contraseña.', hash: 'cc9a5118d5622f9e2403436e2a2a4dfa', answer: 'nova2026', hint: 'Nombre del sistema seguido del año de la era Nova.', candidates: ['nova2004', 'nova2012', 'nova2020', 'nova2026', 'rednova', 'architect'] }] }
+    { id: 'side-archive', type: 'side', era: 2, order: 24, client: 'Archivista_X', title: 'Paquete fantasma', difficulty: 4, brief: 'Un archivista encontró una carga Base64 en una cinta sin catalogar.', lore: 'No pertenece a RED-NOVA; es la firma de un club estudiantil de informática desaparecido.', reveal: 'La firma PACKET-GHOST devuelve el crédito al equipo que creó la cinta.', reward: { cash: 4800, xp: 120, fame: 380, rep: 6 }, stages: [{ kind: 'layers', title: 'Decodifica la cinta', prompt: 'Recupera la firma.', encoded: 'UEFDS0VULUdIT1NU', answer: 'PACKET-GHOST', recipe: ['base64'], hint: 'Base64 sin capas adicionales.' }] },
+    { id: 'end-daily', type: 'endgame', era: 3, order: 99, prereq: 'main-final', repeat: 'daily', client: 'RED-NOVA // ∞', title: 'Contrato de endgame: eco diario', difficulty: 8, brief: 'Un contrato reproducible del archivo infinito. Su ranura cambia cada día y está preparada para recibir nuevos expedientes.', lore: 'Los ecos son simulaciones de entrenamiento, no capítulos de la campaña principal.', reveal: 'Eco neutralizado. Mañana el archivo generará otra instancia.', reward: { cash: 9000, xp: 220, fame: 500, coins: 3, rep: 5 }, stages: [{ kind: 'hash', title: 'Rompe el eco de hoy', prompt: 'Usa el rig o el diccionario para recuperar la contraseña.', hash: 'cc9a5118d5622f9e2403436e2a2a4dfa', answer: 'nova2026', hint: 'Nombre del sistema seguido del año de la era Nova.', candidates: ['nova2004', 'nova2012', 'nova2020', 'nova2026', 'rednova', 'architect'] }] }
+  ];
+
+  var dailyVariants = [
+    { kind: 'layers', title: 'Mensaje de la cinta', prompt: 'Recupera el texto que dejó el archivista en la cinta.', encoded: 'Tk9WQS1BUkNISVZF', answer: 'NOVA-ARCHIVE', recipe: ['base64'], hint: 'La cinta conserva una sola capa Base64.' },
+    { kind: 'caesar', title: 'Orden de mantenimiento', prompt: 'Descifra la orden de mantenimiento captada en la radio del archivo.', encoded: 'UHVWRUH WKH HFKR', answer: 'RESTORE THE ECHO', shift: 3, hint: 'El registro técnico anota un desplazamiento de tres posiciones.' }
   ];
 
   var view = 'board';
@@ -108,6 +125,41 @@
   function jobById(id) { for (var i = 0; i < JOBS.length; i++) if (JOBS[i].id === id) return JOBS[i]; return null; }
   function dailyKey() { return new Date().toISOString().slice(0, 10); }
   function completionKey(job) { return job.repeat === 'daily' ? job.id + '@' + dailyKey() : job.id; }
+  function activeDefinition(record) {
+    var job = record && jobById(record.jobId);
+    if (!job) return null;
+    var daily = job.repeat === 'daily' && dailyVariants[record.variant - 1];
+    var stages = daily ? [daily] : job.stages;
+    if (record.revision !== 2 || !NS.Dossiers) return daily ? Object.assign({}, job, { stages: stages }) : job;
+    if (job.id === 'main-stack') stages = [glassEnvelope];
+    if (job.id === 'main-packets') {
+      var original = stages[0];
+      stages = [Object.assign({}, original, {
+        prompt: 'Usa el parte de mantenimiento para elegir la ventana y el canal de archivo. Reconstruye únicamente el mensaje de ese tramo.',
+        hint: 'Busca el intervalo reservado para las cuentas retiradas. Las otras emisiones también pueden producir texto válido.',
+        evidenceRoute: 'nova://metro/partes-de-red', periods: ['03:12', '03:17', '03:25'],
+        packets: [{ time: '03:12:07.280', src: 'radio', dst: 'core:4444', data: 'UkFESU8tVEVTVA==' }]
+          .concat(original.packets, [{ time: '03:25:18.005', src: 'empleados', dst: 'core:4444', data: 'U1RBRkYtT0s=' }])
+      })];
+    }
+    var dossier = NS.Dossiers.stageFor(job.id);
+    if (!dossier) return Object.assign({}, job, { stages: stages });
+    var finalChoice = stages[stages.length - 1].kind === 'choice';
+    stages = finalChoice ? stages.slice(0, -1).concat(dossier, stages[stages.length - 1]) : stages.concat(dossier);
+    return Object.assign({}, job, { stages: stages });
+  }
+  var glassEnvelope = {
+    kind: 'layers', title: 'Identifica el sobre de custodia', filename: 'sobres-aero.nvp',
+    prompt: 'Consulta la hoja de custodia en NovaNet. Elige el sobre del estreno y recupera la dirección del registro. Puedes abrirla desde NovaLab o entregarla aquí.',
+    evidenceRoute: 'nova://archivo/sobres-aero', answer: 'nova://registro/cristal',
+    hint: 'Busca el sobre del estreno, no la prueba de consola. Retira la envoltura exterior antes de corregir las letras.',
+    recipe: ['base64', 'rot13'],
+    blocks: [
+      { id: 'PX-041', payload: 'SU1QUkVTSU9OIEFFUk8gLSBMT1RFIERFIENBUlRFTEVT' },
+      { id: 'A12-062', payload: 'YWJpbjovL2VydHZmZ2ViL3BldmZnbnk=' },
+      { id: 'A12-090', payload: 'Q0FMSUJSQUNJT04gREUgU09QT1JURSAtIENPUElBIExPQ0FM' }
+    ]
+  };
   function completed(jobOrId) {
     var j = typeof jobOrId === 'string' ? jobById(jobOrId) : jobOrId;
     return !!(j && state().ctf.completed[completionKey(j)]);
@@ -132,16 +184,24 @@
   }
   function normalize(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toUpperCase(); }
 
-  function startJob(job) {
+  function startJob(job, replay) {
     var S = state();
-    if (!available(job)) return;
+    if (S.ctf.active && S.ctf.active.jobId === job.id) {
+      showContracts(job.id);
+      return;
+    }
+    if (replay ? !completed(job) || job.repeat : !available(job)) return;
     function begin() {
-      S.ctf.active = { jobId: job.id, key: completionKey(job), stage: 0, attempts: 0, hints: 0, startedAt: Date.now(), inspectOpen: false, packetSel: [], buffer: null, choice: null };
-      selectedJobId = job.id; view = 'board'; flash = { good: true, text: 'Contrato aceptado. Lee el objetivo antes de actuar.' };
+      S.ctf.active = { jobId: job.id, key: completionKey(job), revision: 2, replay: !!replay, stage: 0, attempts: 0, hints: 0, startedAt: Date.now(), inspectOpen: false, packetSel: [], buffer: null, choice: null };
+      if (job.repeat === 'daily') {
+        var day = Date.parse(S.ctf.active.key.split('@')[1]) / 86400000;
+        S.ctf.active.variant = day % (dailyVariants.length + 1);
+      }
+      selectedJobId = job.id; view = 'board'; flash = null;
       NS.State.saveNow(); NS.Audio.hack(); refresh();
     }
     if (S.ctf.active && S.ctf.active.jobId !== job.id) {
-      NS.UI.dialog({ title: 'Cambiar de contrato', icon: 'ic-warning', message: 'Hay un CTF en curso. ¿Quieres abandonar su progreso y abrir «' + Util.esc(job.title) + '»?', buttons: [{ label: 'Conservar actual', value: false }, { label: 'Abandonar y abrir', value: true, primary: true }] }).then(function (ok) { if (ok) begin(); });
+      NS.UI.dialog({ title: 'Cambiar de contrato', icon: 'ic-warning', message: 'Hay un encargo en curso. ¿Quieres abandonar su progreso y abrir «' + Util.esc(job.title) + '»?', buttons: [{ label: 'Conservar actual', value: false }, { label: 'Abandonar y abrir', value: true, primary: true }] }).then(function (ok) { if (ok) begin(); });
     } else begin();
   }
   function abandon() { state().ctf.active = null; flash = null; NS.State.saveNow(); refresh(); }
@@ -154,33 +214,77 @@
   function submit(value) {
     var S = state(), active = S.ctf.active;
     if (!active) return;
-    var job = jobById(active.jobId), stage = job && job.stages[active.stage];
+    var job = activeDefinition(active), stage = job && job.stages[active.stage];
     if (!stage) return;
+    if (stage.kind === 'record') {
+      var documents = S.docs || [];
+      var hasReport = documents.some(function (doc) { return doc.id === 'case-main-fingerprint-0' && doc.ctf && doc.ctf.kind === 'record'; });
+      var hasIndex = documents.some(function (doc) { return doc.id === 'aero-template-index'; });
+      if (!hasReport || !hasIndex) {
+        flash = { good: false, text: t('Guarda la ficha y descarga wordlist.txt para adjuntar ambas fuentes al informe.') };
+        refresh();
+        return;
+      }
+    }
+    if (stage.kind === 'dossier' && answerMatches(stage, value) && !NS.Dossiers.hasEvidence(active, stage.dossier)) {
+      flash = { good: false, text: t('La referencia coincide, pero falta al menos un documento que la justifique. Adjunta las fuentes desde el archivo.') };
+      refresh();
+      return;
+    }
     active.attempts++;
     if (!answerMatches(stage, value)) {
       flash = { good: false, text: 'Respuesta incorrecta. Revisa la evidencia; el intento no consume recursos.' };
       NS.Audio.error(); refresh(); return;
     }
-    if (stage.kind === 'choice') { active.choice = value; S.ctf.ending = value; }
+    if (stage.kind === 'choice') {
+      active.choice = value;
+      if (!active.replay) S.ctf.ending = value;
+    }
     active.stage++;
     active.inspectOpen = false; active.packetSel = []; active.buffer = null;
     if (active.stage >= job.stages.length) completeJob(job, active);
     else {
       flash = { good: true, text: 'Etapa superada. Se ha abierto la siguiente parte del contrato.' };
-      NS.State.addXP(5); NS.Audio.ok(); NS.State.saveNow(); refresh();
+      if (!active.replay) NS.State.addXP(5);
+      NS.Audio.ok(); NS.State.saveNow(); refresh();
     }
   }
   function completeJob(job, active) {
     var S = state(), r = job.reward;
+    if (active.replay) {
+      S.ctf.active = null;
+      S.ctf.completed[active.key].reviewedRevision = active.revision;
+      flash = null;
+      NS.State.saveNow();
+      NS.UI.toast('NovaOps', t('Revisión del expediente completada.'), 'good', 'ic-doc');
+      refresh();
+      return;
+    }
     S.ctf.completed[active.key] = { at: Date.now(), ms: Date.now() - active.startedAt, attempts: active.attempts, hints: active.hints, choice: active.choice || null };
     S.ctf.reputation += Math.max(1, (r.rep || 1) - active.hints);
     if (job.type === 'main' && job.evidence && S.ctf.evidence.indexOf(job.evidence) === -1) S.ctf.evidence.push(job.evidence);
     NS.State.addCash(r.cash || 0); NS.State.addXP(r.xp || 0); NS.State.addFollowers(r.fame || 0); NS.State.addCoins(r.coins || 0);
     S.ctf.active = null;
+    if (job.id === 'main-source') S.meta.tutorialDone = true;
     flash = { good: true, text: 'CONTRATO COMPLETADO · ' + rewardText(r) };
     NS.State.saveNow(); NS.Audio.startup();
     if (NS.Mail && NS.Mail.notify) NS.Mail.notify((job.type === 'main' ? 'Evidencia RED-NOVA: ' : 'Contrato completado: ') + job.title, Util.esc(job.reveal) + '<br><b>Recompensa:</b> ' + rewardText(r), job.type === 'main' ? 'ic-hacker' : 'ic-key');
-    NS.UI.dialog({ title: job.type === 'main' ? 'Expediente actualizado' : 'Trabajo entregado', icon: job.type === 'main' ? 'ic-hacker' : 'ic-coin', message: '<b>' + Util.esc(job.title) + '</b><br><br>' + Util.esc(job.reveal) + '<br><br><b>Recompensa:</b> ' + rewardText(r), buttons: [{ label: 'Continuar', value: true, primary: true }] }).then(refresh);
+    var nextJob = JOBS.find(function (item) { return item.prereq === job.id && item.type === 'main' && !completed(item); });
+    var needsUpgrade = nextJob && S.meta.era < nextJob.era;
+    var buttons = [{ label: 'Cerrar', value: 'close', primary: !nextJob }];
+    if (nextJob) buttons.unshift({ label: needsUpgrade ? t('Ver actualización') : t('Ver siguiente caso'), value: 'next', primary: true });
+    NS.UI.dialog({
+      title: job.type === 'main' ? 'Expediente actualizado' : 'Trabajo entregado',
+      icon: job.type === 'main' ? 'ic-hacker' : 'ic-coin',
+      message: '<b>' + Util.esc(job.title) + '</b><br><br>' + Util.esc(job.reveal) + '<br><br><b>Recompensa:</b> ' + rewardText(r),
+      buttons: buttons
+    }).then(function (action) {
+      if (action === 'next' && needsUpgrade) {
+        var settings = NS.WM.open('settings');
+        Util.$('[data-settings-tab="sistema"]', settings.dom).click();
+      } else if (action === 'next') NS.Tutorial.openContracts(nextJob.id);
+      else refresh();
+    });
     refresh();
   }
 
@@ -207,91 +311,17 @@
     btn.addEventListener('click', go); input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     row.appendChild(input); row.appendChild(btn); parent.appendChild(row); return input;
   }
-  function toolButton(parent, tid, label, fn) {
-    var count = state().inventory.tools[tid] || 0;
-    var b = Util.el('button', { class: 'ctf-consumable', text: label + ' (' + count + ')' });
-    b.disabled = count <= 0;
-    b.addEventListener('click', function () { if (NS.State.useTool(tid)) { fn(); NS.State.saveNow(); } });
-    parent.appendChild(b); return b;
-  }
-
   function renderInspect(box, stage, active) {
-    var page = Util.el('div', { class: 'ctf-fake-page' });
-    page.innerHTML = '<div class="ctf-fake-bar">◀ ▶ ⟳ &nbsp; nova://challenge/' + Util.esc(active.jobId) + '</div><div class="ctf-fake-site"><h3>' + Util.esc(stage.pageTitle) + '</h3><div>' + stage.pageBody + '</div></div>';
-    function openInspector(e) { if (e) e.preventDefault(); active.inspectOpen = true; NS.Audio.tick(); refresh(); }
-    page.addEventListener('contextmenu', openInspector); box.appendChild(page);
-    var inspect = Util.el('button', { class: 'xp-btn ctf-inspect-btn', text: '⌕ Inspeccionar elemento' }); inspect.addEventListener('click', openInspector); box.appendChild(inspect);
-    if (active.inspectOpen) {
-      var dev = Util.el('div', { class: 'ctf-devtools' });
-      dev.appendChild(Util.el('div', { class: 'ctf-devtools-head', text: 'ELEMENTS · source.html' }));
-      var pre = Util.el('pre', { text: stage.source });
-      if ((state().upg['ctf-inspect'] || 0) > 0) pre.classList.add('assisted');
-      dev.appendChild(pre); box.appendChild(dev);
-    }
-    inputRow(box, 'FLAG encontrada', submit);
+    var url = 'nova://case/' + active.jobId + '/' + active.stage;
+    var card = Util.el('div', { class: 'ctf-evidence-link' });
+    card.appendChild(Util.el('small', { text: 'DIRECCIÓN A INVESTIGAR' }));
+    var link = Util.el('a', { class: 'ctf-target-link', href: url, text: url });
+    link.addEventListener('click', function (e) { e.preventDefault(); NS.WM.open('browser'); NS.Browser.navigate(url); });
+    card.appendChild(link);
+    card.appendChild(Util.el('p', { text: 'La web se abrirá en NovaNet Explorer. Investiga lo que publica y vuelve con la evidencia.' }));
+    box.appendChild(card);
+    inputRow(box, 'Evidencia encontrada', submit);
   }
-  function renderFTP(box, stage) {
-    var lvl = state().upg['ctf-wordlist'] || 0;
-    box.appendChild(Util.el('pre', { class: 'ctf-terminal-screen', text: 'NovaFTP 0.9 ready\n220 Backup service — user: ' + (lvl >= 2 ? stage.user : '[visible en el encargo]') + '\n331 Password required\n530 Anonymous login disabled' }));
-    var form = Util.el('div', { class: 'ctf-ftp-form' });
-    var u = Util.el('input', { class: 'xp-input ctf-ftp-user', placeholder: 'usuario', value: lvl >= 2 ? stage.user : '' });
-    var p = Util.el('input', { class: 'xp-input ctf-ftp-pass', placeholder: 'contraseña', type: 'text' });
-    form.appendChild(u); form.appendChild(p); box.appendChild(form);
-    var wl = Util.el('div', { class: 'ctf-wordlist' });
-    wl.appendChild(Util.el('span', { text: 'Diccionario · ' + (120 * Math.pow(2, lvl)) + ' intentos/s:' }));
-    stage.candidates.forEach(function (c) { var b = Util.el('button', { text: c }); b.addEventListener('click', function () { p.value = c; }); wl.appendChild(b); });
-    box.appendChild(wl);
-    var tools = Util.el('div', { class: 'ctf-stage-tools' });
-    toolButton(tools, 'wordlist', 'Usar wordlist filtrada', function () { u.value = stage.user; p.value = stage.pass; flash = { good: true, text: 'La wordlist encontró una coincidencia probable.' }; });
-    box.appendChild(tools);
-    var row = Util.el('div', { class: 'ctf-submit-row' });
-    var go = Util.el('button', { class: 'xp-btn primary', text: 'Conectar por FTP' }); go.addEventListener('click', function () { submit(u.value + ':' + p.value); }); row.appendChild(go); box.appendChild(row);
-  }
-  function renderCaesar(box, stage) {
-    var lvl = state().upg['ctf-decoder'] || 0;
-    box.appendChild(Util.el('div', { class: 'ctf-ciphertext', text: stage.encoded }));
-    var control = Util.el('div', { class: 'ctf-shift-control' });
-    var label = Util.el('b', { text: 'Desplazamiento: ' + (lvl >= 3 ? stage.shift : 0) });
-    var slider = Util.el('input', { type: 'range', min: '0', max: '25', value: String(lvl >= 3 ? stage.shift : 0) });
-    var out = Util.el('div', { class: 'ctf-decoded', text: caesar(stage.encoded, Number(slider.value)) });
-    slider.addEventListener('input', function () { label.textContent = 'Desplazamiento: ' + slider.value; out.textContent = caesar(stage.encoded, Number(slider.value)); });
-    control.appendChild(label); control.appendChild(slider); if (lvl >= 1) control.appendChild(Util.el('small', { text: 'Análisis de frecuencia: desplazamiento probable ' + stage.shift }));
-    box.appendChild(control); box.appendChild(out);
-    var row = Util.el('div', { class: 'ctf-submit-row' }); var b = Util.el('button', { class: 'xp-btn primary', text: 'Entregar texto descifrado' }); b.addEventListener('click', function () { submit(out.textContent); }); row.appendChild(b); box.appendChild(row);
-  }
-  function renderHash(box, stage) {
-    var lvl = state().upg['ctf-hash'] || 0;
-    box.appendChild(Util.el('div', { class: 'ctf-hash-display', html: '<small>MD5 objetivo</small><code>' + Util.esc(stage.hash) + '</code>' }));
-    box.appendChild(Util.el('div', { class: 'ctf-rig-speed', text: 'Rig: ' + Util.fmtNum(8500 * Math.pow(2.1, lvl)) + ' hashes/s · nivel ' + lvl }));
-    var input = inputRow(box, 'palabra candidata', submit);
-    var words = Util.el('div', { class: 'ctf-hash-words' });
-    stage.candidates.forEach(function (w) { var b = Util.el('button', { text: w }); b.addEventListener('click', function () { input.value = w; }); words.appendChild(b); }); box.appendChild(words);
-    var tools = Util.el('div', { class: 'ctf-stage-tools' });
-    toolButton(tools, 'rainbow', 'Consultar tabla arcoíris', function () { input.value = stage.answer; flash = { good: true, text: 'La tabla encontró una coincidencia exacta.' }; });
-    if (lvl >= 3) { var rig = Util.el('button', { class: 'ctf-consumable ready', text: 'Ejecutar rig optimizado' }); rig.addEventListener('click', function () { input.value = stage.answer; flash = { good: true, text: 'El rig completó el diccionario local.' }; }); tools.appendChild(rig); }
-    box.appendChild(tools);
-  }
-  function renderLayers(box, stage, active) {
-    var lvl = state().upg['ctf-decoder'] || 0;
-    if (active.buffer === null) active.buffer = stage.encoded;
-    var ta = Util.el('textarea', { class: 'ctf-buffer', value: active.buffer, spellcheck: 'false' }); ta.value = active.buffer; box.appendChild(ta);
-    var ops = Util.el('div', { class: 'ctf-ops' });
-    [['base64','Decodificar Base64'],['rot13','Aplicar ROT13'],['reverse','Invertir'],['hex','Hex → texto']].forEach(function (o) { var b = Util.el('button', { text: o[1] }); b.addEventListener('click', function () { active.buffer = transform(ta.value, o[0]); ta.value = active.buffer; NS.Audio.tick(); }); ops.appendChild(b); });
-    if (lvl >= 1) ops.appendChild(Util.el('span', { class: 'ctf-autodetect', text: 'Autodetect: ' + stage.recipe.join(' → ') }));
-    if (lvl >= 4) { var auto = Util.el('button', { class: 'ready', text: 'Auto-decodificar' }); auto.addEventListener('click', function () { var v = stage.encoded; stage.recipe.forEach(function (op) { v = transform(v, op); }); active.buffer = v; ta.value = v; }); ops.appendChild(auto); }
-    box.appendChild(ops);
-    var row = Util.el('div', { class: 'ctf-submit-row' }); var go = Util.el('button', { class: 'xp-btn primary', text: 'Entregar buffer' }); go.addEventListener('click', function () { submit(ta.value); }); row.appendChild(go); box.appendChild(row);
-  }
-  function renderPackets(box, stage, active) {
-    var table = Util.el('div', { class: 'ctf-packets' });
-    stage.packets.forEach(function (p, i) { var row = Util.el('button', { class: 'ctf-packet' + (active.packetSel.indexOf(i) !== -1 ? ' selected' : ''), html: '<span>' + p.time + '</span><span>' + Util.esc(p.src) + ' → ' + Util.esc(p.dst) + '</span><code>' + Util.esc(p.data) + '</code>' }); row.addEventListener('click', function () { var at = active.packetSel.indexOf(i); if (at === -1) active.packetSel.push(i); else active.packetSel.splice(at, 1); refresh(); }); table.appendChild(row); }); box.appendChild(table);
-    var result = Util.el('input', { class: 'xp-input ctf-packet-result', placeholder: 'flujo reconstruido', value: active.buffer || '' }); box.appendChild(result);
-    var tools = Util.el('div', { class: 'ctf-stage-tools' });
-    var rebuild = Util.el('button', { class: 'ctf-consumable ready', text: 'Reconstruir seleccionados' }); rebuild.addEventListener('click', function () { var raw = active.packetSel.slice().sort(function (a,b) { return a-b; }).map(function (i) { return stage.packets[i].data; }).join(''); try { active.buffer = atob(raw); } catch (e) { active.buffer = 'FLUJO_INVALIDO'; } result.value = active.buffer; }); tools.appendChild(rebuild);
-    toolButton(tools, 'sniffer', 'Usar capturador', function () { active.packetSel = []; stage.packets.forEach(function (p, i) { if (p.dst.indexOf(':4444') !== -1) active.packetSel.push(i); }); flash = { good: true, text: 'El capturador marcó el flujo anómalo.' }; refresh(); }); box.appendChild(tools);
-    var row2 = Util.el('div', { class: 'ctf-submit-row' }); var send = Util.el('button', { class: 'xp-btn primary', text: 'Entregar flujo' }); send.addEventListener('click', function () { submit(result.value); }); row2.appendChild(send); box.appendChild(row2);
-  }
-  function renderTerminal(box, stage) { box.appendChild(Util.el('pre', { class: 'ctf-terminal-screen', text: stage.text })); inputRow(box, 'FLAG del fichero', submit); }
   function renderChoice(box, stage) {
     var choices = Util.el('div', { class: 'ctf-ending-choices' });
     stage.options.forEach(function (o) { var b = Util.el('button', { class: 'ctf-ending-card', html: '<b>' + Util.esc(o.title) + '</b><span>' + Util.esc(o.text) + '</span>' }); b.addEventListener('click', function () { submit(o.value); }); choices.appendChild(b); }); box.appendChild(choices);
@@ -303,16 +333,48 @@
     work.innerHTML = '<div class="ctf-work-head"><div><small>' + (job.type === 'main' ? 'CAMPAÑA RED-NOVA' : job.type === 'endgame' ? 'ENDGAME' : 'ENCARGO SECUNDARIO') + ' · ETAPA ' + (active.stage + 1) + '/' + job.stages.length + '</small><b>' + Util.esc(job.title) + '</b></div><button class="ctf-abandon">Abandonar</button></div>' +
       '<div class="ctf-stage-title"><span>' + (active.stage + 1) + '</span><div><b>' + Util.esc(stage.title) + '</b><p>' + Util.esc(stage.prompt) + '</p></div></div>';
     Util.$('.ctf-abandon', work).addEventListener('click', abandon);
+    var links = Util.el('div', { class: 'case-links' });
+    if (NS.CaseMail) {
+      var mail = Util.el('button', { class: 'xp-btn small', text: t('Leer correo del cliente') });
+      mail.addEventListener('click', function () { NS.CaseMail.open(job.id); });
+      links.appendChild(mail);
+    }
+    if (stage.evidenceRoute && stage.kind !== 'dossier') {
+      var label = stage.blocks ? 'Leer hoja de custodia' : stage.kind === 'radio' ? 'Consultar parte de cabina'
+        : stage.kind === 'packets' ? 'Consultar parte de mantenimiento' : 'Abrir catálogo de moldes';
+      var source = Util.el('button', { class: 'xp-btn small case-support-link', text: t(label) });
+      source.addEventListener('click', function () {
+        NS.WM.open('browser');
+        NS.Browser.navigate(stage.evidenceRoute);
+      });
+      links.appendChild(source);
+    }
+    work.appendChild(links);
     if (flash) { work.appendChild(Util.el('div', { class: 'ctf-flash ' + (flash.good ? 'good' : 'bad'), text: flash.text })); flash = null; }
     var box = Util.el('div', { class: 'ctf-stage-box kind-' + stage.kind }); work.appendChild(box);
     if (stage.kind === 'inspect') renderInspect(box, stage, active);
-    else if (stage.kind === 'ftp') renderFTP(box, stage, active);
-    else if (stage.kind === 'caesar') renderCaesar(box, stage, active);
-    else if (stage.kind === 'hash') renderHash(box, stage, active);
-    else if (stage.kind === 'layers') renderLayers(box, stage, active);
-    else if (stage.kind === 'packets') renderPackets(box, stage, active);
-    else if (stage.kind === 'terminal') renderTerminal(box, stage);
+    else if (stage.kind === 'dossier') {
+      var portal = Util.el('button', { class: 'xp-btn primary dossier-directory-link', text: t('Abrir el registro de RED-NOVA') });
+      portal.addEventListener('click', function () {
+        NS.WM.open('browser');
+        NS.Browser.navigate(stage.evidenceRoute);
+      });
+      box.appendChild(portal);
+      var count = active.dossierEvidence && active.dossierEvidence[stage.dossier] || [];
+      box.appendChild(Util.el('p', { class: 'dossier-summary', text: t('Adjunta solo las fuentes que justifiquen tu respuesta. Archivos adjuntos:') + ' ' + count.length + '/' + NS.Dossiers.limit(stage.dossier) }));
+      inputRow(box, t('Referencia o nombre del responsable'), submit);
+    }
     else if (stage.kind === 'choice') renderChoice(box, stage);
+    else {
+      var evidence = Util.el('div', { class: 'ctf-evidence-link' });
+      evidence.appendChild(Util.el('small', { text: stage.kind === 'ftp' ? 'SERVIDOR DE RESPALDO' : 'ADJUNTO DEL CLIENTE' }));
+      var file = Util.el('button', { class: 'xp-btn ctf-open-evidence', text: stage.kind === 'ftp' ? t('Abrir terminal') + ' · ' + active.jobId + '.ftp' : 'Guardar evidencia en Mis Archivos' });
+      file.addEventListener('click', function () { NS.Investigation.openEvidence(); });
+      evidence.appendChild(file);
+      evidence.appendChild(Util.el('p', { text: stage.kind === 'ftp' ? 'El acceso se realiza con el cliente FTP de la terminal. Consulta HELP y el banner del servidor.' : 'Conserva el adjunto, ábrelo desde Mis Archivos y utiliza NovaLab para analizarlo. Entrega aquí lo que descubras.' }));
+      box.appendChild(evidence);
+      if (stage.kind !== 'ftp') inputRow(box, 'Respuesta de la investigación', submit);
+    }
     if (stage.kind !== 'choice') {
       var foot = Util.el('div', { class: 'ctf-stage-foot' });
       var hint = Util.el('button', { class: 'ctf-hint-btn', text: '¿Necesitas una pista?' }); hint.addEventListener('click', function () { active.hints++; flash = { good: true, text: 'PISTA: ' + stage.hint + ' · Las pistas reducen la reputación obtenida.' }; NS.State.saveNow(); refresh(); }); foot.appendChild(hint);
@@ -325,7 +387,19 @@
     var box = Util.el('div', { class: 'ctf-brief-panel' });
     var reason = lockReason(job), done = completed(job);
     box.innerHTML = '<div class="ctf-brief-kicker">' + (job.type === 'main' ? 'HISTORIA PRINCIPAL' : job.type === 'endgame' ? 'ARCHIVO ∞' : 'TRABAJO SECUNDARIO') + '</div><h2>' + Util.esc(job.title) + '</h2><div class="ctf-client">Cliente: <b>' + Util.esc(job.client) + '</b> · Dificultad ' + '◆'.repeat(job.difficulty) + '</div><p>' + Util.esc(job.brief) + '</p><div class="ctf-lore"><b>Contexto</b>' + Util.esc(job.lore) + '</div><div class="ctf-reward"><small>RECOMPENSA</small><b>' + rewardText(job.reward) + '</b></div>';
-    if (done) box.appendChild(Util.el('div', { class: 'ctf-completed-reveal', html: '<b>EXPEDIENTE CERRADO</b><span>' + Util.esc(job.reveal) + '</span>' }));
+    if (NS.CaseMail && (!reason || done)) {
+      var mail = Util.el('button', { class: 'xp-btn small case-read-mail', text: t('Leer correo del cliente') });
+      mail.addEventListener('click', function () { NS.CaseMail.open(job.id); });
+      box.appendChild(mail);
+    }
+    if (done) {
+      box.appendChild(Util.el('div', { class: 'ctf-completed-reveal', html: '<b>EXPEDIENTE CERRADO</b><span>' + Util.esc(job.reveal) + '</span>' }));
+      if (!job.repeat && NS.Dossiers) {
+        var review = Util.el('button', { class: 'xp-btn case-replay', text: t('Reinvestigar expediente') });
+        review.addEventListener('click', function () { startJob(job, true); });
+        box.appendChild(review);
+      }
+    }
     else {
       var start = Util.el('button', { class: 'xp-btn primary ctf-start', text: reason || 'Aceptar contrato' }); start.disabled = !!reason; start.addEventListener('click', function () { startJob(job); }); box.appendChild(start);
     }
@@ -335,13 +409,13 @@
   function renderBoard(host) {
     var S = state();
     if (S.ctf.active && !jobById(S.ctf.active.jobId)) S.ctf.active = null;
-    var activeJob = S.ctf.active ? jobById(S.ctf.active.jobId) : null;
+    var activeJob = activeDefinition(S.ctf.active);
     if (!selectedJobId) {
       var first = JOBS.filter(function (j) { return available(j) && j.type === 'main'; })[0] || JOBS[0];
       selectedJobId = activeJob ? activeJob.id : first.id;
     }
     var selected = jobById(selectedJobId) || JOBS[0];
-    var layout = Util.el('div', { class: 'ctf-layout' });
+    var layout = Util.el('div', { class: 'ctf-layout' + (activeJob ? ' ctf-layout-active' : '') });
     var board = Util.el('div', { class: 'ctf-board' });
     [['main','CAMPAÑA PRINCIPAL'],['side','ENCARGOS SECUNDARIOS'],['endgame','ENDGAME AMPLIABLE']].forEach(function (group) {
       board.appendChild(Util.el('div', { class: 'ctf-group-title', text: group[1] }));
@@ -367,14 +441,14 @@
     });
     if (S.ctf.ending) {
       var ending = S.ctf.ending === 'free' ? 'LIBERACIÓN — Ninguna copia es menos real que otra. RED-NOVA queda abierta.' : 'FUSIÓN — Las memorias se integran y el proceso de selección queda apagado.';
-      wrap.appendChild(Util.el('div', { class: 'ctf-ending', html: '<b>FINAL: ' + ending + '</b><p>El Archivo ∞ permanece como endgame y espacio para futuros CTF creados por el equipo.</p>' }));
+      wrap.appendChild(Util.el('div', { class: 'ctf-ending', html: '<b>FINAL: ' + ending + '</b><p>El Archivo ∞ permanece como endgame y espacio para futuros expedientes creados por el equipo.</p>' }));
     }
     host.appendChild(wrap);
   }
   function renderUpgrades(host) {
     var S = state();
     var wrap = Util.el('div', { class: 'ctf-upgrades' });
-    wrap.innerHTML = '<div class="ctf-upgrade-head"><div><small>LABORATORIO CTF</small><h2>Herramientas y automatización</h2><p>Las mejoras no sustituyen la solución: reducen trabajo repetitivo y hacen visibles mejores pistas.</p></div><b>' + Util.fmtMoney(S.currencies.cash) + '</b></div>';
+    wrap.innerHTML = '<div class="ctf-upgrade-head"><div><small>LABORATORIO NOVAOPS</small><h2>Herramientas y automatización</h2><p>Las mejoras no sustituyen la solución: reducen trabajo repetitivo y hacen visibles mejores pistas.</p></div><b>' + Util.fmtMoney(S.currencies.cash) + '</b></div>';
     var grid = Util.el('div', { class: 'ctf-upgrade-grid' });
     ['ctf-inspect','ctf-wordlist','ctf-decoder','ctf-hash'].forEach(function (id) {
       var def = NS.Catalog.UPGRADES[id], lvl = S.upg[id] || 0, cost = NS.Catalog.upgradeCost(def, lvl), max = lvl >= def.max;
@@ -391,18 +465,30 @@
     host.innerHTML = ''; host.className = 'ctf-host';
     var S = state();
     var head = Util.el('div', { class: 'ctf-hub-head' });
-    head.innerHTML = '<div class="ctf-brand"><span>◈</span><div><small>NOVAOPS / CAPTURE THE FLAG</small><b>Banco de trabajos</b></div></div><div class="ctf-head-stats"><span>CAMPAÑA <b>' + mainProgress() + '/7</b></span><span>REPUTACIÓN <b>' + S.ctf.reputation + '</b></span><span>ERA <b>' + (NS.Catalog.ERAS[S.meta.era || 0] || NS.Catalog.ERAS[0]).year + '</b></span></div>';
+    head.innerHTML = '<div class="ctf-brand"><span>◈</span><div><small>NOVAOPS / RED-NOVA</small><b>Expedientes abiertos</b></div></div><div class="ctf-head-stats"><span>CAMPAÑA <b>' + mainProgress() + '/7</b></span><span>REPUTACIÓN <b>' + S.ctf.reputation + '</b></span><span>ERA <b>' + (NS.Catalog.ERAS[S.meta.era || 0] || NS.Catalog.ERAS[0]).year + '</b></span></div>';
     host.appendChild(head);
     var nav = Util.el('div', { class: 'ctf-nav' });
     [['board','Contratos'],['case','Expediente RED-NOVA'],['upgrades','Laboratorio']].forEach(function (n) { var b = Util.el('button', { class: view === n[0] ? 'on' : '', text: n[1] }); b.addEventListener('click', function () { view = n[0]; refresh(); }); nav.appendChild(b); }); host.appendChild(nav);
     var content = Util.el('div', { class: 'ctf-content' }); host.appendChild(content);
     if (view === 'case') renderCase(content); else if (view === 'upgrades') renderUpgrades(content); else renderBoard(content);
   }
-  function refresh() { var host = document.querySelector('#win-net .ctf-host'); if (host) renderHub(host); if (NS.Net && NS.Net.refreshTop) NS.Net.refreshTop(); }
+  function refresh() {
+    var host = document.querySelector('#win-net .ctf-host');
+    if (host) renderHub(host);
+    if (NS.Net && NS.Net.refreshTop) NS.Net.refreshTop();
+    if (NS.Desktop) NS.Desktop.refreshGuide();
+    if (NS.Tutorial) NS.Tutorial.refresh();
+  }
+  function showContracts(jobId) {
+    if (view === 'board' && (!jobId || selectedJobId === jobId)) return;
+    view = 'board';
+    if (jobId) selectedJobId = jobId;
+    refresh();
+  }
   function statusHTML() {
     var S = state(), active = S.ctf.active && jobById(S.ctf.active.jobId);
-    return '<div class="net-stat"><span class="net-lbl">Campaña CTF</span><span>' + mainProgress() + '/7</span></div><div class="net-stat"><span class="net-lbl">Reputación</span><span>' + S.ctf.reputation + '</span></div><div class="net-stat"><span class="net-lbl">Fama</span><span>' + Util.fmtNum(S.social.followers) + '</span></div><div class="net-stat ctf-active-status"><span class="net-lbl">' + (active ? 'En curso' : 'Disponible') + '</span><span>' + Util.esc(active ? active.title : 'Elige un contrato') + '</span></div>';
+    return '<div class="net-stat"><span class="net-lbl">Campaña RED-NOVA</span><span>' + mainProgress() + '/7</span></div><div class="net-stat"><span class="net-lbl">Reputación</span><span>' + S.ctf.reputation + '</span></div><div class="net-stat"><span class="net-lbl">Fama</span><span>' + Util.fmtNum(S.social.followers) + '</span></div><div class="net-stat ctf-active-status"><span class="net-lbl">' + (active ? 'En curso' : 'Disponible') + '</span><span>' + Util.esc(active ? active.title : 'Elige un contrato') + '</span></div>';
   }
 
-  NS.CTF = { jobs: JOBS, renderHub: renderHub, statusHTML: statusHTML, start: function (id) { var j = jobById(id); if (j) startJob(j); }, submit: submit, isCompleted: completed, mainProgress: mainProgress, transform: transform, caesar: caesar };
+  NS.CTF = { jobs: JOBS, activeDefinition: activeDefinition, refresh: refresh, renderHub: renderHub, showContracts: showContracts, statusHTML: statusHTML, start: function (id) { var j = jobById(id); if (j) startJob(j); }, submit: submit, isCompleted: completed, mainProgress: mainProgress, transform: transform, caesar: caesar };
 })();

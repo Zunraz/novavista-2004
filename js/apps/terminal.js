@@ -27,6 +27,7 @@
   }
 
   function exec(cmd) {
+    if (NS.Investigation && NS.Investigation.command(cmd, line)) return;
     var c = cmd.trim();
     var parts = c.split(/\s+/);
     var head = (parts[0] || '').toLowerCase();
@@ -35,6 +36,7 @@
     switch (head) {
       case 'help':
         line('Comandos disponibles:', 'dim');
+        line('FTP <host> — abrir respaldo ficticio · USER <nombre> · PASS <clave> · LS · GET <archivo> · WORDLIST · BYE', 'dim');
         ['HELP     — muestra esta ayuda', 'VER      — versión del sistema', 'CLS      — limpia la pantalla',
          'DIR      — contenido del disco', 'ECHO     — repite un texto', 'TIME     — hora actual', 'DATE     — fecha actual',
          'NOVA     — resumen de tu estado', 'PING     — comprueba la red', 'RED      — información de red',

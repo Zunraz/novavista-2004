@@ -26,7 +26,8 @@
         runsDone: 0, runsTraced: 0, nodesDrained: 0, bossesDrained: 0,
         allTimeCoins: 0, legacy: 0, formatsDone: 0, threatsStopped: 0, era: 0
       },
-      profile: { name: 'Usuario', avatar: 0 },
+      profile: NS.Save.currentProfileIdentity() || { name: 'Usuario', avatar: 0 },
+      hardware: {},
       settings: { theme: 'luna', wallpaper: 'foto1', sound: true, notifs: true, language: 'es' },
       desktopIcons: {},
       media: { skin: 'classic', volume: 0.8, currentTrack: 't1', repeat: false, shuffle: false },
@@ -75,10 +76,15 @@
   function socialAdRate() { return 0.0015 * (1 + 0.5 * upg('s-ad')) * incomeMult(); }
   function followerGrowthRate() { return 0.0006 * upg('s-vrf') * incomeMult(); }
   function botCoinRate() { return S.bots.count * 0.0006 * (1 + 0.4 * upg('b-rig')) * incomeMult(); }
-  function energyRegen() { return 0.125 * Math.pow(1.5, upg('e-regen')); }
-  function maxEnergy() { return 12 + upg('e-max') + upg('i-energy'); }
+  function hardwareBonus(field, state) {
+    return Cat.HARDWARE.reduce(function (total, part) {
+      return total + (state.hardware && state.hardware[part.id] === 'installed' ? part[field] : 0);
+    }, 0);
+  }
+  function energyRegen() { return 0.125 * Math.pow(1.5, upg('e-regen')) + hardwareBonus('recovery', S); }
+  function maxEnergy() { return 12 + upg('e-max') + upg('i-energy') + hardwareBonus('energy', S); }
   function dataPrice() { return 6 * (1 + 0.5 * upg('d-price')) * incomeMult(); }
-  function dataMaxMB() { return 2000 + 500 * upg('d-cap'); }
+  function dataMaxMB() { return 2000 + 500 * upg('d-cap') + hardwareBonus('disk', S); }
   function botCount() { return upg('b-count'); }
   function xpForLevel(l) { return Math.floor(40 * Math.pow(l, 1.5)); }
   // Prestigio deliberado: 1 punto a 20 NC históricas, 2 a 80, 5 a 500.
@@ -166,18 +172,48 @@
     return { ok: true, reward: def.reward, type: def.type };
   }
 
-  function upgradeEra() {
+  function hardwareForEra(era) {
+    return Cat.HARDWARE.find(function (part) { return part.era === era; });
+  }
+
+  function orderHardware(id) {
+    var part = Cat.HARDWARE.find(function (item) { return item.id === id; });
+    if (!part || part.era > S.meta.era + 1 || S.hardware[id]) return false;
+    if (!spendCash(part.price)) return false;
+    S.hardware[id] = 'delivered';
+    return true;
+  }
+
+  function installHardware(id) {
+    if (S.hardware[id] !== 'delivered') return false;
+    S.hardware[id] = 'installed';
+    S.currencies.maxEnergy = maxEnergy();
+    S.data.maxMB = dataMaxMB();
+    return true;
+  }
+
+  function eraUpgradeStatus() {
     var current = S.meta.era || 0;
     var next = Cat.ERAS && Cat.ERAS[current + 1];
     if (!next) return { ok: false, why: 'max' };
+    var required = hardwareForEra(current + 1);
+    if (S.hardware[required.id] !== 'installed') return { ok: false, why: 'hardware', part: required };
+    if (S.ctf.completed[next.campaign]) return { ok: true, def: next, sponsored: true };
     if (S.currencies.level < next.level) return { ok: false, why: 'nivel', need: next.level };
     if (S.currencies.legacy < next.legacy) return { ok: false, why: 'legado', need: next.legacy };
     if (S.currencies.cash < next.cash) return { ok: false, why: 'dinero', need: next.cash };
     if (S.currencies.novaCoins < next.coins) return { ok: false, why: 'coins', need: next.coins };
-    if (!spendCash(next.cash) || !spendCoins(next.coins)) return { ok: false, why: 'recursos' };
-    S.meta.era = current + 1;
+    return { ok: true, def: next, sponsored: false };
+  }
+
+  function upgradeEra() {
+    var status = eraUpgradeStatus();
+    if (!status.ok) return status;
+    var next = status.def;
+    if (!status.sponsored && (!spendCash(next.cash) || !spendCoins(next.coins))) return { ok: false, why: 'recursos' };
+    S.meta.era = (S.meta.era || 0) + 1;
     emit('era', { era: S.meta.era, id: next.id });
-    return { ok: true, era: S.meta.era, def: next };
+    return { ok: true, era: S.meta.era, def: next, sponsored: status.sponsored };
   }
 
   function markLoreRead(id) {
@@ -406,7 +442,7 @@
     if (grant <= 0) return { ok: false, why: 'sin-legado' };
     var keep = {
       meta: S.meta, profile: S.profile, settings: S.settings,
-      stats: S.stats, achievements: S.achievements, lore: S.lore, objectives: S.objectives, ctf: S.ctf
+      stats: S.stats, achievements: S.achievements, lore: S.lore, objectives: S.objectives, ctf: S.ctf, hardware: S.hardware
     };
     S = fresh();
     // conservar identidad y progreso duro
@@ -414,6 +450,9 @@
     S.meta.formatsDone++;
     S.profile = keep.profile;
     S.settings = keep.settings;
+    S.hardware = keep.hardware;
+    S.currencies.maxEnergy = maxEnergy();
+    S.data.maxMB = dataMaxMB();
     S.stats = keep.stats;
     S.achievements = keep.achievements;
     S.lore = keep.lore;
@@ -431,10 +470,16 @@
 
   /* ---------------- carga / guardado ---------------- */
   function repair(o) {
+    if (!o.hardware || typeof o.hardware !== 'object') {
+      o.hardware = {};
+      Cat.HARDWARE.slice(0, 3).forEach(function (part) {
+        if (part.era <= o.meta.era) o.hardware[part.id] = 'installed';
+      });
+    }
     // Recalcula máximos derivados y sanea valores sueltos
-    o.currencies.maxEnergy = 12 + (o.upg['e-max'] || 0) + (o.upg['i-energy'] || 0);
+    o.currencies.maxEnergy = 12 + (o.upg['e-max'] || 0) + (o.upg['i-energy'] || 0) + hardwareBonus('energy', o);
     o.currencies.energy = Util.clamp(o.currencies.energy, 0, o.currencies.maxEnergy);
-    o.data.maxMB = 2000 + 500 * (o.upg['d-cap'] || 0);
+    o.data.maxMB = 2000 + 500 * (o.upg['d-cap'] || 0) + hardwareBonus('disk', o);
     o.data.mb = Util.clamp(o.data.mb, 0, o.data.maxMB);
     o.av.level = o.upg['av-level'] || 0;
     o.av.firewall = o.upg['av-fw'] || 0;
@@ -447,7 +492,16 @@
     if (!o.browser) o.browser = { impressions: 0, auto: 0, clicks: 0 };
     if (!o.games) o.games = { pinball: 0, pinballCash: 0, pool: 0, poolWins: 0, minesweeper: { best: { b: 0, i: 0, e: 0 } } };
     if (!o.games.minesweeper) o.games.minesweeper = { best: { b: 0, i: 0, e: 0 } };
-    if (!o.docs) o.docs = [];
+    if (!Array.isArray(o.docs)) o.docs = [];
+    o.docs.forEach(function (doc) {
+      if (!doc || !doc.ctf) return;
+      var isOldRadio = doc.id === 'case-main-null-0' && doc.ctf.kind !== 'radio';
+      var isOldFingerprint = doc.id === 'case-main-fingerprint-0' && doc.ctf.kind !== 'record';
+      if (isOldRadio || isOldFingerprint) {
+        doc.id += '-legacy';
+        doc.ctf.kind = 'reference';
+      }
+    });
     if (!o.achievements || typeof o.achievements !== 'object') o.achievements = {};
     if (!isFinite(o.meta.era) || o.meta.era < 0) o.meta.era = 0;
     o.meta.era = Math.min((Cat.ERAS || []).length - 1, Math.floor(o.meta.era));
@@ -586,7 +640,9 @@
     addXP: addXP, addEnergy: addEnergy, spendEnergy: spendEnergy,
     addFollowers: addFollowers, addDataMB: addDataMB, sellDataMB: sellDataMB,
     buyUpgrade: buyUpgrade, buyImplant: buyImplant, buyTool: buyTool, useTool: useTool, claimAchievement: claimAchievement,
-    upgradeEra: upgradeEra, markLoreRead: markLoreRead,
+    upgradeEra: upgradeEra, eraUpgradeStatus: eraUpgradeStatus, markLoreRead: markLoreRead,
+    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra,
+    browserDelay: function () { return 225 - hardwareBonus('speed', S); },
     pinObjective: pinObjective, unpinObjective: unpinObjective,
     loanTake: loanTake, loanRepay: loanRepay,
     deposit: deposit, withdraw: withdraw,

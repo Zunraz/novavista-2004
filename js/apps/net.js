@@ -972,9 +972,13 @@
     var top = Util.$('#net-top');
     if (!top) return;
     if (curTab === 'ctf' && NS.CTF) {
-      top.innerHTML = NS.CTF.statusHTML();
+      var ctfMarkup = NS.CTF.statusHTML();
+      if (top.lastMarkup !== ctfMarkup) {
+        top.lastMarkup = ctfMarkup;
+        top.innerHTML = ctfMarkup;
+      }
       var oldExtra = Util.$('#net-extra');
-      if (oldExtra) { oldExtra.innerHTML = ''; oldExtra.style.display = 'none'; }
+      if (oldExtra) oldExtra.style.display = 'none';
       return;
     }
     var S = NS.State.get();
@@ -992,7 +996,10 @@
     } else {
       html += '<div class="net-stat"><span class="net-lbl">Sin asalto activo</span></div>';
     }
-    top.innerHTML = html;
+    if (top.lastMarkup !== html) {
+      top.lastMarkup = html;
+      top.innerHTML = html;
+    }
     // segunda fila: modificadores + objetivo
     var extra = Util.$('#net-extra');
     if (!extra) {
@@ -1000,7 +1007,10 @@
       top.parentNode.insertBefore(extra, top.nextSibling);
     }
     extra.style.display = '';
-    extra.innerHTML = '';
+    var bonus = run ? JSON.stringify([run.modifiers, run.objective]) : '';
+    if (extra.bonus === bonus) return;
+    extra.bonus = bonus;
+    extra.replaceChildren();
     if (run) {
       (run.modifiers || []).forEach(function (m) {
         extra.appendChild(Util.el('span', { class: 'net-mod ' + m.kind, title: m.desc, text: m.name + (m.kind === 'bad' ? ' ▼' : ' ▲') }));
@@ -1259,11 +1269,19 @@
     var run = S.run;
     var bar = Util.$('#net-actions');
     if (!bar) return;
-    bar.innerHTML = '';
+    var node = run && selectedId ? nodeById(run, selectedId) : null;
+    var active = run && run.status === 'active';
+    var snapshot = active ? JSON.stringify([
+      node, run.turn, run.focus, run.trace >= 45, run.payloadArmed, run.tools, S.inventory.tools,
+      node && isReachable(run, node)
+    ]) : '';
+    if (bar.actionRun === run && bar.actionSnapshot === snapshot) return;
+    bar.actionRun = run;
+    bar.actionSnapshot = snapshot;
+    bar.replaceChildren();
     if (!run || run.status !== 'active') {
       return;
     }
-    var node = selectedId ? nodeById(run, selectedId) : null;
     var intel = Util.el('div', { class: 'net-intel' });
     var hostile = node && (node.kind === 'data' || node.kind === 'elite' || node.kind === 'boss');
     if (!node) {
@@ -1424,6 +1442,7 @@
       var b = Util.el('button', { class: 'tab-btn', text: label, 'data-tab': id });
       b.addEventListener('click', function () {
         curTab = id;
+        body.classList.toggle('net-contracts', id === 'ctf');
         Util.$$('.tab-btn', tabs).forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
         fn();
@@ -1432,7 +1451,7 @@
       tabs.appendChild(b);
       return b;
     }
-    if (NS.CTF) makeTab('ctf', 'Trabajos CTF', function () {
+    if (NS.CTF) makeTab('ctf', 'Investigaciones', function () {
       content.innerHTML = '';
       infoEl = Util.el('div', { class: 'ctf-host' });
       content.appendChild(infoEl);
@@ -1552,8 +1571,8 @@
   }
 
   NS.Apps.register({
-    id: 'net', title: 'NovaOps — CTF y Red', icon: 'ic-net',
-    desktop: true, w: 720, h: 540, minW: 600, minH: 440,
+    id: 'net', title: 'NovaOps — Investigaciones', icon: 'ic-net',
+    desktop: true, w: 880, h: 620, minW: 600, minH: 440,
     render: render, tick: tick,
     status: function () {
       var s = NS.State.get();

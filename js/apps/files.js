@@ -28,7 +28,7 @@
   function render(body) {
     var S = NS.State.get();
     body.innerHTML = '';
-    body.className = 'app-pad';
+    body.className = 'app-pad files-root';
     var col = Util.el('div', { class: 'files-cols' });
 
     // -------- Columna izquierda: almacenamiento --------
@@ -103,6 +103,7 @@
       box4.appendChild(r);
     });
     right.appendChild(box4);
+    if (NS.Investigation) NS.Investigation.renderFiles(right);
     col.appendChild(right);
 
     body.appendChild(col);

@@ -1,0 +1,69 @@
+.mail-root { flex: 1; min-height: 0; overflow: auto; }
+.case-letter { display: flex; width: 100%; gap: 8px; align-items: center; padding: 8px; border: 0; border-bottom: 1px solid #d5dfec; color: #234976; background: #f7fbff; text-align: left; cursor: pointer; }
+.case-letter:hover, .case-letter[aria-expanded="true"] { background: #deedff; }
+.case-letter-body { padding: 12px; background: #fff; line-height: 1.55; color: #24394b; }
+.case-letter-body button { margin-top: 9px; }
+.case-letter-reply { margin-top: 10px; padding-top: 8px; border-top: 1px solid #d5dfec; }
+.case-links { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 0 8px; }
+.case-read-mail { margin: 0 0 8px; }
+.case-replay { margin-top: 12px; }
+.dossier-summary { margin: 9px 0; line-height: 1.5; }
+.dossier-world header { padding: 11px 14px; background: #193651; color: #eef6ff; }
+.dossier-world header p { margin: 0 0 4px; font: 11px var(--mono); color: #d7ecff; }
+.dossier-world header h2 { margin: 0; }
+.dossier-directory { margin-top: 12px; }
+.dossier-service { display: inline-block; padding: 3px 0; }
+.dossier-browser { display: grid; grid-template-columns: minmax(100px, 26%) 1fr; min-width: 0; border: 1px solid #b7c8d8; margin-top: 10px; }
+.dossier-folders { background: #e9f1fb; border-right: 1px solid #b7c8d8; padding: 5px; }
+.dossier-folder, .dossier-file { display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px; color: #173a56; text-align: left; cursor: pointer; border: 1px solid transparent; background: transparent; overflow-wrap: anywhere; }
+.dossier-folder[aria-pressed="true"], .dossier-file[aria-pressed="true"] { border-color: #7d9bb9; background: #d8e9fc; font-weight: bold; }
+.dossier-folder:hover, .dossier-file:hover { background: #f0f7ff; }
+.dossier-viewer { min-width: 0; background: #fff; padding: 8px; }
+.dossier-status { border-bottom: 1px solid #d5e0ec; padding: 0 0 6px; font-weight: bold; }
+.dossier-viewer pre { margin: 7px 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 9px; background: #f4f6fb; border: 1px solid #ccd7e5; color: #263d55; user-select: text; font: 12px/1.5 var(--mono); }
+.dossier-attach, .dossier-return { margin: 4px; }
+@media (max-width: 460px) {
+  .dossier-browser { grid-template-columns: 1fr; }
+  .dossier-folders { display: flex; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #b7c8d8; }
+  .dossier-folder { width: auto; }
+}
+.coach-highlight { outline: 2px solid #d29a32 !important; outline-offset: 2px; box-shadow: 0 0 0 4px #ffdb8755; }
+.lab-tuner { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 150px; }
+.lab-tuner input { flex: 1; min-width: 70px; }
+.world-page { padding: 18px; color: #24394b; }
+.world-page h2 { margin: 0 0 10px; }
+.world-page p { margin: 8px 0; line-height: 1.55; }
+.world-page dl { padding: 12px; border: 1px solid #c7d7e8; background: #eef5fc; }
+.world-page dt { font-weight: bold; margin-top: 6px; }
+.world-page dd { margin: 4px 0 11px; }
+.hardware-home { padding: 10px 12px; margin: 10px 0; border: 1px solid #c8d7e6; }
+.hardware-store header { background: #193d66; color: #fff; padding: 14px; border-bottom: 3px solid #dab16e; }
+.era-store-aero header { background: linear-gradient(#2583a3, #125268); }
+.era-store-metro header { background: #262c33; border-color: #45bac8; }
+.era-store-nova header { background: #342b59; border-color: #a688dc; }
+.hardware-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.hardware-product { padding: 10px; border: 1px solid #bacbdc; background: #f7fbff; }
+.hardware-product div { display: flex; gap: 7px; align-items: center; }
+.hardware-product h3 { font-size: 12px; line-height: 1.25; }
+.hardware-workbench p { margin: 8px 0; }
+.hardware-inventory { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; }
+.hardware-shop-link { margin: 8px 0 0; }
+.era-requirement { margin: 8px 0; font-weight: bold; }
+.era-boot { position: fixed; inset: 0; z-index: 12000; display: grid; place-items: center; padding: 20px; color: #fff; background: #101525; }
+.era-boot-aero { background: radial-gradient(ellipse at 30% 10%, #277282, #101525 70%); }
+.era-boot-metro { background: linear-gradient(145deg, #00647a, #102637 65%); }
+.era-boot-nova { background: radial-gradient(ellipse at 60% 75%, #503383, #190f31 75%); }
+.era-boot-content { width: min(440px, 100%); text-align: center; animation: era-arrival 420ms ease-out both; }
+.era-boot-year { font-size: clamp(42px, 12vw, 90px); line-height: 1; opacity: .8; }
+.era-boot h2 { font-size: 25px; margin: 12px 0 20px; }
+.era-boot progress { display: block; margin: 16px auto; width: min(250px, 100%); accent-color: #89dfff; }
+@keyframes era-arrival { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .era-boot-content { animation: none; } }
+.web-secret { margin: 12px; padding: 12px; border: 1px solid currentColor; }
+.web-secret p { margin: 6px 0; }
+.web-secret select { margin: 0 8px 6px 0; max-width: 100%; }
+.secret-feedback { font-weight: bold; }
+#desktop.wp-secret-stars { background: radial-gradient(circle, #d5e7ff 1px, transparent 2px) 2px 7px / 47px 59px, radial-gradient(circle at 75% 65%, #3b255b, #101a39 66%, #090e27); }
+#desktop.wp-secret-gloss { background: radial-gradient(ellipse at 20% 5%, #ffcfe9, transparent 42%), linear-gradient(136deg, #5f377f, #a64786 48%, #315c99); }
+#desktop.wp-secret-plus { background: linear-gradient(135deg, #152e34 0 48%, #31756d 48% 65%, #efbd43 65% 70%, #1d353e 70%); }
+#desktop.wp-secret-oracle { background: radial-gradient(ellipse at 65% 64%, #375587, transparent 49%), linear-gradient(150deg, #181124, #373348 74%, #736182); }

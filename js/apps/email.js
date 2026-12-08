@@ -19,7 +19,9 @@
   }
 
   function refreshBadge() {
-    if (NS.Desktop && NS.Desktop.setMailBadge) NS.Desktop.setMailBadge(claimableCount());
+    if (NS.Desktop && NS.Desktop.setMailBadge) {
+      NS.Desktop.setMailBadge(claimableCount() + (NS.CaseMail ? NS.CaseMail.unread() : 0));
+    }
   }
 
   function notify(title, body, icon) {
@@ -47,10 +49,11 @@
   function render(body) {
     var S = NS.State.get();
     body.innerHTML = '';
-    body.className = 'app-pad';
+    body.className = 'app-pad mail-root';
 
     var title = Util.el('div', { class: 'mail-title', text: 'Bandeja de entrada' });
     body.appendChild(title);
+    if (NS.CaseMail) NS.CaseMail.render(body);
 
     var box = Util.el('div', { class: 'panel' });
     box.appendChild(Util.el('div', { class: 'panel-title', text: 'Misiones' }));

@@ -84,18 +84,26 @@ function ok(cond, name, extra) {
   ok(!!nameInp, 'formulario de cuenta nueva');
   if (nameInp) {
     nameInp.value = 'HackerTest';
+    click(login.querySelectorAll('.avatar-pick')[3]);
     var createBtn = Array.prototype.slice.call(login.querySelectorAll('.xp-btn')).filter(function (b) { return b.textContent.indexOf('Crear cuenta y entrar') !== -1; })[0];
     if (createBtn) click(createBtn);
   }
   await wait(300);
   ok(login.classList.contains('hidden'), 'sesión iniciada (login oculto)');
   ok(N.Save.listProfiles().some(function (p) { return p.name === 'HackerTest'; }), 'cuenta HackerTest creada');
+  ok(doc.getElementById('sm-username').textContent === 'HackerTest' && N.State.get().profile.avatar === 3,
+    'el escritorio nuevo usa el nombre y el avatar del formulario');
+  N.State.saveNow();
+  var accountSave = N.Save.load();
+  ok(accountSave.ok && accountSave.state.profile.name === 'HackerTest' && accountSave.state.profile.avatar === 3
+    && N.Save.listProfiles().some(function (p) { return p.name === 'HackerTest' && p.avatar === 3; }),
+    'el primer guardado conserva la identidad en la partida y en la lista de cuentas');
   ok(!!doc.querySelector('.welcome-goals') && doc.querySelectorAll('.welcome-goals span').length === 3,
     'bienvenida estructurada con tres objetivos');
   N.I18n.set('en');
   await wait(80);
   ok(doc.getElementById('btn-start').textContent.indexOf('Start') !== -1, 'idioma inglés aplicado a la barra');
-  ok(doc.querySelector('.welcome-goals').textContent.indexOf('Get noticed') !== -1, 'bienvenida traducida al inglés');
+  ok(doc.querySelector('.welcome-goals').textContent.indexOf('Read your first case') !== -1, 'bienvenida traducida al inglés');
   N.I18n.set('es');
   await wait(80);
   ok(doc.getElementById('btn-start').textContent.indexOf('Inicio') !== -1, 'cambio de vuelta a español sin reiniciar');
@@ -108,8 +116,8 @@ function ok(cond, name, extra) {
   // escritorio con iconos
   var icons = doc.querySelectorAll('.desktop-icon');
   ok(icons.length >= 10, 'iconos del escritorio: ' + icons.length);
-  ok(!!doc.querySelector('#mission-guide') && /CTF|OBJETIVO/.test(doc.querySelector('#mission-guide').textContent), 'guía contextual visible en el escritorio');
-  ok(!!N.Tutorial && N.Tutorial.steps.length >= 8, 'tutorial guiado cubre los sistemas principales');
+  ok(!!doc.querySelector('#mission-guide') && /ENCARGO|OBJETIVO/.test(doc.querySelector('#mission-guide').textContent), 'guía contextual visible en el escritorio');
+  ok(!!doc.querySelector('.first-case-coach') && !!N.Tutorial, 'la guía contextual está disponible en el escritorio');
   ok(!!doc.querySelector('.di-badge'), 'icono de correo con badge en el escritorio');
   N.WM.open('msn');
   await wait(50);
@@ -142,6 +150,25 @@ function ok(cond, name, extra) {
   var balanceTxt = bankWin && bankWin.textContent.match(/\$\d+/);
   ok(!!balanceTxt, 'el banco muestra saldo: ' + (balanceTxt ? balanceText(bankWin) : ''));
 
+  // El foco del escritorio y la barra de tareas deben representar la misma ventana.
+  var filesWin = N.WM.open('files');
+  ok(doc.querySelectorAll('.tb-btn.active').length === 1, 'solo una tarea tiene el foco');
+  click(doc.querySelector('.tb-btn[title="Primer Banco Nova"]'));
+  ok(bankWin.classList.contains('focused') && bankWin.style.display !== 'none', 'pulsar una tarea de fondo trae su ventana al frente');
+  click(doc.querySelector('.tb-btn[title="Primer Banco Nova"]'));
+  ok(bankWin.style.display === 'none', 'pulsar la tarea enfocada minimiza su ventana');
+  click(doc.querySelector('.tb-btn[title="Primer Banco Nova"]'));
+  ok(bankWin.style.display !== 'none' && bankWin.classList.contains('focused'), 'pulsar una tarea minimizada la restaura');
+  filesWin.body.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true }));
+  ok(filesWin.dom.classList.contains('focused') && !bankWin.classList.contains('focused'), 'pulsar el contenido de una ventana le da el foco');
+  var fileTitle = filesWin.dom.querySelector('.win-titlebar');
+  dblclick(fileTitle);
+  ok(filesWin.maximized, 'doble clic en el título maximiza la ventana');
+  dblclick(fileTitle);
+  ok(!filesWin.maximized, 'segundo doble clic restaura el tamaño de la ventana');
+  N.WM.close('files');
+  N.WM.focus('bank');
+
   // el bucle de tick corre y el dinero crece
   var s0 = N.State.snapshot();
   await wait(1600);
@@ -171,7 +198,7 @@ function ok(cond, name, extra) {
   ok(!!N.CTF && N.CTF.jobs.length >= 10, 'motor CTF con catálogo ampliable');
   var mainCtf = N.CTF.jobs.filter(function (j) { return j.type === 'main'; }).sort(function (a, b) { return a.order - b.order; });
   ok(mainCtf.length === 7 && mainCtf.every(function (j, i) { return i === 0 ? !j.prereq : j.prereq === mainCtf[i - 1].id; }), 'campaña de siete CTF encadenada por requisitos');
-  ok(['inspect','ftp','caesar','hash','layers','packets','choice'].every(function (kind) { return N.CTF.jobs.some(function (j) { return j.stages.some(function (s) { return s.kind === kind; }); }); }), 'catálogo CTF cubre web, FTP, cifrado, hashes, capas, paquetes y decisión final');
+  ok(['inspect','ftp','radio','record','caesar','hash','layers','packets','choice'].every(function (kind) { return N.CTF.jobs.some(function (j) { return j.stages.some(function (s) { return s.kind === kind; }); }); }), 'el catálogo cubre radio, cotejo de documentos y los demás tipos de expediente');
   ok(N.CTF.jobs.filter(function (j) { return j.type === 'side'; }).length >= 5 && N.CTF.jobs.some(function (j) { return j.type === 'endgame' && j.repeat === 'daily'; }), 'encargos secundarios y ranura diaria de endgame disponibles');
   ok(N.CTF.caesar('UBSS DHZ OLYL MPYZA', 7) === 'NULL WAS HERE FIRST', 'descifrador César produce la solución esperada');
   ok(N.CTF.transform('V0UtQVJFLU5PVkE=', 'base64') === 'WE-ARE-NOVA', 'decodificador Base64 produce la solución esperada');
@@ -179,15 +206,19 @@ function ok(cond, name, extra) {
   ok(!!doc.querySelector('#win-net .ctf-start'), 'primer contrato de campaña disponible');
   click(doc.querySelector('#win-net .ctf-start'));
   await wait(40);
-  click(doc.querySelector('#win-net .ctf-inspect-btn'));
-  await wait(40);
-  ok(doc.querySelector('#win-net .ctf-devtools').textContent.indexOf('NOVA-ROOT-01') !== -1, 'CTF web revela la bandera al inspeccionar el HTML');
+  ok(!doc.querySelector('#win-net .ctf-inspect-btn'), 'NovaOps no resuelve la inspección con un botón');
+  click(doc.querySelector('#win-net .ctf-target-link'));
+  await wait(600);
+  var site = doc.querySelector('#win-browser .case-site');
+  ok(!!site && site.textContent.indexOf('NOVA-ROOT-01') === -1, 'la web del contrato abre en el navegador sin mostrar la bandera');
+  site.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+  click(doc.querySelector('.ctx-menu button'));
+  ok(doc.querySelector('#win-browser .web-devtools').textContent.indexOf('NOVA-ROOT-01') !== -1, 'el menú contextual del navegador abre el código del reto');
   var ctfAnswer = doc.querySelector('#win-net .ctf-answer');
   ctfAnswer.value = 'NOVA-ROOT-01';
   click(doc.querySelector('#win-net .ctf-submit-row .primary'));
   await wait(60);
-  ok(N.CTF.isCompleted('main-source'), 'primer CTF de campaña completado');
-  ok(N.State.get().ctf.reputation >= 1, 'reputación CTF concedida');
+  ok(N.State.get().ctf.active && N.State.get().ctf.active.stage === 1, 'la pista de la portada abre la etapa de archivo');
   N.UI.closeModals();
 
   // El mapa táctico se conserva como actividad secundaria compacta

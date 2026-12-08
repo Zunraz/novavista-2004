@@ -9,6 +9,11 @@
   var selected = null;
   var mailBadgeEl = null;
 
+  function defaultPosition(idx) {
+    var rows = Math.max(1, Math.floor((window.innerHeight - 60) / 86));
+    return { x: 12 + Math.floor(idx / rows) * 96, y: 12 + (idx % rows) * 86 };
+  }
+
   function applyWallpaper() {
     var s = NS.State.get();
     var wp = s.settings.wallpaper || 'bliss';
@@ -30,6 +35,7 @@
     var s = NS.State.get();
     var era = (NS.Catalog.ERAS[s.meta.era || 0] || NS.Catalog.ERAS[0]).id;
     document.body.className = 'theme-' + (s.settings.theme || 'luna') + ' era-' + era;
+    Util.applyDataIcons(document);
   }
 
   function buildIcons() {
@@ -39,7 +45,7 @@
     if (!S.desktopIcons) S.desktopIcons = {};
     var apps = NS.Apps.desktop();
     apps.forEach(function (def, idx) {
-      var ic = Util.el('div', { class: 'desktop-icon', title: def.title });
+      var ic = Util.el('div', { class: 'desktop-icon', title: def.title, role: 'button', tabindex: '0' });
       ic.appendChild(Util.svgIcon(def.icon, 'icon icon-32'));
       ic.appendChild(Util.el('div', { class: 'di-name', text: def.title }));
       ic.addEventListener('mousedown', function (e) {
@@ -47,9 +53,14 @@
         select(ic);
         startDrag(e, ic, def.id);
       });
-      ic.addEventListener('dblclick', function () {
+      function open() {
         NS.WM.open(def.id);
         NS.Audio.click();
+      }
+      ic.addEventListener('dblclick', open);
+      ic.addEventListener('click', function (e) { if (e.pointerType === 'touch') open(); });
+      ic.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
       });
       if (def.id === 'email') {
         mailBadgeEl = Util.el('span', { class: 'di-badge hidden', text: '0' });
@@ -61,8 +72,9 @@
         ic.style.left = saved.x + 'px';
         ic.style.top = saved.y + 'px';
       } else {
-        ic.style.left = (16 + (idx % 5) * 96) + 'px';
-        ic.style.top = (14 + Math.floor(idx / 5) * 92) + 'px';
+        var pos = defaultPosition(idx);
+        ic.style.left = pos.x + 'px';
+        ic.style.top = pos.y + 'px';
       }
       layer.appendChild(ic);
     });
@@ -76,8 +88,9 @@
       trash.style.top = tSaved.y + 'px';
     } else {
       // posición por defecto: tras el último icono de la cuadrícula
-      trash.style.left = (16 + (apps.length % 5) * 96) + 'px';
-      trash.style.top = (14 + Math.floor(apps.length / 5) * 92) + 'px';
+      var trashPos = defaultPosition(apps.length);
+      trash.style.left = trashPos.x + 'px';
+      trash.style.top = trashPos.y + 'px';
     }
     trash.addEventListener('mousedown', function (e) {
       e.stopPropagation();
@@ -85,7 +98,7 @@
       startDrag(e, trash, '_trash');
     });
     trash.addEventListener('dblclick', function () {
-      Util.UI.alert('Papelera de reciclaje', 'La papelera está vacía. (Casi todo lo borrado se vende o se pierde en este sistema).', 'ic-trash');
+      NS.UI.alert('Papelera de reciclaje', 'La papelera está vacía.', 'ic-trash');
     });
     layer.appendChild(trash);
 
@@ -93,7 +106,16 @@
     guide.addEventListener('click', function (e) {
       if (e.target.closest('.mission-unpin')) { NS.State.unpinObjective(); refreshGuide(); NS.State.saveNow(); e.stopPropagation(); return; }
       var target = guide.dataset.target || 'net';
-      NS.WM.open(target); NS.Audio.click();
+      if (target === 'net' && guide.dataset.job) NS.Tutorial.openContracts(guide.dataset.job);
+      else {
+        var win = NS.WM.open(target);
+        var tab = guide.dataset.tab && win && Util.$(guide.dataset.tab, win.dom);
+        if (tab && (target === 'settings' || !tab.classList.contains('on'))) tab.click();
+      }
+      NS.Audio.click();
+    });
+    guide.addEventListener('keydown', function (e) {
+      if (e.target === guide && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); guide.click(); }
     });
     layer.appendChild(guide);
     refreshGuide();
@@ -115,19 +137,32 @@
         if (l && lm) return { n: '📌 HISTORIA ANCLADA', title: 'Capítulo ' + l.chapter + ': ' + l.title, body: lm.instruction, target: lm.app, pinned: true, progress: Math.min(lm.target, Number(lm.progress(S)) || 0), total: lm.target };
       }
     }
-    if (S.run) return { n: 'ASALTO ACTIVO', title: 'Elige un nodo iluminado', body: 'Escanea, decide cómo romper su defensa y cobra antes de llegar a 100 de rastro.', en: ['ACTIVE RAID','Choose a glowing node','Scan it, choose how to break its defense, and cash out before trace reaches 100.'], target: 'net' };
+    if (S.run) return { n: 'ASALTO ACTIVO', title: 'Continúa tu asalto', body: 'Elige un nodo alcanzable y contrarresta la maniobra anunciada por el ICE. Puedes cobrar antes de llegar a 100 de rastro.', en: ['ACTIVE RAID','Resume your raid','Choose a reachable node and counter the announced ICE move. Cash out before trace hits 100.'], target: 'net', tab: '[data-tab="mapa"]' };
     if (NS.CTF) {
       var mainJobs = NS.CTF.jobs.filter(function (j) { return j.type === 'main'; }).sort(function (a, b) { return a.order - b.order; });
       var nextJob = mainJobs.filter(function (j) { return !NS.CTF.isCompleted(j); })[0];
       var progress = NS.CTF.mainProgress();
+      var active = S.ctf.active;
+      var activeJob = NS.CTF.activeDefinition(active);
+      var stage = activeJob && activeJob.stages[active.stage];
+      if (stage) return {
+        n: 'CASO EN CURSO · ' + (active.stage + 1) + '/' + activeJob.stages.length,
+        title: activeJob.title, body: stage.title, target: 'net', job: activeJob.id,
+        en: ['ACTIVE CASE · ' + (active.stage + 1) + '/' + activeJob.stages.length, activeJob.title, NS.I18n.t(stage.title)]
+      };
       if (nextJob) {
         if ((S.meta.era || 0) < nextJob.era) {
           var requiredEra = NS.Catalog.ERAS[nextJob.era];
-          return { n: 'CAMPAÑA CTF · ' + progress + '/' + mainJobs.length, title: 'Instala ' + requiredEra.name, body: 'El siguiente caso ocurre en ' + requiredEra.year + '. Revisa sus requisitos en Panel de control → Sistema.', en: ['CTF CAMPAIGN · ' + progress + '/' + mainJobs.length, 'Install ' + requiredEra.name, 'The next case takes place in ' + requiredEra.year + '. Check its requirements in Control Panel → System.'], target: 'settings', progress: progress, total: mainJobs.length };
+          var compatibility = NS.State.eraUpgradeStatus();
+          var part = compatibility.part;
+          var body = part ? 'Monta ' + part.name + ' para poder instalar la nueva época.' : 'NovaOps financia la instalación por haber cerrado el capítulo anterior.';
+          var english = part ? 'Install ' + part.name + ' before updating your desktop.' : 'NovaOps funds this upgrade after you close the previous chapter.';
+          return { n: 'ACTUALIZACIÓN DEL SISTEMA', title: 'Instala ' + requiredEra.name, body: body, en: ['SYSTEM UPDATE', 'Install ' + requiredEra.name, english], target: 'settings', tab: '[data-settings-tab="sistema"]', progress: progress, total: mainJobs.length };
         }
-        return { n: 'SIGUIENTE CTF · ' + (progress + 1) + '/' + mainJobs.length, title: nextJob.title, body: 'Abre NovaOps, lee el encargo y resuelve su siguiente prueba. Puedes pedir una pista sin perder el progreso.', en: ['NEXT CTF · ' + (progress + 1) + '/' + mainJobs.length, nextJob.title, 'Open NovaOps, read the brief, and solve its next challenge. You can request a hint without losing progress.'], target: 'net', progress: progress, total: mainJobs.length };
+        return { n: 'SIGUIENTE ENCARGO · ' + (progress + 1) + '/' + mainJobs.length, title: nextJob.title, body: nextJob.brief, en: ['NEXT CASE · ' + (progress + 1) + '/' + mainJobs.length, nextJob.title, 'Open the case brief in NovaOps.'], target: 'net', job: nextJob.id, progress: progress, total: mainJobs.length };
       }
-      return { n: 'ENDGAME CTF', title: 'Explora el Archivo ∞', body: 'La historia principal ha terminado. Resuelve el contrato diario y los nuevos CTF que añadamos.', en: ['CTF ENDGAME','Explore the Infinite Archive','The main story is complete. Solve the daily contract and future CTF drops.'], target: 'net', progress: mainJobs.length, total: mainJobs.length };
+      var dailyDone = NS.CTF.isCompleted('end-daily');
+      return { n: 'ARCHIVO ∞', title: dailyDone ? 'Eco de hoy resuelto' : 'Hay un eco disponible', body: dailyDone ? 'Los secundarios pendientes siguen en el banco de trabajos.' : 'El contrato de hoy está disponible en NovaOps.', en: ['INFINITE ARCHIVE',dailyDone ? 'Today’s echo is solved' : 'An echo is available',dailyDone ? 'Unfinished side jobs are still on the board.' : 'Today’s contract is available in NovaOps.'], target: 'net', job: 'end-daily', progress: mainJobs.length, total: mainJobs.length };
     }
     return { n: 'OBJETIVO 1', title: 'Abre NovaOps', body: 'Acepta un contrato y sigue su objetivo paso a paso.', en: ['OBJECTIVE 1','Open NovaOps','Accept a contract and follow its objective step by step.'], target: 'net' };
   }
@@ -138,8 +173,14 @@
     var g = guideStep(NS.State.get());
     if (NS.I18n && NS.I18n.get() === 'en' && g.en) { g.n = g.en[0]; g.title = g.en[1]; g.body = g.en[2]; }
     el.dataset.target = g.target;
+    el.dataset.tab = g.tab || '';
+    el.dataset.job = g.job || '';
     var progress = g.total ? '<div class="mission-progress"><u style="width:' + Math.round(g.progress / g.total * 100) + '%"></u><strong>' + Util.fmtInt(g.progress) + ' / ' + Util.fmtInt(g.total) + '</strong></div>' : '';
-    el.innerHTML = (g.pinned ? '<em class="mission-unpin" title="Desanclar">×</em>' : '') + '<span>' + Util.esc(g.n) + '</span><b>' + Util.esc(g.title) + '</b><small>' + Util.esc(g.body) + '</small>' + progress + '<i>Abrir →</i>';
+    var html = (g.pinned ? '<em class="mission-unpin" title="Desanclar">×</em>' : '') + '<span>' + Util.esc(g.n) + '</span><b>' + Util.esc(g.title) + '</b><small>' + Util.esc(g.body) + '</small>' + progress + '<i>' + NS.I18n.t('Abrir') + ' →</i>';
+    if (el.guideMarkup !== html) {
+      el.guideMarkup = html;
+      el.innerHTML = html;
+    }
   }
 
   /* ---------- arrastrar iconos libremente ---------- */
@@ -181,8 +222,9 @@
     S.desktopIcons = {};
     var icons = Util.$$('.desktop-icon');
     icons.forEach(function (ic, idx) {
-      ic.style.left = (16 + (idx % 5) * 96) + 'px';
-      ic.style.top = (14 + Math.floor(idx / 5) * 92) + 'px';
+      var pos = defaultPosition(idx);
+      ic.style.left = pos.x + 'px';
+      ic.style.top = pos.y + 'px';
     });
     NS.State.saveNow();
   }

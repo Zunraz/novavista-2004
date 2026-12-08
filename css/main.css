@@ -33,11 +33,11 @@ html,body{width:100%;height:100%;overflow:hidden;}
 body{font-family:var(--font);font-size:12px;color:#000;background:#000;user-select:none;-webkit-user-select:none;}
 input,textarea{user-select:text;-webkit-user-select:text;}
 button{font-family:var(--font);}
-svg.icon{width:16px;height:16px;display:inline-block;vertical-align:-3px;}
-svg.icon-24{width:24px;height:24px;}
-svg.icon-32{width:32px;height:32px;}
-svg.icon-48{width:48px;height:48px;}
-svg.icon-64{width:64px;height:64px;}
+.icon{width:16px;height:16px;display:inline-block;vertical-align:-3px;object-fit:contain;flex-shrink:0;}
+.icon-24{width:24px;height:24px;}
+.icon-32{width:32px;height:32px;}
+.icon-48{width:48px;height:48px;}
+.icon-64{width:64px;height:64px;}
 .hidden{display:none !important;}
 
 /* ---------------- Escritorio ---------------- */
@@ -81,7 +81,7 @@ svg.icon-64{width:64px;height:64px;}
 .desktop-icon{position:absolute;width:88px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;border:1px solid transparent;border-radius:3px;cursor:default;pointer-events:auto;user-select:none;-webkit-user-select:none;}
 .desktop-icon:hover{background:rgba(90,140,255,.35);border-color:rgba(150,190,255,.5);}
 .desktop-icon.sel{background:rgba(49,106,197,.6);border:1px solid #fff;outline:1px solid rgba(49,106,197,.8);}
-.desktop-icon .di-name{font-size:11px;line-height:1.15;overflow-wrap:anywhere;}
+.desktop-icon .di-name{font-size:11px;line-height:1.3;overflow-wrap:normal;width:92px;color:#fff;text-shadow:1px 1px 2px #000,0 0 4px rgba(0,0,0,.8);padding:2px 3px;}
 .desktop-icon .di-badge{position:absolute;transform:translate(34px,-6px);background:#c03030;color:#fff;font-size:9px;font-weight:bold;padding:0 4px;border-radius:8px;border:1px solid #7a1c1c;}
 .mission-guide{position:absolute;right:18px;bottom:18px;width:275px;padding:11px 13px;text-align:left;border:1px solid rgba(255,255,255,.75);border-radius:7px;background:linear-gradient(135deg,rgba(7,34,72,.94),rgba(18,73,119,.94));color:#fff;box-shadow:0 5px 20px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.2);cursor:pointer;pointer-events:auto}.mission-guide:hover{filter:brightness(1.12);transform:translateY(-1px)}.mission-guide span{display:block;color:#74d7ff;font-size:9px;font-weight:bold;letter-spacing:1.4px}.mission-guide b{display:block;font-size:13px;margin:3px 0}.mission-guide small{display:block;color:#c7dceb;font-size:10px;line-height:1.35;padding-right:30px}.mission-guide i{position:absolute;right:12px;bottom:10px;color:#ffe27a;font-size:9px;font-style:normal}.era-metro .mission-guide{border-radius:0;background:rgba(25,25,25,.94);border-color:#18a5d4}.era-nova .mission-guide{border-radius:13px;background:rgba(37,39,56,.92);border-color:#8275ef;backdrop-filter:blur(12px)}@media(max-width:700px){.mission-guide{width:220px;right:8px;bottom:8px}.mission-guide small{display:none}}
 
@@ -301,3 +301,118 @@ svg.icon-64{width:64px;height:64px;}
 .login-online{display:flex;gap:6px;flex-wrap:wrap;}
 .login-online .xp-input{flex:1;min-width:130px;}
 .login-status{font-size:11px;color:#6a7a8e;margin-top:8px;min-height:14px;}
+
+/* Personal Edition: la pantalla de bienvenida pertenece al sistema. */
+#login-screen{
+  gap:64px;padding:96px 40px;overflow:auto;
+  background:radial-gradient(ellipse at 24% 40%,#739ce5 0%,transparent 55%),linear-gradient(115deg,#3156a0,#547bc4 55%,#375ba5);
+}
+#login-screen::before,#login-screen::after{content:"";position:absolute;left:0;right:0;pointer-events:none;}
+#login-screen::before{top:0;height:65px;background:#113272;border-bottom:2px solid #8eafe9;box-shadow:0 1px 0 #254e98;}
+#login-screen::after{bottom:0;height:66px;background:#143a7c;border-top:2px solid #f1a75b;}
+.login-brand{position:relative;flex:0 1 350px;color:#fff;text-align:right;padding:25px 0;text-shadow:0 2px 3px #264d93;}
+.login-edition{display:block;font:10px var(--font);letter-spacing:3px;color:#d4e4ff;margin-bottom:24px;}
+.login-mark{display:grid;width:64px;height:64px;grid-template-columns:repeat(2,29px);grid-template-rows:repeat(2,29px);gap:5px;margin:0 6px 24px auto;filter:drop-shadow(0 5px 6px #2b5193);}
+.login-mark i{border-radius:2px;box-shadow:inset 2px 3px 6px #ffffff70;}
+.login-wordmark{font:bold italic 48px "Trebuchet MS",var(--font);letter-spacing:-2px;line-height:1;}
+.login-wordmark span{display:block;font-size:32px;font-style:normal;font-weight:400;letter-spacing:5px;margin-top:8px;color:#e5edff;}
+.login-brand p{font-size:14px;line-height:1.5;margin-top:22px;}
+.login-brand-rule{height:1px;background:linear-gradient(90deg,transparent,#bad2ff);margin:24px 0 15px;}
+.login-brand small{color:#d5e4ff;font-size:11px;}
+#login-box{position:relative;flex:0 1 500px;width:500px;max-width:100%;padding:24px 0 24px 48px;background:none;border:0;border-left:1px solid #a6c4f1;border-radius:0;box-shadow:none;text-align:left;}
+#login-box>.login-title{font:400 25px "Trebuchet MS",var(--font);color:#fff;text-shadow:0 1px 2px #264d93;}
+#login-box>.login-sub{color:#e0eaff;line-height:1.5;margin:8px 0 25px;}
+#login-users{max-height:42vh;margin-bottom:20px;}
+#login-users>.empty{color:#e0eaff;text-align:left;padding:14px 0;line-height:1.6;}
+.login-user{padding:10px;border-color:transparent;background:linear-gradient(90deg,rgba(23,61,126,.38),rgba(83,126,198,.1));border-radius:4px;}
+.login-user:hover{border-color:#e4edff;background:linear-gradient(90deg,#23529d,rgba(99,145,215,.3));box-shadow:inset 0 0 0 1px #809fd1;}
+.login-user>.icon{background:#dce7f8;border:2px solid #fff;border-radius:5px;box-shadow:0 2px 4px #294e8b;width:48px;height:48px;}
+.login-user .lu-name{color:#fff;text-shadow:0 1px 1px #214783;}
+.login-user .lu-sub,.login-user .lu-lvl{color:#d9e8ff;font-size:10px;line-height:1.6;}
+.login-sep{margin-top:20px;padding-top:16px;border-top:1px solid rgba(200,222,255,.35);}
+.login-sep .login-sub{color:#e0eaff;text-align:left;}
+.login-status{color:#d9e8ff;line-height:1.5;}
+#login-box .avatar-row{background:rgba(22,56,112,.25);padding:10px;border:1px solid #90afe0;border-radius:4px;}
+#login-box .dialog-btns{justify-content:flex-start;padding:8px 0 0;}
+#login-box>.xp-input{width:100%!important;min-height:29px;}
+.login-online .xp-input{min-width:100px;}
+.login-footer{position:absolute;bottom:0;left:0;right:0;height:66px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 32px;z-index:1;color:#d6e5ff;font-size:11px;}
+
+/* Foco, relieve y superficies comunes a todas las aplicaciones Classic. */
+.era-classic .window{border:3px solid var(--winborder);border-radius:9px 9px 2px 2px;box-shadow:3px 6px 16px rgba(0,15,45,.38),0 0 0 1px rgba(0,17,75,.35);}
+.era-classic .win-titlebar{height:28px;flex-basis:28px;padding:0 2px 2px 3px;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,var(--tbar3),var(--tbar2) 8%,var(--tbar1) 46%,var(--tbar1) 76%,var(--tbar2));
+  font:700 13px "Trebuchet MS",var(--font);text-shadow:1px 1px 2px #102f7d;}
+.era-classic .win-btns button{color:#fff;border-color:#cce0ff;background:linear-gradient(135deg,#9bbff6,#2768d1 45%,#1751ba);box-shadow:inset 1px 1px 2px #c4deff,inset -1px -1px 2px #0f3784;font-size:12px;}
+.era-classic .win-btns .wc-close{background:linear-gradient(135deg,#edb8a0,#dc6341 45%,#ba321e);box-shadow:inset 1px 1px 2px #ffd4be,inset -1px -1px 2px #8e261d;}
+.era-classic .win-btns button:hover{filter:brightness(1.2);}
+.era-classic .win-btns button:active{filter:brightness(.85);box-shadow:inset 1px 1px 3px #173a78;}
+.era-classic .window:not(.focused){border-color:#7d96bd;box-shadow:2px 3px 9px rgba(0,15,45,.25);}
+.era-classic .window:not(.focused) .win-titlebar{background:linear-gradient(#b1c6e7,#7c9bc8 12%,#7997c2 80%,#a2b9db);text-shadow:none;color:#f1f5fc;}
+.era-classic .window:not(.focused) .win-btns{opacity:.65;}
+.era-classic .window.maximized,.era-classic .window.maximized .win-titlebar{border-radius:0;}
+.era-classic .win-statusbar{border-top:1px solid #fff;box-shadow:inset 0 1px #c4c0b2;background:#ece9d8;color:#555249;font-size:10px;}
+.desktop-icon>.icon{filter:drop-shadow(1px 2px 2px rgba(0,0,0,.35));}
+.desktop-icon.sel .di-name{background:var(--sel);text-shadow:none;}
+.desktop-icon:hover{background:rgba(125,170,235,.2);}
+.era-classic .desktop-icon{border-radius:2px;}
+.era-classic .desktop-icon.sel{background:rgba(49,106,197,.25);border:1px dotted #e8f1ff;outline:0;}
+
+/* El objetivo adopta la apariencia de una utilidad de escritorio. */
+.era-classic .mission-guide{background:#fffdf1;border:1px solid #8b97b1;border-radius:5px;color:#213d65;box-shadow:2px 4px 12px rgba(0,0,0,.25);padding:0 12px 13px;overflow:hidden;width:275px;}
+.era-classic .mission-guide>span{margin:0 -12px 12px;padding:7px 12px;background:linear-gradient(#f7faff,#d7e4f7);color:#385b87;border-bottom:1px solid #bdcce1;font-size:9px;letter-spacing:.8px;}
+.era-classic .mission-guide>b{font-size:13px;line-height:1.35;}
+.era-classic .mission-guide>small{color:#5d6877;font-size:11px;line-height:1.5;margin-top:6px;}
+.era-classic .mission-guide>i{color:#245fa9;bottom:12px;}
+.era-classic .mission-progress{background:#e8e8dc;border-color:#a2adbd;height:13px;border-radius:2px;margin-top:11px;}
+.era-classic .mission-progress u{background:repeating-linear-gradient(90deg,#72b94c 0 8px,#fff6 8px 10px);}
+.era-classic .mission-progress strong{color:#344c37;text-shadow:0 1px #fff;font-size:9px;line-height:11px;}
+.era-classic .mission-unpin{top:4px;background:transparent;color:#385b87;}
+.era-classic .mission-guide:hover{transform:none;filter:none;border-color:#4b78b7;}
+.era-classic .mission-guide:hover>b{text-decoration:underline;}
+
+/* Menú Inicio: conserva la densidad de un menú de programas. */
+#start-menu{max-height:min(620px,calc(100dvh - 45px));display:flex;flex-direction:column;}
+.sm-body{min-height:0;overflow:auto;}
+.sm-header{flex-shrink:0;}
+.sm-col{min-width:0;}
+.sm-item{line-height:1.25;}
+.sm-item .icon{flex-shrink:0;}
+.era-classic #start-menu{border:2px solid var(--winborder);border-radius:7px 7px 0 0;box-shadow:3px 5px 16px rgba(0,0,0,.4);}
+.era-classic .sm-header{height:66px;background:linear-gradient(var(--tbar2),var(--tbar1) 12%,var(--tbar2));border-bottom:2px solid #e8a34c;}
+.era-classic .sm-user-icon{width:44px;height:44px;background:#fff;border:2px solid #e3eeff;box-shadow:1px 2px 5px #183d85;overflow:hidden;}
+.era-classic .sm-user-icon .icon{width:40px;height:40px;}
+.era-classic .sm-item{padding:7px 10px;}
+.era-classic .sm-col-right{border-left:1px solid #a0b8d7;}
+.era-classic #tray{background:linear-gradient(#31a0ec,#148bda 12%,#1478c9 85%,#1d91e5);border-left:1px solid #075cae;box-shadow:inset 1px 0 #5fbcf3;}
+.era-classic #tray-money{border-right-color:#62b0e8;}
+.era-classic .tb-btn{border:1px solid #215ab4;box-shadow:inset 1px 1px #83b1f1,inset -1px -1px #265ac1;}
+.era-classic .tb-btn.active{box-shadow:inset 1px 1px 3px #153479,inset -1px -1px #6599df;border-color:#163f92;}
+.era-classic .ctx-menu{padding:3px;background:#fff;border-color:#8a96a7;box-shadow:2px 3px 5px #0005;}
+.era-classic .ctx-menu button{padding:5px 16px 5px 7px;min-height:25px;}
+.era-classic .toast{background:#fffde8;border-color:#8b8b73;border-radius:6px;box-shadow:2px 3px 8px #0004;}
+
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.desktop-icon:focus-visible{outline:1px dotted #fff;}
+.window{animation:window-appear .12s ease-out;}
+@keyframes window-appear{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){.window,.toast,#tray-av.suspect svg{animation:none;}.mission-guide{transition:none;}}
+@media(max-width:850px){
+  #login-screen{gap:28px;padding:90px 24px;}
+  .login-brand{flex-basis:240px;}.login-wordmark{font-size:38px;}
+  #login-box{padding-left:28px;}
+}
+@media(max-width:600px){
+  #login-screen{flex-direction:column;justify-content:flex-start;gap:20px;padding:78px 20px 85px;}
+  #login-screen::before{height:45px;}
+  .login-brand{flex:none;text-align:center;padding:0;}
+  .login-mark,.login-edition,.login-brand small,.login-brand-rule,.login-brand p{display:none;}
+  .login-wordmark{font-size:30px;}.login-wordmark span{display:inline;font-size:23px;margin-left:10px;letter-spacing:0;}
+  #login-box{flex:none;width:100%;border:0;border-top:1px solid #a6c4f1;padding:20px 0 0;}
+  #login-users{max-height:none;}
+  .login-footer{padding:0 20px;font-size:10px;}
+  .login-footer>span:last-child{display:none;}
+  #start-menu{width:min(400px,calc(100vw - 4px));}
+  .sm-col-right{flex-basis:125px;}
+  .era-classic .mission-guide{width:220px;}
+}

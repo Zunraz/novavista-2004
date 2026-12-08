@@ -114,6 +114,9 @@
     return !!currentProfile;
   }
   function currentProfileId() { return currentProfile ? currentProfile.id : null; }
+  function currentProfileIdentity() {
+    return currentProfile ? { name: currentProfile.name, avatar: currentProfile.avatar } : null;
+  }
   function lastProfileId() {
     if (!store) return null;
     try { return store.getItem(LAST_PROFILE_KEY); } catch (e) { return null; }
@@ -283,6 +286,7 @@
     deleteProfile: deleteProfile,
     setProfile: setProfile,
     currentProfileId: currentProfileId,
+    currentProfileIdentity: currentProfileIdentity,
     lastProfileId: lastProfileId,
     migrateLegacy: migrateLegacy
   };

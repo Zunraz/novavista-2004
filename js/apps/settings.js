@@ -33,7 +33,7 @@
     var content = Util.el('div', { class: 'tab-content' });
 
     function makeTab(id, label, fn) {
-      var b = Util.el('button', { class: 'tab-btn', text: label });
+      var b = Util.el('button', { class: 'tab-btn', text: label, 'data-settings-tab': id });
       b.addEventListener('click', function () {
         Util.$$('.tab-btn', tabs).forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
@@ -60,6 +60,7 @@
         });
         sc.appendChild(b);
       });
+      if (NS.WebSecrets) NS.WebSecrets.renderWallpapers(sc, function () { render(body); });
       // vista previa en miniatura del fondo seleccionado
       var wall = (NS.Assets && NS.Assets.walls) ? NS.Assets.walls[S.settings.wallpaper] : null;
       if (wall && wall.src) {
@@ -156,7 +157,11 @@
         if (!v) { NS.UI.alert('Cuenta', 'Escribe un nombre válido.', 'ic-info'); return; }
         S.profile.name = v;
         NS.Taskbar.buildStartMenu();
-        NS.UI.toast('Cuenta', 'Nombre actualizado a «' + Util.esc(v) + '».', 'good', 'ic-users');
+        if (NS.State.saveNow()) {
+          NS.UI.toast('Cuenta', 'Nombre actualizado a «' + Util.esc(v) + '».', 'good', 'ic-users');
+        } else {
+          NS.UI.toast('Cuenta', 'El nombre cambió en esta sesión. El guardado no está disponible.', 'important', 'ic-users');
+        }
       });
       sc.appendChild(row('Nombre de usuario', inp));
       sc.appendChild(row('', save));
@@ -220,22 +225,54 @@
       eraSec.appendChild(timeline);
       eraSec.appendChild(Util.el('div', { class: 'era-current', html: '<b>' + Util.esc(currentEra.name) + '</b><br>' + Util.esc(currentEra.desc) }));
       if (nextEra) {
-        eraSec.appendChild(Util.el('div', { class: 'cfg-info', html: '<b>Siguiente actualización: ' + Util.esc(nextEra.name) + '</b><br>Requisitos: nivel ' + nextEra.level + ' · legado ' + nextEra.legacy + ' · ' + Util.fmtMoney(nextEra.cash) + ' · ' + nextEra.coins + ' NovaCoins.<br><span class="cfg-sub">La época y la historia sobreviven al formateo.</span>' }));
+        var upgrade = NS.State.eraUpgradeStatus();
+        var english = NS.I18n.get() === 'en';
+        var campaignCase = NS.CTF.jobs.find(function (job) { return job.id === nextEra.campaign; });
+        var required = NS.State.hardwareForEra(eraIndex + 1);
+        var hardware = S.hardware[required.id];
+        eraSec.appendChild(Util.el('p', { class: 'cfg-info era-requirement', text: (english ? 'Required component: ' : 'Componente requerido: ') + required.name
+          + (hardware === 'installed' ? (english ? ' · installed' : ' · montado')
+            : hardware === 'delivered' ? (english ? ' · ready to install below' : ' · listo para montar abajo')
+            : (english ? ' · order at MontaPC' : ' · disponible en MontaPC')) }));
+        var funded = !!S.ctf.completed[nextEra.campaign];
+        var info = funded
+          ? (english ? 'NovaOps has funded this upgrade. You can install it for free.' : 'NovaOps ha financiado esta actualización. Puedes instalarla gratis.')
+          : (english ? 'Complete «' + campaignCase.title + '» for a free upgrade, or meet the requirements below.' : 'Completa «' + campaignCase.title + '» para instalarla gratis o cumple los requisitos de compra.');
+        eraSec.appendChild(Util.el('p', { class: 'cfg-info', text: info }));
+        if (!funded) {
+          eraSec.appendChild(Util.el('p', { class: 'cfg-info', text: (english ? 'Level ' : 'Nivel ') + S.currencies.level + '/' + nextEra.level
+            + (english ? ' · Legacy ' : ' · Legado ') + S.currencies.legacy + '/' + nextEra.legacy
+            + ' · ' + Util.fmtMoney(S.currencies.cash) + ' / ' + Util.fmtMoney(nextEra.cash)
+            + ' · ' + Math.floor(S.currencies.novaCoins) + '/' + nextEra.coins + ' NC' }));
+        }
         var eraBtn = Util.el('button', { class: 'xp-btn primary era-upgrade-btn', text: 'Instalar ' + nextEra.name });
-        eraBtn.disabled = S.currencies.level < nextEra.level || S.currencies.legacy < nextEra.legacy || S.currencies.cash < nextEra.cash || S.currencies.novaCoins < nextEra.coins;
+        eraBtn.disabled = !upgrade.ok;
         eraBtn.addEventListener('click', function () {
-          NS.UI.confirm('Actualización de época', 'La instalación cuesta <b>' + Util.fmtMoney(nextEra.cash) + '</b> y <b>' + nextEra.coins + ' NovaCoins</b>. También abrirá otro capítulo de RED-NOVA.').then(function (ok) {
+          var message = upgrade.sponsored
+            ? (english ? 'Install this free update to continue the campaign?' : '¿Instalar esta actualización gratuita para continuar la campaña?')
+            : 'La instalación cuesta <b>' + Util.fmtMoney(nextEra.cash) + '</b> y <b>' + nextEra.coins + ' NovaCoins</b>.';
+          eraBtn.disabled = true;
+          NS.UI.confirm('Actualización de época', message).then(function (ok) {
+            eraBtn.disabled = !NS.State.eraUpgradeStatus().ok;
             if (!ok) return;
             var result = NS.State.upgradeEra();
             if (!result.ok) { NS.UI.alert('Actualización', 'Todavía no cumples todos los requisitos.', 'ic-warning'); return; }
-            NS.Desktop.refresh(); NS.Taskbar.buildStartMenu(); NS.State.saveNow(); NS.Audio.startup();
-            NS.UI.toast('Nueva época instalada', result.def.name + ' ya está en funcionamiento. Revisa NovaMessenger.', 'important', 'ic-logo');
-            NS.WM.rerender('settings');
+            NS.State.saveNow();
+            NS.HardwareShop.transition(result.def, function () {
+              NS.Desktop.refresh();
+              NS.Taskbar.buildStartMenu();
+              NS.Desktop.refreshGuide();
+              NS.Mail.refreshBadge();
+              if (NS.WM.isOpen('email')) NS.WM.rerender('email');
+              NS.UI.toast('Nueva época instalada', result.def.name + ' ya está en funcionamiento. Revisa NovaMail.', 'important', 'ic-logo');
+              NS.HardwareShop.openSystem();
+            });
           });
         });
         eraSec.appendChild(eraBtn);
       } else eraSec.appendChild(Util.el('div', { class: 'cfg-info', text: 'Has alcanzado la última época disponible. RED-NOVA todavía tiene secretos que revelar.' }));
       content.appendChild(eraSec);
+      if (NS.HardwareShop) NS.HardwareShop.renderWorkbench(content, NS.HardwareShop.openSystem);
 
       var sc = section('Guardado');
       var exp = Util.el('button', { class: 'xp-btn', text: 'Exportar código de guardado' });

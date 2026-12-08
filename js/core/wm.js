@@ -86,31 +86,38 @@
 
     layer().appendChild(dom);
 
-    var w = Math.min(def.w || 480, window.innerWidth - 40);
-    var h = Math.min(def.h || 360, window.innerHeight - 80);
+    var availableWidth = layer().clientWidth || window.innerWidth;
+    var availableHeight = layer().clientHeight || window.innerHeight - 48;
+    var w = Math.min(def.w || 480, Math.max(1, availableWidth - 16));
+    var h = Math.min(def.h || 360, Math.max(1, availableHeight - 16));
     var x = def.x !== undefined ? def.x : 40 + (cascade % 8) * 26;
     var y = def.y !== undefined ? def.y : 20 + (cascade % 8) * 22;
     cascade++;
     dom.style.width = w + 'px';
     dom.style.height = h + 'px';
-    dom.style.left = Math.max(0, x) + 'px';
-    dom.style.top = Math.max(0, y) + 'px';
+    dom.style.left = Util.clamp(x, 0, Math.max(0, availableWidth - w)) + 'px';
+    dom.style.top = Util.clamp(y, 0, Math.max(0, availableHeight - h)) + 'px';
 
     wins[id] = win; win.dom = dom; win.body = body;
     dom.dataset.app = def.id;
 
     // arrastre
     tb.addEventListener('mousedown', function (e) { onDragStart(e, id, dom); });
+    tb.addEventListener('dblclick', function (e) {
+      if (!e.target.closest('.win-btns')) toggleMaximize(id);
+    });
+    dom.addEventListener('mousedown', function () {
+      if (!dom.classList.contains('focused')) focus(id);
+    });
 
     if (def.onOpen) def.onOpen(win);
     if (def.render) def.render(body, win);
     focus(id);
-    refreshTaskbar();
     return win;
   }
 
   function onDragStart(e, id, dom) {
-    if (e.target.closest('.win-btns')) return;
+    if (e.button !== 0 || e.target.closest('.win-btns')) return;
     if (wins[id].maximized) return;
     focus(id);
     drag = {
@@ -151,21 +158,39 @@
   function focus(id) {
     var win = wins[id];
     if (!win) return;
+    var restored = win.minimized;
     zCounter++;
     win.dom.style.zIndex = zCounter;
     Object.keys(wins).forEach(function (k) {
       wins[k].dom.classList.toggle('focused', k === id);
     });
-    if (win.minimized) { win.minimized = false; win.dom.classList.remove('minimized'); win.dom.style.display = ''; }
+    if (restored) {
+      win.minimized = false;
+      win.dom.style.display = '';
+      if (win.dom.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        win.dom.animate([{ opacity: 0.55, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: 'ease-out' });
+      }
+    }
     refreshTaskbar();
+  }
+
+  function focusBehind() {
+    var top = openList().filter(function (item) { return !item.win.minimized; }).sort(function (a, b) {
+      return Number(b.win.dom.style.zIndex) - Number(a.win.dom.style.zIndex);
+    })[0];
+    if (top) focus(top.id);
+    else refreshTaskbar();
   }
 
   function minimize(id) {
     var win = wins[id];
     if (!win) return;
+    var wasFocused = win.dom.classList.contains('focused');
     win.minimized = true;
+    win.dom.classList.remove('focused');
     win.dom.style.display = 'none';
-    refreshTaskbar();
+    if (wasFocused) focusBehind();
+    else refreshTaskbar();
   }
 
   function toggleMaximize(id) {
@@ -193,7 +218,8 @@
     if (win.def.onClose) { try { win.def.onClose(win); } catch (e) {} }
     if (win.dom.parentNode) win.dom.parentNode.removeChild(win.dom);
     delete wins[id];
-    refreshTaskbar();
+    if (win.dom.classList.contains('focused')) focusBehind();
+    else refreshTaskbar();
   }
 
   function rerender(id) {
@@ -205,6 +231,7 @@
 
   function refreshTaskbar() {
     if (NS.Taskbar) NS.Taskbar.refresh();
+    if (NS.Tutorial) NS.Tutorial.refresh();
   }
 
   /* Actualización periódica de apps abiertas (tick de UI) */
@@ -216,7 +243,10 @@
       if (def.tick) { try { def.tick(win); } catch (e) {} }
       if (def.status && win.statusbar) {
         var txt = def.status(NS.State.get());
-        win.statusbar.textContent = txt === undefined ? '' : txt;
+        if (win.statusbarValue !== txt) {
+          win.statusbarValue = txt;
+          win.statusbar.textContent = txt === undefined ? '' : txt;
+        }
       }
     });
   }

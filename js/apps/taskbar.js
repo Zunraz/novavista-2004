@@ -5,6 +5,7 @@
   'use strict';
   var NS = window.NovaOS = window.NovaOS || {};
   var Util = NS.Util;
+  var taskButtons = new Map();
 
   function init() {
     var btnStart = Util.$('#btn-start');
@@ -56,7 +57,7 @@
 
     // acceso rápido
     var ql = Util.$('#quicklaunch');
-    [['browser', 'ic-browser', 'NovaNet Explorer'], ['bank', 'ic-bank', 'Primer Banco Nova'], ['net', 'ic-net', 'Mapa de red']].forEach(function (a) {
+    [['net', 'ic-net', 'NovaOps'], ['browser', 'ic-browser', 'NovaNet Explorer'], ['files', 'ic-files', 'Mis Archivos']].forEach(function (a) {
       var b = Util.el('button', { title: a[2] });
       b.appendChild(Util.svgIcon(a[1]));
       b.addEventListener('click', function () { NS.WM.open(a[0]); });
@@ -78,16 +79,28 @@
 
   function refresh() {
     var wrap = Util.$('#taskbar-apps');
-    wrap.innerHTML = '';
+    taskButtons.forEach(function (button, id) {
+      if (!NS.WM.isOpen(id)) {
+        button.remove();
+        taskButtons.delete(id);
+      }
+    });
     NS.WM.openList().forEach(function (o) {
-      var btn = Util.el('button', { class: 'tb-btn' + (o.win.minimized ? '' : ' active') });
-      btn.appendChild(Util.svgIcon(o.def.icon));
-      btn.appendChild(Util.el('span', { class: 'tb-title', text: o.def.title }));
-      btn.addEventListener('click', function () {
-        if (o.win.minimized) { NS.WM.focus(o.id); }
-        else if (NS.WM.isOpen(o.id)) { NS.WM.minimize(o.id); }
-      });
-      wrap.appendChild(btn);
+      var btn = taskButtons.get(o.id);
+      if (!btn) {
+        btn = Util.el('button', { class: 'tb-btn', title: o.def.title, 'data-task': o.id });
+        btn.appendChild(Util.svgIcon(o.def.icon));
+        btn.appendChild(Util.el('span', { class: 'tb-title', text: o.def.title }));
+        btn.addEventListener('click', function () {
+          if (btn.classList.contains('active')) NS.WM.minimize(o.id);
+          else NS.WM.focus(o.id);
+        });
+        wrap.appendChild(btn);
+        taskButtons.set(o.id, btn);
+      }
+      var active = !o.win.minimized && o.win.dom.classList.contains('focused');
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -127,7 +140,8 @@
     var el = Util.$('#tray-clock');
     if (!el) return;
     var d = new Date();
-    el.innerHTML = Util.pad2(d.getHours()) + ':' + Util.pad2(d.getMinutes()) + '<br>' + Util.pad2(d.getDate()) + '/' + Util.pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+    var clock = Util.pad2(d.getHours()) + ':' + Util.pad2(d.getMinutes()) + '<br>' + Util.pad2(d.getDate()) + '/' + Util.pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+    if (el.innerHTML !== clock) el.innerHTML = clock;
   }
 
   function updateMoney() {
@@ -140,15 +154,11 @@
   function refreshTray() {
     var s = NS.State.get();
     var av = Util.$('#tray-av');
-    av.classList.toggle('suspect', NS.Sec.isQuarantined());
-    av.innerHTML = '';
-    if (NS.Sec.isQuarantined()) {
-      av.appendChild(Util.svgIcon('ic-shield-bad'));
-      av.title = '¡Integridad comprometida! Abre NovaShield para restaurar.';
-    } else {
-      av.appendChild(Util.svgIcon('ic-shield'));
-      av.title = 'NovaShield — Protección nivel ' + (s.av.level + s.av.firewall);
-    }
+    var suspect = NS.Sec.isQuarantined();
+    av.classList.toggle('suspect', suspect);
+    var icon = suspect ? 'ic-shield-bad' : 'ic-shield';
+    if (!av.querySelector('[data-icon="' + icon + '"]')) av.replaceChildren(Util.svgIcon(icon));
+    av.title = NS.I18n.t(suspect ? '¡Integridad comprometida! Abre NovaShield para restaurar.' : 'NovaShield — Protección nivel ' + (s.av.level + s.av.firewall));
   }
   function updateLanguage() {
     var b = Util.$('#tray-lang');

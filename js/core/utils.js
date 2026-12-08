@@ -127,6 +127,7 @@
      y se incrustan en js/core/assets.js. PNG = se ven en cualquier
      navegador, sin depender de <use> ni de clonado SVG. */
   function iconData(name, size) {
+    if (NS.EraIcons) { var themed = NS.EraIcons.data(name); if (themed) return themed; }
     var A = (NS.Assets && NS.Assets.icons) ? NS.Assets.icons[name] : null;
     if (!A) return null;
     if (!size) size = 32;
@@ -138,7 +139,7 @@
   }
   function svgIcon(name, cls) {
     var size = iconSizeFromClass(cls);
-    var img = el('img', { class: cls || 'icon', alt: '', draggable: 'false' });
+    var img = el('img', { class: cls || 'icon', alt: '', draggable: 'false', 'data-icon': name });
     var src = iconData(name, size);
     img.src = src || '#icon-faltante';
     return img;
@@ -146,7 +147,7 @@
   function svgHtml(name, cls) {
     var size = iconSizeFromClass(cls);
     var src = iconData(name, size) || '#icon-faltante';
-    return '<img class="' + (cls || 'icon') + '" src="' + src + '" alt="" draggable="false">';
+    return '<img class="' + (cls || 'icon') + '" data-icon="' + esc(name) + '" src="' + src + '" alt="" draggable="false">';
   }
   /* Aplica los iconos a los <img data-icon="..."> del HTML estático */
   function applyDataIcons(root) {

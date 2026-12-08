@@ -1,8 +1,10 @@
 # NovaVista 2004 — Sistema Operativo Incremental Roguelite
 
+[Jugar en el navegador](https://zunraz.github.io/novavista-2004/) · [Actualizaciones y suscripción](https://github.com/Zunraz/novavista-2004/releases) · [Historial de versiones](CHANGELOG.md)
+
 Un **sistema operativo completo de los años 2000** totalmente funcional que esconde una aventura incremental de **contratos CTF**. Ventanas arrastrables, barra de tareas, navegador, banco, red social, correo, antivirus, terminal… y una campaña de hacking ficticio que atraviesa cuatro épocas, con encargos secundarios, herramientas mejorables, una Red táctica roguelite opcional y endgame ampliable.
 
-100 % **autocontenido**: sin servidores, sin CDN, sin dependencias externas. Funciona abriendo `index.html` (o `dist/index.html`, la versión de producción) en cualquier navegador moderno, incluso sin conexión.
+100 % **autocontenido en modo local**: sin CDN ni dependencias de runtime. Funciona abriendo `index.html` (o `dist/index.html`, la versión de producción) en un navegador moderno, incluso sin conexión. Las cuentas en línea son opcionales y requieren el servidor incluido y Node 22.5 o superior.
 
 ---
 
@@ -14,6 +16,7 @@ Un **sistema operativo completo de los años 2000** totalmente funcional que esc
 El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bandeja**, a la derecha de la barra de tareas, o desde **Panel de control → Sonido → Idioma**. Español e inglés se aplican al instante y la preferencia queda guardada en la cuenta.
 
 ### Flujo recomendado
+- **Primera sesión**: abre el correo de N0VA_SYS desde la bienvenida o la guía. NovaMail recibe los encargos al desbloquearse y conserva los mensajes de los clientes al cerrarlos. La guía resalta los controles del primer caso y puedes ocultarla cuando quieras.
 - **Sigue la campaña CTF**: abre **NovaOps**, acepta el siguiente caso y resuelve pruebas de inspección HTML, FTP, cifrado, hashes, capas y paquetes. El widget del escritorio siempre señala el objetivo concreto.
 - **Elige tus encargos**: los siete contratos principales conectan Classic, Aero, Metro y Nova; los secundarios tienen lore propio y pagan dinero, XP, fama y reputación sin bloquear la historia.
 - **Mejora tu equipo**: el Laboratorio acelera fuentes, wordlists, decodificación y hashes; las herramientas consumibles ayudan con tareas concretas sin sustituir el razonamiento.
@@ -22,6 +25,16 @@ El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bande
 - **Prestige**: en *Panel de control → Sistema* puedes **Formatear C:** para convertir tus NovaCoins históricas en **puntos de legado** (+3 % de ingresos permanentes cada uno). La curva es de largo plazo: 1 punto a 20 NC, 2 a 80 y 5 a 500.
 - **Misiones**: revisa **NovaMail** para reclamar recompensas.
 - **Historia, épocas y final**: cada CTF principal añade evidencia al expediente y nuevos mensajes en **NovaMessenger**. Classic, Aero, Metro y Nova cambian la identidad visual y las aplicaciones. Tras la decisión final se abre el **Archivo ∞**, preparado para contratos diarios y futuros CTF.
+- **Actualizaciones**: compra el componente que pide **Panel de control → Sistema** en `nova://montapc` y móntalo en el taller. Cerrar el capítulo financia la licencia de la siguiente época. También puedes pagarla si reúnes los requisitos que muestra el panel. Las piezas instaladas modifican la energía, el disco o la velocidad de NovaNet.
+
+### Plan para una edición comercial
+
+| Etapa | Decisión de producto | Cómo validarla |
+|---|---|---|
+| Primera partida | Que un jugador nuevo llegue desde el escritorio hasta su primera resolución. La guía acompaña acciones reales y se puede ocultar. | Observar sesiones sin intervenir. Registrar con consentimiento dónde se detienen los jugadores, cuánto tardan y cuándo recurren a pistas. |
+| Campaña | Mantener siete casos principales con una resolución distinta por capítulo y una actualización visible al cerrar cada época. La economía y los secundarios ofrecen rutas de juego propias. | Probar el recorrido completo en cuentas nuevas y guardados anteriores. Revisar abandonos entre casos y distinguir dificultad, falta de indicaciones y fricción de interfaz. |
+| Demo y acceso | Publicar una demo con la primera época, audio configurable, teclado, pantallas estrechas y movimiento reducido. Usar material promocional que enseñe una investigación y el cambio de época. | Comprobar la demo en los navegadores y dispositivos objetivo, verificar la continuidad del guardado y observar si los jugadores quieren seguir tras Classic. |
+| Lanzamiento y actualizaciones | Dar motivos para volver con casos nuevos que reutilicen las aplicaciones, webs ocultas y el Archivo ∞. Mantener el modo local disponible. | Medir retorno voluntario y casos completados en pruebas con consentimiento. Priorizar contenido nuevo según lo que los jugadores eligen abrir y terminar. |
 
 ### Apps del sistema
 | App | Función |
@@ -31,6 +44,7 @@ El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bande
 | MyNova | Red social: publicaciones, seguidores e ingresos publicitarios |
 | Mis Archivos | Almacén de datos (con límite de disco), venta de datos e inventario de herramientas |
 | NovaOps | **Núcleo del juego**: campaña y contratos CTF secundarios, expediente RED-NOVA, herramientas, reputación y endgame |
+| NovaLab | Mesa de análisis de adjuntos: César, MD5 real, Base64/ROT13, reconstrucción de tráfico y lectura de archivos recuperados |
 | Red táctica | Roguelite secundario de pocos nodos: ICE con intenciones anunciadas, protocolos, botín e implantes |
 | NovaShield | Antivirus/cortafuegos: bloquea amenazas y gestiona la cuarentena |
 | NovaMail | Misiones (con badge de reclamables en el escritorio) y notificaciones |
@@ -44,6 +58,30 @@ El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bande
 | Panel de control | Temas, 6 fondos, 16 avatares, sonido, notificaciones, cuenta y gestión del guardado |
 
 ---
+
+## Investigación entre aplicaciones
+
+NovaOps entrega el encargo y recibe la evidencia. La primera web se abre mediante el enlace del contrato en **NovaNet Explorer**: el clic derecho sobre la página ofrece **Inspeccionar elemento** y **Ver código fuente**. También están disponibles el menú **Ver**, F12 y Ctrl+U. La bandera vive en un comentario de la web; no aparece en su contenido visible.
+
+Los demás contratos entregan adjuntos persistentes en **Mis Archivos**. Ábrelos para analizarlos con **NovaLab**, elige los parámetros de las herramientas y vuelve a NovaOps con la respuesta. Los respaldos se investigan en la terminal mediante `ftp <host>`, `user <nombre>`, `pass <clave>`, `ls` y `get <archivo>`. `wordlist` permite usar un consumible o la mejora correspondiente. Son servidores ficticios locales: estos comandos no realizan conexiones externas.
+
+La emisión de NullPointer se contrasta con un parte de cabina y se sintoniza en directo. En **La huella duplicada**, el archivo descargable `wordlist.txt` es un catálogo de moldes de Aero. Compara sus filas con la ficha que adjunta Rita.
+
+Todos los encargos nuevos enlazan el análisis con una investigación de archivo. El registro de RED-NOVA identifica un nodo ficticio y el servicio que custodia sus documentos. Entra por el acceso de lectura, revisa las carpetas y adjunta los documentos que justifican tu conclusión antes de entregar la referencia. Puedes reinvestigar un expediente cerrado sin alterar su recompensa ni la decisión final de la campaña. Los encargos que ya estaban activos conservan su versión anterior.
+
+Las cuatro épocas cambian los iconos de escritorio, ventanas, menús y barra de tareas, incluso si las aplicaciones ya están abiertas. El directorio de NovaSearch y los resultados de búsqueda permiten descubrir sitios satíricos originales que se desbloquean con cada época:
+
+| Época | Dirección | Contenido |
+|---|---|---|
+| Classic · 2004 | `nova://club56` | Web personal, construcción eterna y libro de visitas que admite firmas |
+| Aero · 2012 | `nova://brillame` | Perfiles perfectos, filtros y aprobación social |
+| Metro · 2020 | `nova://suscribete` | Suscripciones a lo que ya era tuyo y galletas imaginarias rechazables |
+| Nova · 2026 | `nova://oraculo` | Asistente ficticio con respuestas satíricas guionizadas |
+
+Las interacciones se guardan en la cuenta local. Estas webs no cobran, no llaman a servicios externos ni usan marcas o recursos gráficos de terceros.
+Cada web también ofrece un favor opcional. Al resolverlo, su fondo aparece en **Panel de control → Apariencia**.
+
+El Archivo ∞ rota entre tres expedientes diarios en UTC. Un encargo aceptado conserva su prueba y recompensa al cambiar el día; los adjuntos de días distintos se guardan por separado.
 
 ## 🛡️ Seguridad (lo que hace el juego para evitar trampas)
 
@@ -69,6 +107,8 @@ node test/dom.test.js        # integración con jsdom, incluido el primer CTF y 
 TARGET="$(pwd)/dist/index.html" node test/dom.test.js   # mismos tests contra el build
 node test/layout.test.js     # auditoría visual con Chromium (idiomas, ventanas, CTF y Red táctica)
 node test/layout.test.js dist# idem contra dist/index.html (capturas en test/shots/)
+node test/investigation.test.js      # campaña completa entre apps, FTP, MD5, iconos, webs y persistencia
+node test/investigation.test.js dist # mismo recorrido contra el build autocontenido
 ```
 
 ## 🏗️ Build de producción

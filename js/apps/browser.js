@@ -15,8 +15,10 @@
   var contentEl = null;
   var currentRoute = 'nova://inicio';
   var loading = false;
-  var pendingRoute = null;
   var loadTimer = null;
+  var inspectorEl = null;
+  var documentSource = '';
+  function tr(es, en) { return NS.I18n && NS.I18n.get() === 'en' ? en : es; }
 
   var FAVS = [
     ['nova://inicio', 'ic-browser', 'Inicio'],
@@ -43,7 +45,10 @@
 
   function wireLinks(root) {
     Util.$$('.web-link', root).forEach(function (a) {
-      a.addEventListener('click', function () { navigate(a.getAttribute('data-route')); });
+      a.addEventListener('click', function (event) {
+        event.preventDefault();
+        navigate(a.getAttribute('data-route'));
+      });
     });
     Util.$$('.web-quick-item[data-route]', root).forEach(function (a) {
       a.addEventListener('click', function () { navigate(a.getAttribute('data-route')); });
@@ -60,7 +65,6 @@
 
   /* ---------- páginas ---------- */
   function pgHome() {
-    var s = NS.State.get();
     var h = '<div class="web-search-wrap">' +
       '<div class="web-logo">Nova<span style="color:#c33">Search</span></div>' +
       '<div class="web-searchbox"><input id="web-q" class="xp-input web-q" type="text" placeholder="Buscar en NovaNet..." ' +
@@ -72,6 +76,8 @@
       h += '<div class="web-quick-item" data-route="' + f[0] + '">' + Util.svgHtml(f[1], 'icon icon-32') + '<span>' + Util.esc(f[2]) + '</span></div>';
     });
     h += '</div>';
+    if (NS.EraWeb) h += NS.EraWeb.directory();
+    if (NS.HardwareShop) h += '<div class="web-rd hardware-home">' + link(NS.HardwareShop.address, tr('MontaPC · Componentes para NovaVista', 'MontaPC · NovaVista components')) + '</div>';
     h += adBox('¡NovaAntivirus 2005 YA DISPONIBLE! Protégete por solo 29,99 $');
     h += adBox('Descarga 10.000 canciones MP3 en 1 minuto — ¡sin virus! (prometido)');
     h += '<div class="web-footer">Hora local del servidor: ' + Util.fmtClock(Date.now()) + ' · Estás en la red RED-NOVA (54 Mbps)</div>';
@@ -85,9 +91,10 @@
       { t: 'Foros NovaNet — tema: «Cómo evitar el rastreo en asaltos»', u: 'nova://foros', d: 'Stealth, proxies y buenos hábitos. Los veteranos cuentan sus trucos.' },
       { t: 'Descargas NovaNet — herramientas y software', u: 'nova://descargas', d: 'Kits de explotación, gusanos, payloads cifrados. Todo con garantía de 30 días.' },
       { t: 'NovaClick — el minijuego más adictivo de la red', u: 'nova://novaclick', d: '¡Haz clic! ¡Haz clic! Gana dinero con las impresiones.' },
-      { t: 'NovaOps — guía de contratos CTF', u: 'nova://red', d: 'HTML, FTP, cifrados, hashes, paquetes, herramientas y campaña RED-NOVA.' },
+      { t: 'NovaOps — guía de encargos de investigación', u: 'nova://red', d: 'HTML, FTP, cifrados, hashes, paquetes, herramientas y campaña RED-NOVA.' },
       { t: 'Ayuda de NovaVista 2004', u: 'nova://ayuda', d: 'Todo lo que necesitas saber para dominar el sistema.' }
     ];
+    if (NS.EraWeb) NS.EraWeb.sites().forEach(function (site) { results.push({ t: site.title, u: site.url, d: site.description }); });
     var h = '<div class="web-results">';
     h += '<div class="web-rcount">Resultados de «' + qs + '» (0,12 segundos)</div>';
     results.forEach(function (r) {
@@ -150,7 +157,7 @@
         '<div class="web-rd">' + Util.esc(def.desc) + ' (tienes: ' + owned + ')</div></div>' +
         '<button class="xp-btn small" data-tool="' + tid + '">Comprar — ' + Util.fmtMoney(def.price) + '</button></div>';
     });
-    h += '<div class="web-rd" style="margin-top:8px">Las wordlists, tablas arcoíris y capturadores se usan en los <b>contratos CTF</b>; las demás herramientas sirven en la <b>Red táctica</b>. Algunas también aparecen como botín.</div>';
+    h += '<div class="web-rd" style="margin-top:8px">Las wordlists, tablas arcoíris y capturadores se usan en los <b>encargos de investigación</b>; las demás herramientas sirven en la <b>Red táctica</b>. Algunas también aparecen como botín.</div>';
     h += '</div>';
     return page('Descargas NovaNet', h);
   }
@@ -184,22 +191,22 @@
     var s = NS.State.get();
     var h = '<div class="web-news"><div class="web-rcount">Guía oficial de NovaOps · campaña ' + (NS.CTF ? NS.CTF.mainProgress() : 0) + '/7</div>';
     h += '<div class="web-news-item"><div class="web-rtitle">El bucle principal</div><div class="web-rd">Acepta un contrato, lee el objetivo exacto, examina la evidencia y entrega la bandera o respuesta. Los siete casos principales conectan las cuatro épocas; los secundarios cuentan historias independientes y pagan dinero, XP, fama y reputación.</div></div>';
-    h += '<div class="web-news-item"><div class="web-rtitle">Tipos de CTF</div><div class="web-rd">Inspección de HTML, credenciales FTP débiles, César, hashes de diccionario, capas Base64/ROT13 y reconstrucción de paquetes. Son simulaciones locales y ficticias: NovaOps no realiza ninguna conexión ni ataca servicios reales.</div></div>';
+    h += '<div class="web-news-item"><div class="web-rtitle">Qué puedes investigar</div><div class="web-rd">Inspección de HTML, credenciales FTP débiles, César, hashes de diccionario, capas Base64/ROT13 y reconstrucción de paquetes. Son simulaciones locales y ficticias: NovaOps no realiza ninguna conexión ni ataca servicios reales.</div></div>';
     h += '<div class="web-news-item"><div class="web-rtitle">Herramientas y pistas</div><div class="web-rd">El Laboratorio mejora el mapeador, la wordlist, el descifrador y el rig de hashes. Las pistas conservan el progreso, pero descuentan reputación. Descargas vende consumibles capaces de acelerar tareas concretas.</div></div>';
     h += '<div class="web-news-item"><div class="web-rtitle">Red táctica opcional</div><div class="web-rd">El mapa conserva una operación roguelite corta para obtener dinero y datos. Gestiona ICE, energía y rastro, y cobra cuando quieras. No bloquea ningún contrato de historia.</div></div>';
     h += '</div>';
-    return page('NovaOps — guía CTF', h);
+    return page('NovaOps — guía de investigación', h);
   }
 
   function pgAyuda() {
     var h = '<div class="web-news"><div class="web-rcount">Centro de ayuda de NovaVista 2004</div>';
     var faqs = [
       ['¿Qué hago primero?', 'Abre NovaOps y completa «La página que no existe». El widget del escritorio siempre señala el siguiente contrato principal o la época que debes instalar.'],
-      ['¿Cómo gano dinero?', 'Los contratos CTF pagan al completarlos. También tienes intereses del banco, publicidad de MyNova, venta de datos, Red táctica y NovaClick.'],
+      ['¿Cómo gano dinero?', 'Los encargos de investigación pagan al completarlos. También tienes intereses del banco, publicidad de MyNova, venta de datos, Red táctica y NovaClick.'],
       ['¿Qué son las NovaCoins?', 'La moneda meta del roguelite: se minan con bots, se obtienen en asaltos profundos y se gastan en implantes. Acumúlalas para el legado.'],
       ['¿Qué es el legado?', 'Al formatear C: conviertes tu historial de NovaCoins en puntos de legado permanentes (+3 % de ingresos cada uno).'],
       ['¿Por qué me rastrean?', 'Cada acción en un asalto suma rastro. El sigilo, los proxies y la energía bien gestionada son la clave. Si llega a 100, pierdes el botín.'],
-      ['¿Las pistas bloquean algo?', 'No. Conservas el progreso y puedes terminar el CTF; solamente reducen la reputación obtenida en ese contrato.'],
+      ['¿Las pistas bloquean algo?', 'No. Conservas el progreso y puedes terminar el encargo; solamente reducen la reputación obtenida en ese contrato.'],
       ['¿Qué hago con los datos?', 'Véndelos en Mis Archivos. Invierte en el acuerdo de datos y en disco duro antes de acumular mucho.'],
       ['¿Es seguro este navegador?', 'NovaNet Explorer solo muestra páginas internas de NovaVista. Las páginas externas están bloqueadas por el filtro de seguridad (según el diseño del sistema).']
     ];
@@ -219,6 +226,28 @@
   }
 
   function routeToHtml(route) {
+    documentSource = '';
+    if (NS.Dossiers) {
+      var dossier = NS.Dossiers.page(route);
+      if (dossier) return dossier;
+    }
+    if (NS.HardwareShop) {
+      var shop = NS.HardwareShop.page(route);
+      if (shop) return shop;
+    }
+    if (NS.CasePages) {
+      var casePage = NS.CasePages.page(route);
+      if (casePage) return casePage;
+    }
+    if (route.indexOf('nova://case/') === 0) {
+      var bits = route.slice(12).split('/'), job = NS.CTF.jobs.filter(function (j) { return j.id === bits[0]; })[0];
+      var stage = job && job.stages[Number(bits[1])], active = NS.State.get().ctf.active;
+      if (!stage || stage.kind !== 'inspect' || !(NS.CTF.isCompleted(job.id) || active && active.jobId === job.id && active.stage === Number(bits[1]))) return pg404(route);
+      documentSource = stage.source;
+      var parsed = new DOMParser().parseFromString(stage.source, 'text/html');
+      return '<article class="case-site case-' + job.id + '"><header><b>' + Util.esc(stage.pageTitle) + '</b><span>NovaNet · ' + (NS.Catalog.ERAS[job.era] || NS.Catalog.ERAS[0]).year + '</span></header><section>' + parsed.body.innerHTML + '</section><footer>' + tr('Web archivada · última actualización desconocida', 'Archived website · last update unknown') + '</footer></article>';
+    }
+    if (NS.EraWeb) { var eraPage = NS.EraWeb.page(route); if (eraPage) return eraPage; }
     if (route.indexOf('nova://buscar') === 0) {
       var q = '';
       try { q = decodeURIComponent(route.split('q=')[1] || ''); } catch (e) { q = ''; }
@@ -238,20 +267,10 @@
 
   /* ---------- navegación ---------- */
   function navigate(route, push) {
-    var s = NS.State.get();
     if (route.indexOf('http') === 0) {
       NS.UI.toast('NovaNet Explorer', 'El filtro de seguridad bloqueó la página externa: ' + Util.esc(route), 'important', 'ic-lock');
       NS.Audio.error();
       return;
-    }
-    // Una navegación nueva sustituye a la carga anterior. La implementación
-    // antigua encolaba destinos y hacía que una doble navegación tardase hasta
-    // un segundo o mostrase fugazmente la página equivocada.
-    if (loading && loadTimer) {
-      clearTimeout(loadTimer);
-      loadTimer = null;
-      loading = false;
-      pendingRoute = null;
     }
     if (push !== false) {
       history = history.slice(0, histIdx + 1);
@@ -263,10 +282,10 @@
   }
 
   function renderPage(route) {
+    if (loadTimer) clearTimeout(loadTimer);
+    if (inspectorEl) inspectorEl.classList.add('hidden');
     loading = true;
-    pendingRoute = null;
     if (addrEl) addrEl.value = route;
-    var s = NS.State.get();
     if (contentEl) contentEl.innerHTML = '<div class="web-loading"><div class="web-loading-bar"></div><div>Cargando ' + Util.esc(route) + '...</div></div>';
     NS.Audio.tick();
     loadTimer = setTimeout(function () {
@@ -274,7 +293,13 @@
       loading = false;
       if (!contentEl) return;
       contentEl.innerHTML = routeToHtml(route);
+      if (!documentSource) documentSource = contentEl.innerHTML;
       wireLinks(contentEl);
+      if (NS.Dossiers) NS.Dossiers.wire(contentEl, route);
+      if (NS.HardwareShop) NS.HardwareShop.wire(contentEl, route);
+      if (NS.CasePages) NS.CasePages.wire(contentEl, route);
+      if (NS.EraWeb) NS.EraWeb.wire(contentEl, route);
+      if (NS.WebSecrets) NS.WebSecrets.wire(contentEl, route);
       // botones de descargas
       Util.$$('[data-tool]', contentEl).forEach(function (b) {
         var tid = b.getAttribute('data-tool');
@@ -287,8 +312,8 @@
           } else NS.UI.toast('Descargas', 'No tienes efectivo suficiente.', 'important', 'ic-error');
         });
       });
-      if (pendingRoute) { var r2 = pendingRoute; pendingRoute = null; navigate(r2, true); }
-    }, 280 + Math.random() * 220);
+      if (NS.Tutorial) NS.Tutorial.refresh();
+    }, NS.State.browserDelay());
   }
 
   /* ---------- API expuesta a la UI (onclick inline) ---------- */
@@ -336,15 +361,34 @@
   }
 
   /* ---------- app ---------- */
+  function inspectElement(element) {
+    if (!inspectorEl || loading) return;
+    inspectorEl.innerHTML = '';
+    var head = Util.el('div', { class: 'web-devtools-head' });
+    head.appendChild(Util.el('b', { text: 'NovaNet Developer Tools / Elements' }));
+    var close = Util.el('button', { text: '×', title: tr('Cerrar inspector', 'Close inspector') });
+    close.addEventListener('click', function () { inspectorEl.classList.add('hidden'); });
+    head.appendChild(close); inspectorEl.appendChild(head);
+    if (element && element.nodeType === 1) inspectorEl.appendChild(Util.el('div', { class: 'web-inspected-node', text: '<' + element.tagName.toLowerCase() + Array.prototype.map.call(element.attributes, function (a) { return ' ' + a.name + '="' + a.value + '"'; }).join('') + '>' }));
+    var pre = Util.el('pre', { text: documentSource, 'data-original-text': '' });
+    if ((NS.State.get().upg['ctf-inspect'] || 0) > 0) pre.classList.add('assisted');
+    inspectorEl.appendChild(pre); inspectorEl.classList.remove('hidden');
+    if (NS.Tutorial && currentRoute === 'nova://case/main-source/0' && Util.$('.case-main-source', contentEl)) NS.Tutorial.inspected();
+  }
   function render(body) {
     body.innerHTML = '';
     body.className = 'web-root';
+    body.tabIndex = -1;
+    body.onmousedown = function (e) {
+      if (!e.target.closest('input,textarea,button,select,a,summary')) body.focus({ preventScroll: true });
+    };
 
     var toolbar = Util.el('div', { class: 'web-toolbar' });
     function navBtn(label, fn, title) {
       var b = Util.el('button', { class: 'xp-btn small', text: label, title: title || '' });
       b.addEventListener('click', fn);
       toolbar.appendChild(b);
+      return b;
     }
     navBtn('←', function () {
       if (histIdx > 0) { histIdx--; currentRoute = history[histIdx]; renderPage(currentRoute); }
@@ -354,6 +398,13 @@
     }, 'Adelante');
     navBtn('↻', function () { renderPage(currentRoute); }, 'Actualizar');
     navBtn('⌂', function () { navigate('nova://inicio'); }, 'Inicio');
+    navBtn(tr('Ver', 'View'), function () {
+      var rect = toolbar.getBoundingClientRect();
+      NS.UI.ctxMenu(rect.left + 100, rect.bottom, [
+        { label: tr('Ver código fuente', 'View page source') + ' · Ctrl+U', action: function () { inspectElement(); } },
+        { label: tr('Herramientas de desarrollo', 'Developer tools') + ' · F12', action: function () { inspectElement(); } }
+      ]);
+    }, tr('Opciones de página', 'Page options')).classList.add('web-view-menu');
 
     addrEl = Util.el('input', { class: 'xp-input web-addr', type: 'text', value: currentRoute, spellcheck: 'false' });
     addrEl.addEventListener('keydown', function (e) {
@@ -374,11 +425,24 @@
     });
 
     contentEl = Util.el('div', { class: 'web-content' });
+    contentEl.addEventListener('contextmenu', function (e) {
+      e.preventDefault(); e.stopPropagation(); var element = e.target;
+      NS.UI.ctxMenu(e.clientX, e.clientY, [
+        { label: tr('Inspeccionar elemento', 'Inspect element'), icon: 'ic-lab', action: function () { inspectElement(element); } },
+        { label: tr('Ver código fuente', 'View page source'), icon: 'ic-doc', action: function () { inspectElement(); } },
+        { sep: true }, { label: tr('Actualizar', 'Refresh'), action: function () { renderPage(currentRoute); } }
+      ]);
+    });
+    body.onkeydown = function (e) {
+      if (e.key === 'F12' || e.ctrlKey && (e.key.toLowerCase() === 'u' || e.shiftKey && e.key.toLowerCase() === 'i')) { e.preventDefault(); inspectElement(); }
+    };
+    inspectorEl = Util.el('div', { class: 'web-devtools hidden', role: 'region', 'aria-label': 'Developer Tools' });
     var status = Util.el('div', { class: 'web-status', text: 'Listo' });
 
     body.appendChild(toolbar);
     body.appendChild(favs);
     body.appendChild(contentEl);
+    body.appendChild(inspectorEl);
     body.appendChild(status);
     pageEl = body;
 
@@ -396,7 +460,7 @@
 
   NS.Apps.register({
     id: 'browser', title: 'NovaNet Explorer', icon: 'ic-browser',
-    desktop: true, w: 680, h: 480, minW: 520, minH: 360,
+    desktop: true, w: 820, h: 600, minW: 520, minH: 360,
     render: render, tick: tick
   });
   NS.Browser = {

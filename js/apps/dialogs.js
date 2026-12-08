@@ -9,6 +9,7 @@
 
   var toastCount = 0;
   var modalStack = [];
+  var contextTrigger = null;
 
   /* ---------------- Toasts ---------------- */
   function toast(title, body, cls, icon) {
@@ -47,7 +48,7 @@
         }
       });
       var box = Util.el('div', {
-        class: 'window',
+        class: 'window focused',
         style: { position: 'relative', width: Math.min(460, window.innerWidth - 60) + 'px', minHeight: '0' }
       });
       var tb = Util.el('div', { class: 'win-titlebar' });
@@ -107,6 +108,7 @@
   /* ---------------- Menú contextual ---------------- */
   function ctxMenu(x, y, items) {
     closeCtx();
+    contextTrigger = document.activeElement;
     var menu = Util.el('div', { class: 'ctx-menu' });
     items.forEach(function (it) {
       if (it.sep) { menu.appendChild(Util.el('hr')); return; }
@@ -117,22 +119,30 @@
         btn.appendChild(Util.svgIcon(it.icon));
       }
       btn.appendChild(document.createTextNode(' ' + it.label));
-      btn.addEventListener('click', function () { closeCtx(); it.action && it.action(); });
+      btn.addEventListener('click', function () { closeCtx(true); if (it.action) it.action(); });
       menu.appendChild(btn);
     });
     document.body.appendChild(menu);
     // posicionar DESPUÉS de insertar: offsetHeight solo es fiable con el menú en el DOM
-    menu.style.left = Math.min(x, window.innerWidth - 190) + 'px';
-    menu.style.top = Math.min(y, window.innerHeight - menu.offsetHeight - 10) + 'px';
-    setTimeout(function () {
-      document.addEventListener('mousedown', closeCtx);
-      document.addEventListener('keydown', closeCtx);
-    }, 10);
+    menu.style.left = Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth - 4)) + 'px';
+    menu.style.top = Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight - 4)) + 'px';
+    var buttons = Util.$$('button', menu);
+    if (buttons.length) buttons[0].focus({ preventScroll: true });
+    menu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeCtx(true); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        var index = buttons.indexOf(document.activeElement);
+        buttons[(index + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus();
+      }
+    });
+    document.addEventListener('mousedown', closeCtx);
   }
-  function closeCtx() {
+  function closeCtx(restoreFocus) {
     Util.$$('.ctx-menu').forEach(function (m) { m.remove(); });
     document.removeEventListener('mousedown', closeCtx);
-    document.removeEventListener('keydown', closeCtx);
+    if (restoreFocus === true && contextTrigger && contextTrigger.isConnected) contextTrigger.focus({ preventScroll: true });
+    contextTrigger = null;
   }
 
   function closeModals() {

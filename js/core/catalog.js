@@ -48,7 +48,7 @@
     'payload':   { name: 'Payload cifrado',    desc: '+40 % de datos en la próxima brecha completa.',  price: 350,  icon: 'ic-download' },
     'decrypt':   { name: 'Descifrador',        desc: '+1 Enfoque y cambia la maniobra anunciada del ICE.', price: 300, icon: 'ic-lock' },
     'wordlist':  { name: 'Wordlist filtrada',  desc: 'Revela una credencial en un reto FTP.',               price: 450, icon: 'ic-key' },
-    'rainbow':   { name: 'Tabla arcoíris',     desc: 'Resuelve un hash de diccionario en un CTF.',           price: 700, icon: 'ic-chart' },
+    'rainbow':   { name: 'Tabla arcoíris',     desc: 'Consulta coincidencias en los registros compatibles de NovaLab.', price: 700, icon: 'ic-chart' },
     'sniffer':   { name: 'Capturador de paquetes', desc: 'Marca el flujo sospechoso en un reto de red.',    price: 600, icon: 'ic-net' }
   };
 
@@ -115,7 +115,7 @@
 
   /* ---------- Logros permanentes (Sala de Trofeos) ---------- */
   var ACHIEVEMENTS = [
-    { id: 'a-online', title: 'Ver el código fuente', desc: 'Completa tu primer contrato CTF.', target: 1, check: function (s) { return s.ctf && s.ctf.completed && s.ctf.completed['main-source'] ? 1 : 0; }, reward: 250, type: 'cash', tier: 'bronze', icon: 'ic-net' },
+    { id: 'a-online', title: 'Ver el código fuente', desc: 'Completa tu primera investigación.', target: 1, check: function (s) { return s.ctf && s.ctf.completed && s.ctf.completed['main-source'] ? 1 : 0; }, reward: 250, type: 'cash', tier: 'bronze', icon: 'ic-net' },
     { id: 'a-nodes25', title: 'Cartógrafo digital', desc: 'Drena 25 nodos de la red.', target: 25, check: function (s) { return s.meta.nodesDrained; }, reward: 5, type: 'coins', tier: 'silver', icon: 'ic-net' },
     { id: 'a-boss5', title: 'Cazador de raíces', desc: 'Derrota 5 MasterServers.', target: 5, check: function (s) { return s.meta.bossesDrained; }, reward: 12, type: 'coins', tier: 'gold', icon: 'ic-hacker' },
     { id: 'a-famous', title: 'Celebridad de MyNova', desc: 'Alcanza 10.000 seguidores.', target: 10000, check: function (s) { return s.social.followers; }, reward: 7500, type: 'cash', tier: 'silver', icon: 'ic-social' },
@@ -130,9 +130,15 @@
   /* ---------- Eras del sistema e historia ---------- */
   var ERAS = [
     { id: 'classic', year: 2004, name: 'NovaVista Classic', desc: 'Plástico azul, módem y el comienzo de RED-NOVA.', cash: 0, coins: 0, level: 1, legacy: 0 },
-    { id: 'aero', year: 2012, name: 'NovaVista Aero', desc: 'Cristal, widgets y una red que ya nunca duerme.', cash: 25000, coins: 10, level: 8, legacy: 0 },
-    { id: 'metro', year: 2020, name: 'NovaVista Metro', desc: 'Una interfaz plana para una red demasiado profunda.', cash: 125000, coins: 35, level: 15, legacy: 1 },
-    { id: 'nova', year: 2026, name: 'NovaVista Nova', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3 }
+    { id: 'aero', year: 2012, name: 'NovaVista Aero', desc: 'Cristal, widgets y una red que ya nunca duerme.', cash: 25000, coins: 10, level: 8, legacy: 0, campaign: 'main-null' },
+    { id: 'metro', year: 2020, name: 'NovaVista Metro', desc: 'Una interfaz plana para una red demasiado profunda.', cash: 125000, coins: 35, level: 15, legacy: 1, campaign: 'main-stack' },
+    { id: 'nova', year: 2026, name: 'NovaVista Nova', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3, campaign: 'main-packets' }
+  ];
+  var HARDWARE = [
+    { id: 'aero-ram', era: 1, name: 'Memoria Brisa DDR · 2 GB', price: 180, energy: 3, recovery: 0.05, disk: 0, speed: 0 },
+    { id: 'metro-drive', era: 2, name: 'Unidad Prisma SSD · 6 GB', price: 800, energy: 0, recovery: 0, disk: 4000, speed: 0 },
+    { id: 'nova-link', era: 3, name: 'Tarjeta Pulso · 1 Gbps', price: 2000, energy: 0, recovery: 0, disk: 0, speed: 160 },
+    { id: 'aero-coprocessor', era: 1, name: 'Coprocesador Vector', price: 520, energy: 2, recovery: 0.025, disk: 0, speed: 0 }
   ];
   function ctfCompleted(s, id) { return !!(s.ctf && s.ctf.completed && s.ctf.completed[id]); }
   function ctfMainProgress(s) {
@@ -140,7 +146,7 @@
   }
   var LORE = [
     { id: 'l0', chapter: 1, title: 'La llamada perdida', from: 'N0VA_SYS', body: 'Si estás leyendo esto, el respaldo sobrevivió. RED-NOVA no nació como una red social: era un refugio.', hint: 'Disponible desde el primer inicio.', check: function () { return true; } },
-    { id: 'l1', chapter: 2, title: 'El comentario oculto', from: 'N0VA_SYS', body: 'A.R. sabía que el respaldo sería inspeccionado después de una reinstalación. La bandera no protege un secreto: confirma que un nuevo operador ha despertado.', hint: 'Completa el primer CTF de NovaOps.', check: function (s) { return ctfCompleted(s, 'main-source'); } },
+    { id: 'l1', chapter: 2, title: 'El comentario oculto', from: 'N0VA_SYS', body: 'A.R. sabía que el respaldo sería inspeccionado después de una reinstalación. La bandera confirma que un nuevo operador ha despertado.', hint: 'Completa el primer encargo de NovaOps.', check: function (s) { return ctfCompleted(s, 'main-source'); } },
     { id: 'l2', chapter: 3, title: 'NULL llegó primero', from: 'NullPointer', body: 'No estoy compitiendo contigo. Estoy comprobando cuánto tardas en recordar la ruta que yo ya recorrí. Busca mi emisión de las 03:17.', hint: 'Completa los tres casos de la época Classic.', check: function (s) { return ctfCompleted(s, 'main-null'); } },
     { id: 'l3', chapter: 4, title: 'AERO', from: 'Rita_Real', body: 'La actualización de 2012 ocultó una huella duplicada bajo el cristal. NULL y tu perfil no se parecen: proceden del mismo molde.', hint: 'Resuelve «La huella duplicada».', check: function (s) { return ctfCompleted(s, 'main-fingerprint'); } },
     { id: 'l4', chapter: 5, title: 'El precio del legado', from: 'El_Jefe', body: 'Formatear no borra la máquina: deja sedimentos. Lo que llamas puntos de legado son recuerdos comprimidos de instalaciones que ya no pueden iniciar sesión.', hint: 'Obtén 1 punto de legado.', check: function (s) { return s.currencies.legacy >= 1; } },
@@ -166,7 +172,7 @@
   NS.Catalog = {
     UPGRADES: UPGRADES, IMPLANTS: IMPLANTS, TOOLS: TOOLS,
     WALLPAPERS: WALLPAPERS, THEMES: THEMES, MALWARE: MALWARE, QUESTS: QUESTS, ACHIEVEMENTS: ACHIEVEMENTS,
-    ERAS: ERAS, LORE: LORE, LORE_OBJECTIVES: LORE_OBJECTIVES,
+    ERAS: ERAS, HARDWARE: HARDWARE, LORE: LORE, LORE_OBJECTIVES: LORE_OBJECTIVES,
     AVATARS: AVATARS,
     upgradeCost: upgradeCost, implantCost: implantCost
   };

@@ -101,6 +101,7 @@
     NS.Taskbar.buildStartMenu();
     NS.Taskbar.refreshTray();
     NS.Taskbar.updateLanguage();
+    NS.Tutorial.begin();
 
     // Reloj de la bandeja + dinero en vivo
     NS.Taskbar.tickClock();
@@ -125,12 +126,12 @@
         icon: 'ic-hacker',
         message: '<div class="welcome-card"><div class="welcome-kicker">CUENTA ACTIVADA</div>' +
           '<div class="welcome-name">Hola, ' + Util.esc(S.profile.name) + '.</div>' +
-          '<p>NovaNet está despertando. Otros operadores ya están acumulando seguidores, NovaCoins y acceso a servidores privados.</p>' +
-          '<div class="welcome-goals"><span>① Hazte visible en <b>MyNova</b></span><span>② Entra al <b>Mapa de Red</b></span><span>③ Supera al siguiente rival del <b>Ranking</b></span></div>' +
-          '<p class="welcome-hint">Tu primera oportunidad ya está activa. El Manual queda en el escritorio por si lo necesitas.</p></div>',
-        buttons: [{ label: 'Entrar en NovaNet', value: true, primary: true }]
-      }).then(function () {
-        if (!S.meta.tutorialDone && !S.meta.tutorialDismissed && NS.Tutorial) NS.Tutorial.start(0);
+          '<p>NovaNet conserva páginas que nadie recuerda haber publicado. Tu primer cliente espera una respuesta.</p>' +
+          '<div class="welcome-goals"><span>Lee tu primer encargo en <b>NovaMail</b></span><span>Investiga en <b>NovaNet Explorer</b></span><span>Entrega la evidencia en <b>NovaOps</b></span></div>' +
+          '</div>',
+        buttons: [{ label: 'Leer el correo', value: 'case', primary: true }, { label: 'Explorar el escritorio', value: 'desktop' }]
+      }).then(function (action) {
+        if (action === 'case') NS.CaseMail.open('main-source');
       });
     }
 
