@@ -69,17 +69,25 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
       await page.click('#mission-guide');
       const before = await page.evaluate(era => ({
         coins: NovaOS.State.get().currencies.novaCoins,
-        part: NovaOS.State.hardwareForEra(era).id,
-        stats: [NovaOS.State.maxEnergy(), NovaOS.State.get().data.maxMB, NovaOS.State.browserDelay()]
+        required: NovaOS.State.hardwareForEra(era - 1)?.id,
+        arriving: NovaOS.State.hardwareForEra(era).id
       }), era);
-      ok(await page.locator('.era-upgrade-btn').isDisabled(), 'the era update is blocked until compatible hardware is installed');
+      ok(await page.locator('.era-upgrade-btn').isDisabled() === Boolean(before.required), 'the upgrade only requires hardware already on sale');
       await page.click('.hardware-shop-link');
-      await page.click('.hardware-order[data-part="' + before.part + '"]');
-      await page.click('.hardware-open-system');
-      ok(await page.locator('.era-upgrade-btn').isDisabled(), 'ordering a component does not install it');
-      await page.click('.hardware-install[data-part="' + before.part + '"]');
-      const after = await page.evaluate(() => [NovaOS.State.maxEnergy(), NovaOS.State.get().data.maxMB, NovaOS.State.browserDelay()]);
-      ok(era === 3 ? after[2] < before.stats[2] : after[era - 1] > before.stats[era - 1], 'installed hardware changes a game stat');
+      await page.locator('.hardware-store').waitFor();
+      ok(await page.locator('[data-product="' + before.arriving + '"]').count() === 0, 'MontaPC hides future hardware');
+      async function installPart(id, blocksUpgrade) {
+        const stats = () => page.evaluate(() => [NovaOS.State.maxEnergy(), NovaOS.State.get().data.maxMB, NovaOS.State.browserDelay()]);
+        const starting = await stats();
+        await page.click('.hardware-order[data-part="' + id + '"]');
+        await page.click('.hardware-open-system');
+        if (blocksUpgrade) ok(await page.locator('.era-upgrade-btn').isDisabled(), 'ordering a component does not install it');
+        await page.click('.hardware-install[data-part="' + id + '"]');
+        const after = await stats();
+        ok(after[0] > starting[0] || after[1] > starting[1] || after[2] < starting[2], 'installed hardware changes a game stat');
+      }
+      if (before.required) await installPart(before.required, true);
+      else await page.click('.hardware-open-system');
       await page.click('.era-upgrade-btn');
       await page.click('.modal-overlay .xp-btn.primary');
       await page.waitForSelector('.era-boot');
@@ -88,6 +96,12 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
       else await page.click('.era-boot-skip');
       await page.waitForFunction(era => NovaOS.State.get().meta.era === era, era);
       ok(await page.evaluate(coins => NovaOS.State.get().currencies.novaCoins === coins, before.coins), 'the sponsored OS update preserves NovaCoins');
+      await page.locator('[data-product="' + before.arriving + '"]').waitFor({state:'attached'});
+      ok(true, 'the already open catalogue refreshes when the era arrives');
+      if (era === 3) {
+        await page.evaluate(() => NovaOS.WM.open('browser'));
+        await installPart(before.arriving, false);
+      }
     }
     await page.click('.first-case-coach .coach-action');
     ok(await page.locator('.case-open-brief.coach-highlight').isVisible(), 'the first mail gives context and highlights the case link');

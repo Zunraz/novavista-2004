@@ -2,6 +2,11 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.7.1 · Catálogo por época
+
+- MontaPC estrena cada componente al llegar a su época y conserva las piezas de catálogo anteriores. La tienda se actualiza aunque ya esté abierta durante el cambio de sistema.
+- Classic puede pasar a Aero con la licencia de la época. Para pasar de Aero a Metro necesitas montar la memoria de Aero, y para pasar de Metro a Nova necesitas montar su SSD. Las compras y montajes de partidas anteriores se conservan.
+
 ## 0.7.0 · Paisajes de NovaVista
 
 - NovaPinball dirige la bola hacia el centro al salir del túnel. Los propulsores la alejan de las paredes laterales y puntúan al recibir un impacto. Esto corrige el bucle de rebotes en el lado derecho.

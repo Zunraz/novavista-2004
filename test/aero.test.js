@@ -18,6 +18,7 @@ async function login(page, name) {
   await page.evaluate(() => {
     NovaOS.UI.closeModals();
     NovaOS.State.addCash(500);
+    NovaOS.State.get().meta.era = 1;
     NovaOS.State.installApp('browser');
     NovaOS.WM.open('settings');
   });
@@ -100,6 +101,7 @@ async function verifyPurchase(page) {
     });
     await login(desktop, 'Bruma PC');
     await desktop.evaluate(() => {
+      NovaOS.State.get().meta.era = 1;
       NovaOS.State.orderHardware('aero-gpu');
       NovaOS.State.installHardware('aero-gpu');
       document.querySelector('[data-settings-tab="apariencia"]').click();

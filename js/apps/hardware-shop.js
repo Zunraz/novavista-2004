@@ -21,14 +21,15 @@
   function page(url) {
     if (url !== address) return null;
     var state = NS.State.get(), era = NS.Catalog.ERAS[state.meta.era];
+    var available = NS.State.availableHardware();
     return '<article class="web-page world-page hardware-store era-store-' + era.id + '">'
       + '<header><h2>MontaPC</h2><p>' + tr('Componentes para tu NovaVista · Entrega al taller del sistema', 'Parts for NovaVista · Delivery to your system workbench') + '</p></header>'
       + '<p class="hardware-wallet"></p>'
-      + '<div class="hardware-products">' + NS.Catalog.HARDWARE.map(function (part) {
-        var status = state.hardware[part.id], locked = part.era > state.meta.era + 1;
+      + (available.length ? '' : '<p class="hardware-empty">' + tr('El catálogo de ampliaciones abrirá cuando instales Aero.', 'The upgrade catalogue opens when you install Aero.') + '</p>')
+      + '<div class="hardware-products">' + available.map(function (part) {
+        var status = state.hardware[part.id];
         var label = status === 'installed' ? tr('Montado', 'Installed')
           : status === 'delivered' ? tr('En el taller', 'At the workbench')
-          : locked ? tr('Aún no disponible', 'Not available yet')
           : tr('Pedir por ', 'Order for ') + U.fmtMoney(part.price, true);
         var gpu = part.id === NS.AeroCard.partId;
         var target = NS.Catalog.ERAS[part.era];
@@ -36,9 +37,10 @@
           + NS.AeroCard.photo(part).outerHTML + '<small>' + U.esc(target.id.charAt(0).toUpperCase() + target.id.slice(1)) + ' · ' + target.year + '</small>'
           + '<h3>' + U.esc(part.name) + '</h3></div><p>' + U.esc(effect(part)) + '</p>'
           + '<button class="xp-btn hardware-order" data-part="' + part.id + '"'
-          + (status || locked || state.currencies.cash < part.price ? ' disabled' : '') + '>' + U.esc(label) + '</button>'
+          + (status || state.currencies.cash < part.price ? ' disabled' : '') + '>' + U.esc(label) + '</button>'
           + '<small class="hardware-shortfall" hidden></small></article>';
-      }).join('') + '</div><p>' + tr('Una vez entregado, monta el componente en Panel de control → Sistema.', 'Once delivered, install the part in Control Panel → System.') + '</p>'
+      }).join('') + '</div>'
+      + (available.length ? '<p>' + tr('Una vez entregado, monta el componente en Panel de control → Sistema.', 'Once delivered, install the part in Control Panel → System.') + '</p>' : '')
       + '<button class="xp-btn hardware-open-system">' + tr('Ir al taller', 'Go to the workbench') + '</button></article>';
   }
 
@@ -61,9 +63,10 @@
     var wallet = U.$('.hardware-wallet', shop);
     var amount = tr('Efectivo disponible · ', 'Available cash · ') + U.fmtMoney(balance, true);
     if (wallet.textContent !== amount) wallet.textContent = amount;
-    NS.Catalog.HARDWARE.forEach(function (part) {
+    NS.State.availableHardware().forEach(function (part) {
       var product = U.$('[data-product="' + part.id + '"]', shop);
-      var unavailable = state.hardware[part.id] || part.era > state.meta.era + 1;
+      if (!product) return;
+      var unavailable = state.hardware[part.id];
       var difference = Math.ceil(part.price - balance);
       U.$('.hardware-order', product).disabled = !!unavailable || difference > 0;
       var message = U.$('.hardware-shortfall', product);
@@ -91,11 +94,15 @@
         NS.Browser.navigate(address, false);
       });
     });
-    NS.Catalog.HARDWARE.forEach(function (part) {
+    NS.State.availableHardware().forEach(function (part) {
       U.$('[data-product="' + part.id + '"]', host).appendChild(NS.AeroCard.previewButton(part));
     });
     U.$('.hardware-open-system', host).addEventListener('click', openSystem);
     updateWallet();
+  }
+
+  function refreshStore() {
+    if (U.$('#win-browser .hardware-store')) NS.Browser.navigate(address, false);
   }
 
   function renderWorkbench(host, refresh) {
@@ -128,6 +135,7 @@
           NS.State.saveNow();
           NS.Audio.ok();
           NS.UI.toast(part.name, effect(part), 'good', 'ic-taskmgr');
+          refreshStore();
           refresh(part.id);
         });
         line.appendChild(install);
@@ -180,5 +188,6 @@
     });
     NS.Audio.eraBoot(era.id);
   }
-  NS.HardwareShop = { address: address, page: page, wire: wire, updateWallet: updateWallet, renderWorkbench: renderWorkbench, openSystem: openSystem, transition: transition };
+  NS.HardwareShop = { address: address, page: page, wire: wire, updateWallet: updateWallet, refreshStore: refreshStore,
+    renderWorkbench: renderWorkbench, openSystem: openSystem, transition: transition };
 })();

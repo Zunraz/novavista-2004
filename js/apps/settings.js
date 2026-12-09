@@ -242,16 +242,18 @@
         var upgrade = NS.State.eraUpgradeStatus();
         var english = NS.I18n.get() === 'en';
         var campaignCase = NS.CTF.jobs.find(function (job) { return job.id === nextEra.campaign; });
-        var required = NS.State.hardwareForEra(eraIndex + 1);
-        var hardware = S.hardware[required.id];
-        eraSec.appendChild(Util.el('p', { class: 'cfg-info era-requirement', text: (english ? 'Required component: ' : 'Componente requerido: ') + required.name
-          + (hardware === 'installed' ? (english ? ' · installed' : ' · montado')
-            : hardware === 'delivered' ? (english ? ' · ready to install below' : ' · listo para montar abajo')
-            : (english ? ' · order at MontaPC' : ' · disponible en MontaPC')) }));
+        var required = NS.State.hardwareForEra(eraIndex);
+        if (required) {
+          var hardware = S.hardware[required.id];
+          eraSec.appendChild(Util.el('p', { class: 'cfg-info era-requirement', text: (english ? 'Required component: ' : 'Componente requerido: ') + required.name
+            + (hardware === 'installed' ? (english ? ' · installed' : ' · montado')
+              : hardware === 'delivered' ? (english ? ' · ready to install below' : ' · listo para montar abajo')
+              : (english ? ' · order at MontaPC' : ' · disponible en MontaPC')) }));
+        }
         var funded = !!S.ctf.completed[nextEra.campaign];
         var info = funded
-          ? (english ? 'NovaOps has funded this upgrade. You can install it for free.' : 'NovaOps ha financiado esta actualización. Puedes instalarla gratis.')
-          : (english ? 'Complete «' + campaignCase.title + '» for a free upgrade, or meet the requirements below.' : 'Completa «' + campaignCase.title + '» para instalarla gratis o cumple los requisitos de compra.');
+          ? (english ? 'NovaOps has covered the licence for this upgrade.' : 'NovaOps ha cubierto la licencia de esta actualización.')
+          : (english ? 'Complete «' + campaignCase.title + '» to earn the licence, or meet the purchase requirements below.' : 'Completa «' + campaignCase.title + '» para conseguir la licencia o cumple los requisitos de compra.');
         eraSec.appendChild(Util.el('p', { class: 'cfg-info', text: info }));
         if (!funded) {
           eraSec.appendChild(Util.el('p', { class: 'cfg-info', text: (english ? 'Level ' : 'Nivel ') + S.currencies.level + '/' + nextEra.level
@@ -278,6 +280,7 @@
               NS.Desktop.refreshGuide();
               NS.Mail.refreshBadge();
               if (NS.WM.isOpen('email')) NS.WM.rerender('email');
+              NS.HardwareShop.refreshStore();
               NS.UI.toast('Nueva época instalada', result.def.name + ' ya está en funcionamiento. Revisa NovaMail.', 'important', 'ic-logo');
               NS.HardwareShop.openSystem();
             });

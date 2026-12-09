@@ -177,6 +177,10 @@
     return Cat.HARDWARE.find(function (part) { return part.era === era; });
   }
 
+  function availableHardware() {
+    return Cat.HARDWARE.filter(function (part) { return part.era <= S.meta.era; });
+  }
+
   function hasApp(id) {
     return id === 'software' || id === 'settings' || id === 'taskmgr' || S.licenses[id] === true;
   }
@@ -188,8 +192,8 @@
   }
 
   function orderHardware(id) {
-    var part = Cat.HARDWARE.find(function (item) { return item.id === id; });
-    if (!part || part.era > S.meta.era + 1 || S.hardware[id]) return false;
+    var part = availableHardware().find(function (item) { return item.id === id; });
+    if (!part || S.hardware[id]) return false;
     if (!spendCash(part.price)) return false;
     S.hardware[id] = 'delivered';
     return true;
@@ -207,8 +211,8 @@
     var current = S.meta.era || 0;
     var next = Cat.ERAS && Cat.ERAS[current + 1];
     if (!next) return { ok: false, why: 'max' };
-    var required = hardwareForEra(current + 1);
-    if (S.hardware[required.id] !== 'installed') return { ok: false, why: 'hardware', part: required };
+    var required = hardwareForEra(current);
+    if (required && S.hardware[required.id] !== 'installed') return { ok: false, why: 'hardware', part: required };
     if (S.ctf.completed[next.campaign]) return { ok: true, def: next, sponsored: true };
     if (S.currencies.level < next.level) return { ok: false, why: 'nivel', need: next.level };
     if (S.currencies.legacy < next.legacy) return { ok: false, why: 'legado', need: next.legacy };
@@ -657,7 +661,8 @@
     addFollowers: addFollowers, addDataMB: addDataMB, sellDataMB: sellDataMB,
     buyUpgrade: buyUpgrade, buyImplant: buyImplant, buyTool: buyTool, useTool: useTool, claimAchievement: claimAchievement,
     upgradeEra: upgradeEra, eraUpgradeStatus: eraUpgradeStatus, markLoreRead: markLoreRead,
-    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra, hasApp: hasApp, installApp: installApp,
+    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra, availableHardware: availableHardware,
+    hasApp: hasApp, installApp: installApp,
     browserDelay: function () { return 225 - hardwareBonus('speed', S); },
     pinObjective: pinObjective, unpinObjective: unpinObjective,
     loanTake: loanTake, loanRepay: loanRepay,

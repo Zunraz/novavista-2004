@@ -68,6 +68,10 @@ fs.mkdirSync(shots, { recursive: true });
     await page.locator('[data-settings-tab="sistema"]').tap();
     await page.locator('.hardware-shop-link').tap();
     await page.locator('.modal-overlay .primary').tap();
+    await page.locator('.hardware-empty').waitFor();
+    assert.equal(await page.locator('.hardware-product').count(), 0);
+    assert.equal(await page.evaluate(() => NovaOS.State.orderHardware('aero-ram')), false);
+    await page.evaluate(() => { NovaOS.State.get().meta.era = 1; NovaOS.HardwareShop.refreshStore(); });
     const ram = page.locator('[data-product="aero-ram"]');
     await ram.waitFor();
     assert.equal(await ram.locator('.hardware-order').isDisabled(), true);
@@ -76,10 +80,12 @@ fs.mkdirSync(shots, { recursive: true });
     await ram.locator('.hardware-order').evaluate(button => { button.disabled = false; button.click(); });
     assert.equal(await page.evaluate(() => NovaOS.State.get().currencies.cash), 52);
     assert.equal(await page.evaluate(() => NovaOS.State.get().hardware['aero-ram']), undefined);
-    for (const id of ['aero-ram', 'aero-coprocessor', 'aero-gpu', 'metro-drive', 'nova-link']) {
+    await ram.waitFor();
+    assert.equal(await page.locator('.hardware-product').count(), 3);
+    assert.equal(await page.locator('[data-product="metro-drive"], [data-product="nova-link"]').count(), 0);
+    for (const id of ['aero-ram', 'aero-coprocessor', 'aero-gpu']) {
       await page.locator('[data-product="' + id + '"] .aero-examine').tap();
       assert.equal(await page.locator('.aero-card-dialog canvas').isVisible(), true);
-      if (id === 'nova-link') await page.locator('.aero-card-dialog').screenshot({ path: path.join(shots, 'montapc-pulso-3d.png') });
       await page.locator('.aero-card-dialog').getByRole('button', { name: 'Cerrar' }).tap();
     }
     await page.evaluate(() => NovaOS.State.addCash(128));
@@ -101,7 +107,7 @@ fs.mkdirSync(shots, { recursive: true });
     assert.equal(await page.evaluate(() => NovaOS.State.hasApp('social')), false);
     await page.evaluate(() => { delete NovaOS.State.get().licenses; NovaOS.State.saveNow(); NovaOS.State.loadGame(); });
     assert.equal(await page.evaluate(() => NovaOS.State.hasApp('social') && NovaOS.State.hasApp('pool')), true);
-    console.log('  ✓ Cinco visores 3D, pedido rechazado con $52, cobro exacto, icono visible, billar táctil y migración de licencias.');
+    console.log('  ✓ Catálogo por época, visores 3D, pedido rechazado con $52, cobro exacto, icono visible, billar táctil y migración de licencias.');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
