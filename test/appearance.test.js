@@ -15,20 +15,42 @@ fs.mkdirSync(shots, { recursive: true });
     const page = await browser.newPage({ viewport: { width: 1180, height: 760 }, offline: true });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.testNotes = [];
+      window.AudioContext = class {
+        constructor() { this.currentTime = 0; this.destination = {}; }
+        createGain() {
+          return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} };
+        }
+        createOscillator() {
+          return {
+            frequency: { setValueAtTime(note) { window.testNotes.push(note); }, exponentialRampToValueAtTime() {} },
+            connect() {}, start() {}, stop() {}
+          };
+        }
+      };
+    });
     await page.goto(target);
     assert.equal(await page.locator('#boot-skip').innerText(), 'Omitir arranque');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.click('#boot-screen');
     await page.locator('#login-new').waitFor();
-    assert.equal(await page.locator('#login-screen').getAttribute('data-art-era'), 'classic');
+    assert.match(await page.locator('#login-screen').evaluate(element => getComputedStyle(element).backgroundImage), /radial-gradient/);
     await page.screenshot({path: path.join(shots, 'puerto-inicio-movil.png')});
     await page.click('#login-new');
     await page.fill('#login-box input', 'Cartógrafa');
     await page.click('#login-box .primary');
     await page.evaluate(() => NovaOS.UI.closeModals());
+    const classicNotes = await page.evaluate(() => {
+      window.testNotes.length = 0;
+      NovaOS.Audio.startup();
+      return window.testNotes.slice();
+    });
+    assert.deepEqual(classicNotes, [523.25, 659.25, 783.99, 1046.5]);
     await page.setViewportSize({ width: 1180, height: 760 });
     const paints = [];
-    for (const [era, wallpaper] of ['harbour-classic', 'harbour-aero', 'harbour-metro', 'harbour-nova'].entries()) {
+    const trayPaints = [];
+    for (const [era, wallpaper] of ['foto1', 'aero-ribbon', 'metro-blocks', 'nova-horizon'].entries()) {
       const style = await page.evaluate(era => {
         NovaOS.State.get().meta.era = era;
         NovaOS.Desktop.refresh();
@@ -39,8 +61,24 @@ fs.mkdirSync(shots, { recursive: true });
         ].join('|');
       }, era);
       paints.push(style);
+      const art = await page.evaluate(async () => {
+        const icons = new Set(NovaOS.Apps.list().map(app => app.icon).concat(['ic-wifi', 'ic-volume', 'ic-logout', 'ic-power']));
+        await Promise.all([...icons].map(async name => {
+          const icon = new Image();
+          icon.src = NovaOS.Util.iconData(name, 16);
+          await icon.decode();
+        }));
+        return {
+          tray: getComputedStyle(document.querySelector('#taskbar')).background,
+          wallpaper: getComputedStyle(document.querySelector('#desktop')).backgroundImage.slice(0, 40),
+          leaderboard: NovaOS.Util.iconData('ic-ranking', 16),
+          trophy: NovaOS.Util.iconData('ic-trophy', 16)
+        };
+      });
+      trayPaints.push(art.tray);
       assert.equal(await page.locator('#desktop.wp-' + wallpaper).count(), 1);
-      assert.match(await page.locator('#desktop').evaluate(element => element.style.backgroundImage.slice(0, 40)), /data:image\/webp/);
+      assert.match(art.wallpaper, era === 0 ? /data:image\/webp/ : /gradient/);
+      assert.notEqual(art.leaderboard, art.trophy);
       assert.equal(await page.locator('#desktop-cash').innerText(), '$50');
       const cash = await page.locator('.cash-widget').boundingBox();
       const coach = await page.locator('.coach-desktop').boundingBox();
@@ -50,11 +88,14 @@ fs.mkdirSync(shots, { recursive: true });
       await page.screenshot({path: path.join(shots, 'escritorio-epoca-' + era + '.png')});
     }
     assert.equal(new Set(paints).size, 4, 'Cash widget uses four distinct era styles');
+    assert.equal(new Set(trayPaints).size, 4, 'Taskbar uses four distinct era styles');
     await page.evaluate(() => { NovaOS.State.installApp('browser'); NovaOS.Browser.open('nova://inicio'); });
     await page.locator('.web-search-wrap[data-art-era="nova"]').waitFor();
     await page.evaluate(() => { NovaOS.State.get().meta.era = 1; NovaOS.Desktop.refresh(); });
     await page.locator('.web-search-wrap[data-art-era="aero"]').waitFor();
     await page.screenshot({path: path.join(shots, 'puerto-novanet.png')});
+    await page.evaluate(() => { NovaOS.State.get().meta.era = 0; NovaOS.Desktop.refresh(); });
+    assert.equal(await page.locator('.web-search-wrap[data-art-era]').count(), 0, 'Classic keeps the old portal layout');
     await page.evaluate(() => NovaOS.WM.open('settings'));
     const thumbnails = page.locator('.wallpaper-gallery [data-wallpaper^="foto"]');
     assert.equal(await thumbnails.count(), 8);

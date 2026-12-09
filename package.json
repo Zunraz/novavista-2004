@@ -1,6 +1,6 @@
 {
   "name": "novavista-2004",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "NovaVista 2004 — juego incremental roguelite ambientado en un sistema operativo completo de los años 2000 (sin dependencias de runtime; solo devDeps de testeo).",
   "private": true,
   "scripts": {

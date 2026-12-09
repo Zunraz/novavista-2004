@@ -3,7 +3,11 @@
   'use strict';
   var NS = window.NovaOS, U = NS.Util;
   var cabinet = [
-    { ground: '#303c46', road: '#4b4d55', rail: '#9b826b', line: '#ffe2ac', accent: '#ffac62', shadow: '#141b25', pool: '#326f62' },
+    {
+      ground: '#25454d', road: '#37465a', rail: '#668a81', line: '#a4a99e', accent: '#64e2a8',
+      shadow: '#123a1e', pool: '#2c7a3e',
+      pinball: { top: '#1a4260', middle: '#12213b', bottom: '#2b183a', rail: '#70b4d7', bumper: '#f27962', flipper: '#c03030' }
+    },
     { ground: '#20454e', road: '#324f64', rail: '#73acae', line: '#c4f6dd', accent: '#6be7d4', shadow: '#102432', pool: '#237668' },
     { ground: '#263d43', road: '#364d53', rail: '#7fa7ab', line: '#f6dfbd', accent: '#ff974d', shadow: '#14282d', pool: '#287269' },
     { ground: '#2c2d49', road: '#47475f', rail: '#a99dbf', line: '#f1e7ff', accent: '#c6a9ff', shadow: '#201b34', pool: '#47617f' }
@@ -16,7 +20,12 @@
       era = NS.Catalog.ERAS[NS.State.get().meta.era] || NS.Catalog.ERAS[0];
     }
     if (element.dataset.artEra === era.id) return;
-    var wallpaper = NS.Assets.walls[era.wallpaper];
+    if (era.id === 'classic') {
+      element.style.removeProperty('--harbour-art');
+      delete element.dataset.artEra;
+      return;
+    }
+    var wallpaper = NS.Assets.walls['harbour-' + era.id];
     if (wallpaper) {
       element.style.setProperty('--harbour-art', 'url("' + wallpaper.src + '")');
       element.dataset.artEra = era.id;

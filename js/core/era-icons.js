@@ -7,6 +7,19 @@
     'ic-circuit':['#1b7c75','<path d="M5 8h22L15 25H5l8-10h-8zM21 7v9m-4-4h9M6 22l6-8"/>'],
     'ic-wallet':['#358960','<rect x="4" y="8" width="24" height="16" rx="2"/><circle cx="16" cy="16" r="3.5"/><path d="M7 12l3-1m12 10 3-1"/>'],
     'ic-montapc':['#b28242','<path d="M4 10l12-6 12 6v14l-12 5-12-5zM4 10l12 6 12-6M16 16v13M10 7l12 6v5"/>'],
+    'ic-download':['#4094b4','<path d="M16 4v15m-5-5 5 5 5-5M6 17v9h20v-9"/>'],
+    'ic-wifi':['#419c87','<path d="M4 11a18 18 0 0 1 24 0M8 16a12 12 0 0 1 16 0M12 21a6 6 0 0 1 8 0"/><circle cx="16" cy="25" r="1.3"/>'],
+    'ic-volume':['#6879b2','<path d="M5 12h5l7-6v20l-7-6H5zM21 12a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'],
+    'ic-power':['#bb6057','<path d="M16 5v10M11 8a10 10 0 1 0 10 0"/>'],
+    'ic-restart':['#4c967d','<path d="M24 10a10 10 0 1 0 1 12M24 5v7h-7"/>'],
+    'ic-logout':['#ad7f4b','<path d="M16 6H5v22h11M12 17h15m-5-5 5 5-5 5"/>'],
+    'ic-doc':['#6081ad','<path d="M8 4h11l6 6v18H8zM19 4v7h6M12 16h9m-9 5h9"/>'],
+    'ic-folder':['#c49039','<path d="M4 10V7h10l4 4h10v15H4z"/>'],
+    'ic-warning':['#c58a38','<path d="m16 5 12 22H4zM16 12v7"/><circle cx="16" cy="23" r=".7"/>'],
+    'ic-error':['#b65b67','<circle cx="16" cy="16" r="11"/><path d="m12 12 8 8m0-8-8 8"/>'],
+    'ic-info':['#5680b8','<circle cx="16" cy="16" r="11"/><path d="M16 15v7"/><circle cx="16" cy="10" r=".7"/>'],
+    'ic-save':['#6e75a2','<path d="M6 5h17l4 4v18H6zM11 5v8h10V5M11 27v-9h11v9"/>'],
+    'ic-ranking':['#a88343','<path d="M5 26v-8h6v8m2 0V7h6v19m2 0V13h6v13zM4 27h24"/>'],
     'ic-settings':['#547aa5','<circle cx="16" cy="16" r="5"/><path d="M16 5v4m0 14v4M5 16h4m14 0h4M8 8l3 3m10 10 3 3M8 24l3-3m10-10 3-3"/>'],
     'ic-files':['#d99b24','<path d="M5 11V8h9l3 3h10v15H5z"/><path d="M5 15h22l-3 11H5z"/>'],
     'ic-terminal':['#358d65','<rect x="4" y="6" width="24" height="20" rx="2"/><path d="m9 12 5 4-5 4m9 0h5"/>'],
@@ -31,9 +44,10 @@
     'ic-lab':['#59999c','<path d="M12 4h8m-6 0v10L5 27c-1 2 1 3 3 3h16c2 0 4-1 3-3l-9-13V4M10 21h12"/><circle cx="15" cy="24" r="1"/>']
   };
   // Some apps share historical catalog aliases.
-  var aliases = { 'ic-social':'ic-users', 'ic-mines':'ic-mine', 'ic-achievements':'ic-trophy', 'ic-ranking':'ic-trophy', 'ic-minesweeper':'ic-mine', 'ic-media':'ic-player', 'ic-music':'ic-player', 'ic-calculator':'ic-calc' };
+  var aliases = { 'ic-social':'ic-users', 'ic-mines':'ic-mine', 'ic-achievements':'ic-trophy', 'ic-minesweeper':'ic-mine', 'ic-media':'ic-player', 'ic-music':'ic-player', 'ic-calculator':'ic-calc', 'ic-shutdown':'ic-power' };
   // Classic apps are little objects, with recognizable silhouettes at tray size.
   var classicObjects = {
+    'ic-ranking': '<path d="M4 27v-9h7v9z" fill="#d39a61" stroke="#6b4c37"/><path d="M12 27V6h8v21z" fill="#f3c65a" stroke="#7d652f"/><path d="M21 27V13h7v14z" fill="#b5cbe4" stroke="#4c6484"/><path d="M3 28h26" stroke="#3b516e"/>',
     'ic-circuit': '<path d="m3 17 4-6h15l5 6 3 2v5H2v-5z" fill="#67cb8f" stroke="#1b5449"/><path d="m8 12-3 5h20l-4-5z" fill="#d2f3ed" stroke="#1b5449"/><circle cx="7" cy="24" r="3" fill="#2a3b46"/><circle cx="24" cy="24" r="3" fill="#2a3b46"/><path d="M13 18h6" stroke="#fff4c2" stroke-width="2"/>',
     'ic-wallet': '<path d="m3 13 19-9 7 11-19 10z" fill="#95ce7a" stroke="#285b54"/><path d="M3 13h26v12H3z" fill="#d4ed9e" stroke="#285b54"/><circle cx="16" cy="19" r="4" fill="#7cac62" stroke="#285b54"/><path d="M5 16h4m14 6h4" stroke="#3b775c"/>',
     'ic-net': '<rect x="2" y="3" width="23" height="19" rx="3" fill="#435780" stroke="#1b2849"/><rect x="5" y="6" width="17" height="12" rx="1" fill="#14284c"/><path d="m8 10 3 2-3 2m6 0h4" stroke="#8fdffe" stroke-width="1.5"/><path d="M7 25h14l2 3H5z" fill="#9eaed0" stroke="#41537a"/><circle cx="23" cy="21" r="5" fill="#c6edff" stroke="#293b60" stroke-width="2"/><path d="m27 25 3 4" stroke="#293b60" stroke-width="3"/>',
@@ -45,6 +59,7 @@
   };
   function era() { var m = /era-(classic|aero|metro|nova)/.exec(document.body.className); return m ? m[1] : 'classic'; }
   function data(name) {
+    var original = name;
     name = aliases[name] || name;
     var def = shapes[name]; if (!def) return null;
     var e = era(), key = e + name;
@@ -54,6 +69,7 @@
       frame = '';
       ink = classicObjects[name];
     } else if (e === 'classic') {
+      if (NS.Assets && NS.Assets.icons[original]) return null;
       frame = '<defs><linearGradient id="plate" x2="0" y2="1"><stop stop-color="#fff5d5"/><stop offset=".48" stop-color="#e8ddbd"/><stop offset="1" stop-color="#b3a78a"/></linearGradient></defs><path d="M4 2h24v27H4z" fill="#17283d" opacity=".25" transform="translate(1 2)"/><rect x="3" y="1" width="25" height="28" rx="3" fill="url(#plate)" stroke="#716852"/><path d="M5 27V3h21" fill="none" stroke="#fff" opacity=".9"/>';
       ink = '<g transform="translate(3 3) scale(.73)" color="' + color + '" stroke-width="2.3">' + def[1] + '</g><path d="M23 23h7v7h-7z" fill="' + color + '" stroke="#fff"/><path d="m25 27 2-2 2 2" stroke="#fff" fill="none" stroke-width="1"/>';
     } else if (e === 'aero') {

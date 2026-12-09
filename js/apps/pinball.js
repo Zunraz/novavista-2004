@@ -297,9 +297,9 @@
     if (fieldMaterial !== art) {
       fieldMaterial = art;
       fieldBackground = ctx.createLinearGradient(0, 0, W, H);
-      fieldBackground.addColorStop(0, art.road);
-      fieldBackground.addColorStop(.58, art.shadow);
-      fieldBackground.addColorStop(1, art.ground);
+      fieldBackground.addColorStop(0, art.pinball ? art.pinball.top : art.road);
+      fieldBackground.addColorStop(.58, art.pinball ? art.pinball.middle : art.shadow);
+      fieldBackground.addColorStop(1, art.pinball ? art.pinball.bottom : art.ground);
     }
     ctx.fillStyle = fieldBackground;
     ctx.fillRect(0, 0, W, H);
@@ -326,7 +326,7 @@
     ctx.arc(W / 2, 313, 24, 0, Math.PI * 2);
     ctx.arc(W / 2, 313, 10, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = art.rail;
+    ctx.strokeStyle = art.pinball ? art.pinball.rail : art.rail;
     ctx.lineWidth = 3;
     ctx.strokeRect(WALL_SIDE, WALL_TOP, W - WALL_SIDE * 2, BOTTOM_Y - WALL_TOP);
     ctx.beginPath();
@@ -364,7 +364,7 @@
     BUMPERS.forEach(function (b, i) {
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = bumperFlash[i] > 0 ? '#fff0b0' : art.accent;
+      ctx.fillStyle = bumperFlash[i] > 0 ? '#fff0b0' : (art.pinball ? art.pinball.bumper : art.accent);
       ctx.fill();
       ctx.strokeStyle = '#7a1c1c';
       ctx.lineWidth = 3;
@@ -409,8 +409,9 @@
     });
 
     // flippers
-    drawFlipper(FL_PIV_L, leftAngle, art.accent);
-    drawFlipper(FL_PIV_R, rightAngle, art.accent);
+    var flipperColor = art.pinball ? art.pinball.flipper : art.accent;
+    drawFlipper(FL_PIV_L, leftAngle, flipperColor);
+    drawFlipper(FL_PIV_R, rightAngle, flipperColor);
 
     // lanzador lateral
     ctx.strokeStyle = '#2a4a8a';

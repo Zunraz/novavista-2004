@@ -72,10 +72,16 @@
     popup: function () { tone(600, 0.08, 'sine', 0.1); tone(900, 0.1, 'sine', 0.08, 0.07); },
     notify: function () { tone(1250, 0.09, 'sine', 0.09); tone(1250, 0.09, 'sine', 0.09, 0.13); },
     startup: function () {
-      harbourChime(NS.EraIcons.era(), false);
+      var era = NS.EraIcons.era();
+      if (era !== 'classic') { harbourChime(era, false); return; }
+      tone(523.25, 0.14, 'sine', 0.16); tone(659.25, 0.14, 'sine', 0.16, 0.12);
+      tone(783.99, 0.14, 'sine', 0.16, 0.24); tone(1046.5, 0.5, 'sine', 0.2, 0.36);
     },
     shutdown: function () {
-      harbourChime(NS.EraIcons.era(), true);
+      var era = NS.EraIcons.era();
+      if (era !== 'classic') { harbourChime(era, true); return; }
+      tone(1046.5, 0.12, 'sine', 0.16); tone(783.99, 0.12, 'sine', 0.16, 0.12);
+      tone(659.25, 0.12, 'sine', 0.16, 0.24); tone(523.25, 0.4, 'sine', 0.16, 0.36);
     },
     bootBeep: function () { tone(880, 0.05, 'square', 0.06); },
     eraBoot: function (id) { harbourChime(id, false); }

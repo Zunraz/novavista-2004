@@ -196,7 +196,7 @@
   }
 
   NS.Apps.register({
-    id: 'ranking', title: 'Rankings NovaVista', icon: 'ic-trophy',
+    id: 'ranking', title: 'Rankings NovaVista', icon: 'ic-ranking',
     desktop: true, w: 480, h: 520, minW: 420, minH: 400,
     render: render
   });

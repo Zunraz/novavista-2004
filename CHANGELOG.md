@@ -2,6 +2,12 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.9.1 · Identidades de época
+
+- Classic recupera el escritorio azul, las colinas al atardecer, el arranque de diagnóstico y sus melodías de inicio y apagado. El emblema y los recursos siguen siendo propios de NovaVista.
+- Aero combina cristal y reflejos, Metro usa módulos planos con señalización naranja y Nova presenta superficies violetas y un dock flotante. Cada época recupera su fondo automático.
+- La bandeja, el menú y las aplicaciones comparten iconos coherentes con cada época. El ranking tiene un icono de podio distinto del trofeo. Los panoramas del puerto siguen disponibles en Apariencia.
+
 ## 0.9.0 · Distrito del puerto
 
 - Cuatro panoramas originales muestran el puerto de NovaCorp en 2004, 2012, 2020 y 2026. La serie aparece en el escritorio, la galería, NovaNet, MontaPC y las transiciones del sistema.

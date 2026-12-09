@@ -33,7 +33,6 @@
     booting = true;
     var biosEl = NS.Util.$('#boot-bios');
     var barEl = NS.Util.$('#boot-bar');
-    NS.Art.backdrop(NS.Util.$('#login-screen'), NS.Catalog.ERAS[0]);
     biosEl.innerHTML = '';
     barEl.style.width = '0%';
 

@@ -18,7 +18,7 @@ El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bande
 
 En **Panel de control → Apariencia** puedes ver cada fondo antes de elegirlo. **Fondo de la época** cambia con el sistema. Si eliges un fondo manualmente, se conserva durante las actualizaciones. Los paisajes se incluyen en el HTML para jugar sin conexión. [Archivos y prompts de la colección](art/wallpapers/README.md)
 
-La [dirección de arte](art/DIRECCION.md) documenta la identidad del Distrito del puerto, las cuatro paletas y cómo aplicarlas a pantallas y recursos nuevos.
+La [dirección de arte](art/DIRECCION.md) documenta las cuatro identidades de escritorio, el sistema de iconos y cómo extenderlos a pantallas nuevas. La colección **Distrito del puerto** está en Apariencia.
 
 ### Flujo recomendado
 - **Primera sesión**: abre el correo de N0VA_SYS desde la bienvenida o la guía. NovaMail recibe los encargos al desbloquearse y conserva los mensajes de los clientes al cerrarlos. La guía resalta los controles del primer caso y puedes ocultarla cuando quieras.
