@@ -3,6 +3,7 @@
   'use strict';
   var NS = window.NovaOS, cache = {};
   var shapes = {
+    'ic-montapc':['#b28242','<path d="M4 10l12-6 12 6v14l-12 5-12-5zM4 10l12 6 12-6M16 16v13M10 7l12 6v5"/>'],
     'ic-settings':['#547aa5','<circle cx="16" cy="16" r="5"/><path d="M16 5v4m0 14v4M5 16h4m14 0h4M8 8l3 3m10 10 3 3M8 24l3-3m10-10 3-3"/>'],
     'ic-files':['#d99b24','<path d="M5 11V8h9l3 3h10v15H5z"/><path d="M5 15h22l-3 11H5z"/>'],
     'ic-terminal':['#358d65','<rect x="4" y="6" width="24" height="20" rx="2"/><path d="m9 12 5 4-5 4m9 0h5"/>'],

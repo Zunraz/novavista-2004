@@ -316,7 +316,7 @@
     var card = Util.el('div', { class: 'ctf-evidence-link' });
     card.appendChild(Util.el('small', { text: 'DIRECCIÓN A INVESTIGAR' }));
     var link = Util.el('a', { class: 'ctf-target-link', href: url, text: url });
-    link.addEventListener('click', function (e) { e.preventDefault(); NS.WM.open('browser'); NS.Browser.navigate(url); });
+    link.addEventListener('click', function (e) { e.preventDefault(); NS.Browser.open(url); });
     card.appendChild(link);
     card.appendChild(Util.el('p', { text: 'La web se abrirá en NovaNet Explorer. Investiga lo que publica y vuelve con la evidencia.' }));
     box.appendChild(card);
@@ -344,8 +344,7 @@
         : stage.kind === 'packets' ? 'Consultar parte de mantenimiento' : 'Abrir catálogo de moldes';
       var source = Util.el('button', { class: 'xp-btn small case-support-link', text: t(label) });
       source.addEventListener('click', function () {
-        NS.WM.open('browser');
-        NS.Browser.navigate(stage.evidenceRoute);
+        NS.Browser.open(stage.evidenceRoute);
       });
       links.appendChild(source);
     }
@@ -356,8 +355,7 @@
     else if (stage.kind === 'dossier') {
       var portal = Util.el('button', { class: 'xp-btn primary dossier-directory-link', text: t('Abrir el registro de RED-NOVA') });
       portal.addEventListener('click', function () {
-        NS.WM.open('browser');
-        NS.Browser.navigate(stage.evidenceRoute);
+        NS.Browser.open(stage.evidenceRoute);
       });
       box.appendChild(portal);
       var count = active.dossierEvidence && active.dossierEvidence[stage.dossier] || [];
@@ -458,7 +456,7 @@
     }); wrap.appendChild(grid);
     var tools = Util.el('div', { class: 'ctf-tool-shelf' }); tools.appendChild(Util.el('h3', { text: 'Consumibles de campo' }));
     ['wordlist','rainbow','sniffer'].forEach(function (id) { var def = NS.Catalog.TOOLS[id]; tools.appendChild(Util.el('div', { html: '<b>' + Util.esc(def.name) + '</b><span>' + Util.esc(def.desc) + '</span><strong>×' + (S.inventory.tools[id] || 0) + '</strong>' })); });
-    var dl = Util.el('button', { class: 'xp-btn', text: 'Abrir Descargas NovaNet' }); dl.addEventListener('click', function () { NS.WM.open('browser'); setTimeout(function () { if (NS.Browser) NS.Browser.navigate('nova://descargas'); }, 30); }); tools.appendChild(dl); wrap.appendChild(tools); host.appendChild(wrap);
+    var dl = Util.el('button', { class: 'xp-btn', text: 'Abrir Descargas NovaNet' }); dl.addEventListener('click', function () { NS.Browser.open('nova://descargas'); }); tools.appendChild(dl); wrap.appendChild(tools); host.appendChild(wrap);
   }
 
   function renderHub(host) {

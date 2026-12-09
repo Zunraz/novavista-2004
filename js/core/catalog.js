@@ -135,12 +135,17 @@
     { id: 'nova', year: 2026, name: 'NovaVista Nova', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3, campaign: 'main-packets' }
   ];
   var HARDWARE = [
-    { id: 'aero-ram', era: 1, name: 'Memoria Brisa DDR · 2 GB', price: 180, energy: 3, recovery: 0.05, disk: 0, speed: 0 },
+    { id: 'aero-ram', era: 1, name: 'Memoria Brisa DDR3 · 2 GB', price: 180, energy: 3, recovery: 0.05, disk: 0, speed: 0 },
     { id: 'metro-drive', era: 2, name: 'Unidad Prisma SSD · 6 GB', price: 800, energy: 0, recovery: 0, disk: 4000, speed: 0 },
     { id: 'nova-link', era: 3, name: 'Tarjeta Pulso · 1 Gbps', price: 2000, energy: 0, recovery: 0, disk: 0, speed: 160 },
     { id: 'aero-coprocessor', era: 1, name: 'Coprocesador Vector', price: 520, energy: 2, recovery: 0.025, disk: 0, speed: 0 },
     { id: 'aero-gpu', era: 1, name: 'Bruma FX · 128 MB', price: 420, energy: 0, recovery: 0, disk: 0, speed: 0 }
   ];
+  var SOFTWARE = {
+    settings: 0, taskmgr: 0, browser: 0, email: 0, net: 0, terminal: 0, files: 0, lab: 0,
+    av: 0, bank: 0, manual: 0, msn: 0, achievements: 0, notepad: 0, calc: 0,
+    minesweeper: 25, pinball: 45, pool: 60, social: 75, player: 35, ranking: 30
+  };
   function ctfCompleted(s, id) { return !!(s.ctf && s.ctf.completed && s.ctf.completed[id]); }
   function ctfMainProgress(s) {
     return ['main-source','main-ftp','main-null','main-fingerprint','main-stack','main-packets','main-final'].filter(function (id) { return ctfCompleted(s, id); }).length;
@@ -173,7 +178,7 @@
   NS.Catalog = {
     UPGRADES: UPGRADES, IMPLANTS: IMPLANTS, TOOLS: TOOLS,
     WALLPAPERS: WALLPAPERS, THEMES: THEMES, MALWARE: MALWARE, QUESTS: QUESTS, ACHIEVEMENTS: ACHIEVEMENTS,
-    ERAS: ERAS, HARDWARE: HARDWARE, LORE: LORE, LORE_OBJECTIVES: LORE_OBJECTIVES,
+    ERAS: ERAS, HARDWARE: HARDWARE, SOFTWARE: SOFTWARE, LORE: LORE, LORE_OBJECTIVES: LORE_OBJECTIVES,
     AVATARS: AVATARS,
     upgradeCost: upgradeCost, implantCost: implantCost
   };

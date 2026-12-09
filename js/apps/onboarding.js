@@ -11,15 +11,17 @@
   function contract() { return NS.State.get().ctf.active; }
 
   function openContracts(jobId) {
-    var win = NS.WM.open('net');
-    var tab = U.$('[data-tab="ctf"]', win.dom);
-    if (tab && !tab.classList.contains('on')) tab.click();
-    NS.CTF.showContracts(typeof jobId === 'string' ? jobId : null);
+    NS.WM.open('net', function (win) {
+      var tab = U.$('[data-tab="ctf"]', win.dom);
+      if (tab && !tab.classList.contains('on')) tab.click();
+      NS.CTF.showContracts(typeof jobId === 'string' ? jobId : null);
+    });
   }
 
   function visit() {
-    NS.WM.open('browser');
-    if (!U.$('#win-browser .case-main-source')) NS.Browser.navigate(route);
+    NS.WM.open('browser', function () {
+      if (!U.$('#win-browser .case-main-source')) NS.Browser.navigate(route);
+    });
   }
 
   function step() {
@@ -36,6 +38,11 @@
       };
     }
     if (!current || current.jobId !== 'main-source') {
+      if (!NS.State.hasApp('email')) return {
+        app: 'email', title: local('Instala NovaMail', 'Install NovaMail'),
+        text: local('NovaMail es gratuito. Instálalo para leer el primer encargo de N0VA_SYS.', 'NovaMail is free. Install it to read the first case from N0VA_SYS.'),
+        action: function () { NS.CaseMail.open('main-source'); }, label: local('Instalar NovaMail', 'Install NovaMail')
+      };
       if (U.$('#win-email.focused .case-open-brief')) return {
         app: 'email', title: local('Lee el encargo de N0VA_SYS', 'Read N0VA_SYS’s message'),
         text: local('Abre el expediente en NovaOps cuando termines de leer el correo.', 'Open the case in NovaOps once you finish reading.'),

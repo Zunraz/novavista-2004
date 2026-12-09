@@ -1,16 +1,24 @@
-/* Bruma FX viewer. Reads the single, baked mesh produced by the Blender script. */
+/* MontaPC viewer for the baked meshes exported by Blender. */
 (function () {
   'use strict';
   var NS = window.NovaOS, U = NS.Util;
   var partId = 'aero-gpu';
   function tr(es, en) { return NS.I18n.get() === 'en' ? en : es; }
 
-  function photo() {
-    return U.el('img', { class: 'aero-card-photo', src: NS.AeroAssets.image, alt: 'Bruma FX' });
+  function assetFor(part) {
+    return part.id === partId ? NS.AeroAssets : NS.MontaAssets[part.id];
   }
 
-  function previewButton() {
-    return U.el('button', { class: 'xp-btn aero-examine', text: tr('Examinar tarjeta', 'Examine card'), onclick: open });
+  function photo(part) {
+    return U.el('img', { class: 'aero-card-photo', src: assetFor(part).image, alt: part.name, loading: 'lazy' });
+  }
+
+  function previewButton(part) {
+    return U.el('button', {
+      class: 'xp-btn aero-examine', text: tr('Examinar en 3D', 'View in 3D'),
+      'aria-label': tr('Examinar en 3D: ', 'View in 3D: ') + part.name,
+      onclick: function () { open(part); }
+    });
   }
 
   function makeShader(gl, type, source) {
@@ -21,7 +29,7 @@
     return shader;
   }
 
-  function renderer(canvas) {
+  function renderer(canvas, asset) {
     var gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' });
     if (!gl) return null;
     try {
@@ -61,7 +69,7 @@
       gl.enableVertexAttribArray(position);
       gl.enableVertexAttribArray(normal);
 
-      var bytes = Uint8Array.from(atob(NS.AeroAssets.glb), function (char) { return char.charCodeAt(0); });
+      var bytes = Uint8Array.from(atob(asset.glb), function (char) { return char.charCodeAt(0); });
       var jsonSize = new DataView(bytes.buffer).getUint32(12, true);
       var model = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + jsonSize)));
       var binaryStart = 28 + jsonSize;
@@ -111,19 +119,19 @@
     }
   }
 
-  function open() {
+  function open(part) {
     var dialog = U.el('dialog', { class: 'aero-card-dialog', 'aria-labelledby': 'aero-card-heading' });
     var stage = U.el('div', { class: 'aero-card-stage' });
-    var image = photo();
-    var canvas = U.el('canvas', { tabindex: '0', 'aria-label': tr('Tarjeta 3D. Usa las flechas para girarla.', '3D card. Use the arrow keys to rotate it.') });
-    var help = U.el('p', { text: tr('Arrastra la tarjeta o usa las flechas para girarla.', 'Drag the card or use the arrow keys to rotate it.') });
+    var image = photo(part);
+    var canvas = U.el('canvas', { tabindex: '0', 'aria-label': tr('Componente 3D. Usa las flechas para girarlo.', '3D component. Use the arrow keys to rotate it.') });
+    var help = U.el('p', { text: tr('Arrastra el componente o usa las flechas para girarlo.', 'Drag the component or use the arrow keys to rotate it.') });
     var closeButton = U.el('button', { class: 'xp-btn', text: tr('Cerrar', 'Close'), onclick: function () { dialog.close(); } });
     stage.append(image, canvas);
-    dialog.append(U.el('h2', { id: 'aero-card-heading', text: 'Bruma FX · 128 MB' }), stage, help, closeButton);
+    dialog.append(U.el('h2', { id: 'aero-card-heading', text: part.name }), stage, help, closeButton);
     document.body.appendChild(dialog);
     dialog.showModal();
     closeButton.focus();
-    var view = renderer(canvas), frame = 0, yaw = -0.29, pitch = -0.53, pointer;
+    var view = renderer(canvas, assetFor(part)), frame = 0, yaw = -0.29, pitch = -0.53, pointer;
     function fallback() {
       image.hidden = false;
       canvas.hidden = true;

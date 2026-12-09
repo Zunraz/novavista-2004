@@ -23,7 +23,9 @@
     },
     list: function () { return Object.keys(appDefs).map(function (k) { return appDefs[k]; }); },
     get: function (id) { return appDefs[id]; },
-    desktop: function () { return Object.keys(appDefs).filter(function (k) { return appDefs[k].desktop; }).map(function (k) { return appDefs[k]; }); }
+    desktop: function () { return Apps.list().filter(function (def) {
+      return def.desktop && NS.State.get().licenses[def.id] === true;
+    }); }
   };
   NS.Apps = Apps;
 
@@ -36,10 +38,18 @@
 
   function isOpen(id) { return !!wins[id]; }
 
-  function open(id) {
+  function open(id, ready) {
     var def = defs[id];
     if (!def) return null;
-    if (def.single && wins[id]) { focus(id); return wins[id]; }
+    if (!NS.State.hasApp(id)) {
+      NS.Software.prompt(def, ready);
+      return null;
+    }
+    if (def.single && wins[id]) {
+      focus(id);
+      if (ready) ready(wins[id]);
+      return wins[id];
+    }
 
     var win = { def: def, minimized: false, maximized: false, rect: null };
     var dom = Util.el('div', { class: 'window', id: 'win-' + def.id });
@@ -113,6 +123,7 @@
     if (def.onOpen) def.onOpen(win);
     if (def.render) def.render(body, win);
     focus(id);
+    if (ready) ready(win);
     return win;
   }
 

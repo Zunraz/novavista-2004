@@ -41,6 +41,7 @@
   function buildIcons() {
     var layer = Util.$('#desktop-icons');
     layer.innerHTML = '';
+    mailBadgeEl = null;
     var S = NS.State.get();
     if (!S.desktopIcons) S.desktopIcons = {};
     var apps = NS.Apps.desktop();
@@ -100,7 +101,7 @@
     trash.addEventListener('dblclick', function () {
       NS.UI.alert('Papelera de reciclaje', 'La papelera está vacía.', 'ic-trash');
     });
-    layer.appendChild(trash);
+    if (apps.length) layer.appendChild(trash);
 
     var guide = Util.el('div', { class: 'mission-guide', id: 'mission-guide', role: 'button', tabindex: '0' });
     guide.addEventListener('click', function (e) {
@@ -108,9 +109,10 @@
       var target = guide.dataset.target || 'net';
       if (target === 'net' && guide.dataset.job) NS.Tutorial.openContracts(guide.dataset.job);
       else {
-        var win = NS.WM.open(target);
-        var tab = guide.dataset.tab && win && Util.$(guide.dataset.tab, win.dom);
-        if (tab && (target === 'settings' || !tab.classList.contains('on'))) tab.click();
+        NS.WM.open(target, function (win) {
+          var tab = guide.dataset.tab && Util.$(guide.dataset.tab, win.dom);
+          if (tab && (target === 'settings' || !tab.classList.contains('on'))) tab.click();
+        });
       }
       NS.Audio.click();
     });

@@ -36,9 +36,10 @@
   }
   function open(id) {
     selected = id;
-    NS.WM.open('email');
-    NS.WM.rerender('email');
-    NS.Tutorial.refresh();
+    NS.WM.open('email', function () {
+      NS.WM.rerender('email');
+      NS.Tutorial.refresh();
+    });
   }
   function render(host) {
     var box = U.el('section', { class: 'panel case-inbox' });

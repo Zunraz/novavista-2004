@@ -2,6 +2,13 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.6.0 · Escritorio a medida
+
+- Las cuentas nuevas empiezan sin accesos a programas. Instala gratis NovaMail, NovaOps, NovaNet Explorer y las demás herramientas necesarias para la campaña. El Centro de software también ofrece juegos y aplicaciones opcionales de pago con efectivo del juego. Las cuentas anteriores conservan sus aplicaciones.
+- El escritorio muestra el efectivo en un widget. MontaPC actualiza el saldo y el importe que falta para cada pedido, valida el cobro al confirmar y muestra el icono y el saldo restante en el recibo.
+- Los cinco componentes de MontaPC se pueden girar en 3D en el catálogo y el taller. Los nuevos modelos de Blender cubren la memoria DDR3 y el coprocesador PGA de Aero, el SSD SATA de Metro y la tarjeta PCIe de red de Nova.
+- NovaPinball incorpora flippers animados, rachas de hasta ×5, dianas que activan el rescate de bola y controles táctiles. NovaPool adapta la mesa a pantallas pequeñas y permite apuntar y tirar con el dedo.
+
 ## 0.5.0 · Marea de fósforo
 
 - MontaPC incorpora la Bruma FX, una tarjeta gráfica ficticia de 128 MB modelada en Blender. Puedes examinarla en 3D con ratón, teclado o pantalla táctil.

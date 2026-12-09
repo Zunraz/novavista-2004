@@ -97,6 +97,7 @@
 
     // Aplicar ajustes del perfil
     NS.Desktop.refresh();
+    NS.Desktop.buildIcons();
     NS.Audio.setEnabled(S.settings.sound);
     NS.Taskbar.buildStartMenu();
     NS.Taskbar.refreshTray();
@@ -128,11 +129,12 @@
         message: '<div class="welcome-card"><div class="welcome-kicker">CUENTA ACTIVADA</div>' +
           '<div class="welcome-name">Hola, ' + Util.esc(S.profile.name) + '.</div>' +
           '<p>NovaNet conserva páginas que nadie recuerda haber publicado. Tu primer cliente espera una respuesta.</p>' +
-          '<div class="welcome-goals"><span>Lee tu primer encargo en <b>NovaMail</b></span><span>Investiga en <b>NovaNet Explorer</b></span><span>Entrega la evidencia en <b>NovaOps</b></span></div>' +
+          '<div class="welcome-goals"><span>Instala gratis las herramientas de investigación desde el <b>Centro de software</b>.</span><span>Instala <b>NovaMail</b> para leer el primer encargo.</span><span>Los programas instalados aparecerán en tu escritorio.</span></div>' +
           '</div>',
-        buttons: [{ label: 'Leer el correo', value: 'case', primary: true }, { label: 'Explorar el escritorio', value: 'desktop' }]
+        buttons: [{ label: 'Leer el correo', value: 'case', primary: true }, { label: 'Centro de software', value: 'software' }, { label: 'Explorar el escritorio', value: 'desktop' }]
       }).then(function (action) {
         if (action === 'case') NS.CaseMail.open('main-source');
+        if (action === 'software') NS.WM.open('software');
       });
     }
 

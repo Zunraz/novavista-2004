@@ -52,7 +52,7 @@
     var digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
     return (neg ? '-' : '') + decimal(scaled.toFixed(digits)) + ' ' + UNITS[tier];
   }
-  function fmtMoney(n) { return '$' + fmtNum(n); }
+  function fmtMoney(n, wholeUnits) { return '$' + (wholeUnits && isFinite(n) ? fmtInt(n) : fmtNum(n)); }
   function fmtInt(n) { return Math.floor(n).toLocaleString(locale()); }
   function fmtBytes(b) {
     if (!isFinite(b)) return '∞';

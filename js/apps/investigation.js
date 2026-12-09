@@ -33,8 +33,9 @@
   function openEvidence() {
     var t = target(); if (!t) return;
     if (t.stage.kind === 'ftp') {
-      NS.WM.open('terminal');
-      NS.UI.toast('NovaFTP', tr('Escribe: ftp ', 'Type: ftp ') + t.job.id + '.ftp', '', 'ic-terminal');
+      NS.WM.open('terminal', function () {
+        NS.UI.toast('NovaFTP', tr('Escribe: ftp ', 'Type: ftp ') + t.job.id + '.ftp', '', 'ic-terminal');
+      });
     } else {
       store(attachment(t, t.active.stage));
       NS.WM.open('files');
@@ -49,7 +50,10 @@
     docs.forEach(function (d) {
       var b = U.el('button', { class: 'case-file', text: d.title });
       b.prepend(U.svgIcon('ic-doc'));
-      b.addEventListener('click', function () { selected = d.id; NS.WM.open('lab'); NS.WM.rerender('lab'); NS.Tutorial.refresh(); });
+      b.addEventListener('click', function () {
+        selected = d.id;
+        NS.WM.open('lab', function () { NS.WM.rerender('lab'); NS.Tutorial.refresh(); });
+      });
       box.appendChild(b);
     });
     host.appendChild(box);
@@ -194,8 +198,7 @@
           var current = target();
           if (current && current.stage === stage) NS.CTF.submit(stage.answer);
           else if (!current || current.stage.evidenceRoute !== stage.answer) return;
-          NS.WM.open('browser');
-          NS.Browser.navigate(stage.answer);
+          NS.Browser.open(stage.answer);
         });
         output.addEventListener('input', updateLink);
         controls.appendChild(recoveredLink);

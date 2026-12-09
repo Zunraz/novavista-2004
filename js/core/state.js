@@ -28,6 +28,7 @@
       },
       profile: NS.Save.currentProfileIdentity() || { name: 'Usuario', avatar: 0 },
       hardware: {},
+      licenses: {},
       settings: { theme: 'luna', wallpaper: 'foto1', sound: true, notifs: true, language: 'es' },
       desktopIcons: {},
       media: { skin: 'classic', volume: 0.8, currentTrack: 't1', repeat: false, shuffle: false },
@@ -174,6 +175,16 @@
 
   function hardwareForEra(era) {
     return Cat.HARDWARE.find(function (part) { return part.era === era; });
+  }
+
+  function hasApp(id) {
+    return id === 'software' || id === 'settings' || id === 'taskmgr' || S.licenses[id] === true;
+  }
+
+  function installApp(id) {
+    if (!Object.hasOwn(Cat.SOFTWARE, id) || hasApp(id) || !spendCash(Cat.SOFTWARE[id])) return false;
+    S.licenses[id] = true;
+    return true;
   }
 
   function orderHardware(id) {
@@ -442,7 +453,8 @@
     if (grant <= 0) return { ok: false, why: 'sin-legado' };
     var keep = {
       meta: S.meta, profile: S.profile, settings: S.settings,
-      stats: S.stats, achievements: S.achievements, lore: S.lore, objectives: S.objectives, ctf: S.ctf, hardware: S.hardware
+      stats: S.stats, achievements: S.achievements, lore: S.lore, objectives: S.objectives, ctf: S.ctf, hardware: S.hardware,
+      licenses: S.licenses
     };
     S = fresh();
     // conservar identidad y progreso duro
@@ -451,6 +463,7 @@
     S.profile = keep.profile;
     S.settings = keep.settings;
     S.hardware = keep.hardware;
+    S.licenses = keep.licenses;
     S.currencies.maxEnergy = maxEnergy();
     S.data.maxMB = dataMaxMB();
     S.stats = keep.stats;
@@ -470,6 +483,9 @@
 
   /* ---------------- carga / guardado ---------------- */
   function repair(o) {
+    if (!o.licenses || typeof o.licenses !== 'object' || Array.isArray(o.licenses)) {
+      o.licenses = Object.fromEntries(Object.keys(Cat.SOFTWARE).map(function (id) { return [id, true]; }));
+    }
     if (!o.hardware || typeof o.hardware !== 'object') {
       o.hardware = {};
       Cat.HARDWARE.slice(0, 3).forEach(function (part) {
@@ -641,7 +657,7 @@
     addFollowers: addFollowers, addDataMB: addDataMB, sellDataMB: sellDataMB,
     buyUpgrade: buyUpgrade, buyImplant: buyImplant, buyTool: buyTool, useTool: useTool, claimAchievement: claimAchievement,
     upgradeEra: upgradeEra, eraUpgradeStatus: eraUpgradeStatus, markLoreRead: markLoreRead,
-    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra,
+    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra, hasApp: hasApp, installApp: installApp,
     browserDelay: function () { return 225 - hardwareBonus('speed', S); },
     pinObjective: pinObjective, unpinObjective: unpinObjective,
     loanTake: loanTake, loanRepay: loanRepay,

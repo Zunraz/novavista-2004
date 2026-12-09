@@ -15,7 +15,12 @@ async function login(page, name) {
   await page.click('#login-new');
   await page.fill('#login-box input', name);
   await page.click('#login-box .primary');
-  await page.evaluate(() => { NovaOS.UI.closeModals(); NovaOS.State.addCash(500); NovaOS.WM.open('settings'); });
+  await page.evaluate(() => {
+    NovaOS.UI.closeModals();
+    NovaOS.State.addCash(500);
+    NovaOS.State.installApp('browser');
+    NovaOS.WM.open('settings');
+  });
   const coach = page.locator('.coach-close');
   if (await coach.isVisible()) await coach.click();
 }

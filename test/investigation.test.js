@@ -18,6 +18,12 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     await page.waitForTimeout(700); await page.click('#boot-screen');
     await page.click('#login-new'); await page.fill('#login-box input','Archivista'); await page.click('#login-box .primary');
     await page.waitForTimeout(200); await page.evaluate(() => NovaOS.UI.closeModals());
+    await page.evaluate(() => {
+      Object.keys(NovaOS.Catalog.SOFTWARE).forEach(id => { NovaOS.State.get().licenses[id] = true; });
+      NovaOS.Desktop.buildIcons();
+      NovaOS.Taskbar.buildStartMenu();
+      NovaOS.Tutorial.refresh();
+    });
     async function focus(id) { await page.evaluate(id => NovaOS.WM.open(id),id); }
     async function start(id) { await page.evaluate(() => NovaOS.UI.closeModals()); await focus('net'); await page.evaluate(id => NovaOS.CTF.start(id),id); }
     async function send(answer) {
@@ -291,10 +297,13 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     await mobile.fill('#login-box input','Operadora');
     await mobile.tap('#login-box .primary');
     await mobile.tap('.modal-overlay .primary');
+    await mobile.tap('.modal-overlay .primary');
     await mobile.tap('.case-open-brief');
+    await mobile.tap('.modal-overlay .primary');
     await mobile.tap('.ctf-start');
     await mobile.screenshot({path:path.join(shots,'first-case-mobile.png')});
     await mobile.tap('.ctf-target-link');
+    await mobile.tap('.modal-overlay .primary');
     await mobile.waitForSelector('.case-main-source');
     await mobile.locator('#win-browser button[title="Opciones de página"]').tap();
     await mobile.locator('.ctx-menu button').first().tap();

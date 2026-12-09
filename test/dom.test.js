@@ -65,6 +65,7 @@ function ok(cond, name, extra) {
     ok(ids.indexOf(id) !== -1, 'app registrada: ' + id);
   });
 
+  N.State.installApp('achievements');
   N.WM.open('achievements');
   await wait(50);
   ok(doc.querySelectorAll('#win-achievements .trophy-card').length === N.Catalog.ACHIEVEMENTS.length, 'Sala de Trofeos renderiza todos los logros');
@@ -103,7 +104,7 @@ function ok(cond, name, extra) {
   N.I18n.set('en');
   await wait(80);
   ok(doc.getElementById('btn-start').textContent.indexOf('Start') !== -1, 'idioma inglés aplicado a la barra');
-  ok(doc.querySelector('.welcome-goals').textContent.indexOf('Read your first case') !== -1, 'bienvenida traducida al inglés');
+  ok(doc.querySelector('.welcome-goals').textContent.indexOf('Install free investigation tools') !== -1, 'bienvenida traducida al inglés');
   N.I18n.set('es');
   await wait(80);
   ok(doc.getElementById('btn-start').textContent.indexOf('Inicio') !== -1, 'cambio de vuelta a español sin reiniciar');
@@ -113,6 +114,10 @@ function ok(cond, name, extra) {
   click(doc.getElementById('tray-lang'));
   await wait(80);
 
+  // El resto de esta suite prueba las aplicaciones con sus licencias instaladas.
+  Object.keys(N.Catalog.SOFTWARE).forEach(function (id) { N.State.get().licenses[id] = true; });
+  N.Desktop.buildIcons();
+  N.Tutorial.refresh();
   // escritorio con iconos
   var icons = doc.querySelectorAll('.desktop-icon');
   ok(icons.length >= 10, 'iconos del escritorio: ' + icons.length);
@@ -192,7 +197,9 @@ function ok(cond, name, extra) {
   ok((N.State.get().browser.impressions || 0) >= 2, 'impresiones de NovaClick: ' + N.State.get().browser.impressions);
 
   // NovaOps: el gameplay principal es un banco de CTF interactivos
+  var installedApps = N.State.get().licenses;
   N.State.newGame();
+  N.State.get().licenses = installedApps;
   N.WM.open('net');
   await wait(150);
   ok(!!N.CTF && N.CTF.jobs.length >= 10, 'motor CTF con catálogo ampliable');

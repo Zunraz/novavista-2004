@@ -57,8 +57,8 @@
 
     // acceso rápido
     var ql = Util.$('#quicklaunch');
-    [['net', 'ic-net', 'NovaOps'], ['browser', 'ic-browser', 'NovaNet Explorer'], ['files', 'ic-files', 'Mis Archivos']].forEach(function (a) {
-      var b = Util.el('button', { title: a[2] });
+    [['software', 'ic-download', 'Centro de software'], ['net', 'ic-net', 'NovaOps'], ['browser', 'ic-browser', 'NovaNet Explorer'], ['files', 'ic-files', 'Mis Archivos']].forEach(function (a) {
+      var b = Util.el('button', { title: a[2], 'data-quick-app': a[0] });
       b.appendChild(Util.svgIcon(a[1]));
       b.addEventListener('click', function () { NS.WM.open(a[0]); });
       ql.appendChild(b);
@@ -107,10 +107,16 @@
   function buildStartMenu() {
     var col = Util.$('#sm-programs');
     col.innerHTML = '';
-    NS.Apps.list().forEach(function (def) {
+    Util.$$('[data-quick-app]').forEach(function (button) {
+      button.hidden = !NS.State.hasApp(button.dataset.quickApp);
+    });
+    var center = NS.Apps.get('software');
+    [center].concat(NS.Apps.list().filter(function (def) {
+      return def !== center && NS.State.hasApp(def.id);
+    })).forEach(function (def) {
       var b = Util.el('button', { class: 'sm-item' });
       b.appendChild(Util.svgIcon(def.icon));
-      b.appendChild(document.createTextNode(def.title));
+      b.appendChild(document.createTextNode(NS.I18n.t(def.title)));
       b.addEventListener('click', function () {
         Util.$('#start-menu').classList.add('hidden');
         NS.WM.open(def.id);
@@ -148,7 +154,12 @@
     var el = Util.$('#tray-money');
     if (!el) return;
     var s = NS.State.get();
-    el.innerHTML = Util.fmtMoney(s.currencies.cash) + '<br>' + s.currencies.novaCoins.toFixed(2).replace('.', ',') + ' NC';
+    var amount = Util.fmtMoney(s.currencies.cash);
+    var tray = amount + '<br>' + s.currencies.novaCoins.toFixed(2).replace('.', ',') + ' NC';
+    if (el.innerHTML !== tray) el.innerHTML = tray;
+    var widget = Util.$('#desktop-cash');
+    var widgetAmount = Util.fmtMoney(s.currencies.cash, s.currencies.cash < 1000000);
+    if (widget.textContent !== widgetAmount) widget.textContent = widgetAmount;
   }
 
   function refreshTray() {

@@ -51,6 +51,7 @@
         class: 'window focused',
         style: { position: 'relative', width: Math.min(460, window.innerWidth - 60) + 'px', minHeight: '0' }
       });
+      overlay.cancelDialog = function () { resolve(false); };
       var tb = Util.el('div', { class: 'win-titlebar' });
       var title = Util.el('div', { class: 'wt-title' });
       title.appendChild(Util.svgIcon(opts.icon || 'ic-info'));
@@ -146,7 +147,7 @@
   }
 
   function closeModals() {
-    modalStack.forEach(function (o) { o.remove(); });
+    modalStack.forEach(function (o) { o.remove(); o.cancelDialog(); });
     modalStack = [];
   }
 

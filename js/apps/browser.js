@@ -450,6 +450,7 @@
   }
 
   function tick() {
+    NS.HardwareShop.updateWallet();
     var s = NS.State.get();
     if (!s.browser) s.browser = { impressions: 0, auto: 0, clicks: 0 };
     var auto = s.browser.autoLvl || 0;
@@ -464,6 +465,7 @@
     render: render, tick: tick
   });
   NS.Browser = {
+    open: function (route) { NS.WM.open('browser', function () { navigate(route); }); },
     navigate: navigate, search: search, clickImp: clickImp,
     buyAuto: buyAuto, buyCpm: buyCpm, cashImp: cashImp
   };

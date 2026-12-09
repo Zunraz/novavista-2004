@@ -6,6 +6,12 @@
   try { lang = localStorage.getItem('novavista.language') === 'en' ? 'en' : 'es'; } catch (e) {}
 
   var D = {
+    'Centro de software':'Software Center',
+    'Efectivo':'Cash',
+    'Instala gratis las herramientas de investigación desde el':'Install free investigation tools from the',
+    'Instala':'Install',
+    'para leer el primer encargo.':'to read your first case.',
+    'Los programas instalados aparecerán en tu escritorio.':'Installed programs appear on your desktop.',
     'Abrir el registro de RED-NOVA':'Open the RED-NOVA directory',
     'Adjunta solo las fuentes que justifiquen tu respuesta. Archivos adjuntos:':'Attach only the records that support your findings. Attached files:',
     'Referencia o nombre del responsable':'Reference or authorized person',

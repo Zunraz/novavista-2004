@@ -12,6 +12,7 @@ Un **sistema operativo completo de los años 2000** totalmente funcional que esc
 
 1. Abre **`index.html`** (desarrollo) o **`dist/index.html`** (producción, un solo archivo).
 2. Espera el arranque estilo BIOS, ponle nombre a tu hacker y ¡a construir tu imperio digital!
+3. Abre el **Centro de software** desde Inicio. Instala **NovaMail** gratis para leer tu primer encargo. Los enlaces de la campaña te ofrecen instalar las herramientas gratuitas que necesites. Los juegos y algunas aplicaciones opcionales se compran con efectivo del juego.
 
 El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bandeja**, a la derecha de la barra de tareas, o desde **Panel de control → Sonido → Idioma**. Español e inglés se aplican al instante y la preferencia queda guardada en la cuenta.
 
@@ -28,7 +29,7 @@ El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bande
 - **Actualizaciones**: compra el componente que pide **Panel de control → Sistema** en `nova://montapc` y móntalo en el taller. Cerrar el capítulo financia la licencia de la siguiente época. También puedes pagarla si reúnes los requisitos que muestra el panel. Las piezas instaladas modifican la energía, el disco o la velocidad de NovaNet.
 - **Bruma FX**. Examina la tarjeta gráfica en 3D en MontaPC. Cuando la montes en el taller, abre **Panel de control → Apariencia** para previsualizar **Marea de fósforo** o activarlo tras dos minutos de inactividad. El modo automático usa WebGPU cuando está disponible y recurre a Canvas 2D en los demás equipos.
 
-El [modelo editable de la Bruma FX](art/montapc/bruma-fx.blend) se incluye en el repositorio. Para regenerar la escena y sus recursos integrados, ejecuta `blender -b -t 4 --python tools/blender/aero_gpu.py` desde la raíz y después `npm run build`.
+Los [modelos editables de MontaPC](art/montapc) se incluyen en el repositorio. Para regenerar sus recursos integrados, ejecuta `blender -b -t 4 --python tools/blender/aero_gpu.py` para la Bruma FX y `blender -b -t 4 --python tools/blender/montapc.py` para las demás piezas. Después ejecuta `npm run build`.
 
 ### Plan para una edición comercial
 

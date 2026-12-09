@@ -48,6 +48,13 @@ function ok(cond, name, extra) {
     return document.getElementById('login-screen').classList.contains('hidden');
   });
   ok(loginGone, 'sesión iniciada');
+  await page.evaluate(function () {
+    var game = window.NovaOS;
+    Object.keys(game.Catalog.SOFTWARE).forEach(function (id) { game.State.get().licenses[id] = true; });
+    game.Desktop.buildIcons();
+    game.Taskbar.buildStartMenu();
+    game.Tutorial.refresh();
+  });
   var startUi = await page.evaluate(function () {
     var apps = document.getElementById('taskbar-apps');
     return {

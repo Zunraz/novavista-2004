@@ -397,34 +397,37 @@
     aim.y = Util.clamp((e.clientY - r.top) * sy, T.y0, T.y1);
   }
   function onDown(e) {
-    if (phase !== 'aim') return;
+    if (phase !== 'aim' || dragActive || e.button !== 0) return;
     dragActive = true;
+    cv.setPointerCapture(e.pointerId);
+    onMove(e);
   }
   function onUp(e) {
-    if (!dragActive) return;
+    if (!dragActive || !cv.hasPointerCapture(e.pointerId)) return;
     dragActive = false;
-    var r = cv.getBoundingClientRect();
-    shootTo((e.clientX - r.left) * (cv.width / (r.width || cv.width)),
-      (e.clientY - r.top) * (cv.height / (r.height || cv.height)));
+    onMove(e);
+    shootTo(aim.x, aim.y);
   }
 
   function render(body) {
     body.innerHTML = '';
     body.className = 'app-pad';
-    var wrap = Util.el('div', { style: { display: 'flex', gap: '12px', alignItems: 'flex-start' } });
-    cv = Util.el('canvas', { width: W, height: H, style: { border: '2px solid #0f2a14', borderRadius: '6px', cursor: 'crosshair' } });
+    var wrap = Util.el('div', { class: 'pool-layout' });
+    cv = Util.el('canvas', { width: W, height: H, 'aria-label': 'NovaPool 8-Ball' });
     ctx = cv.getContext('2d');
-    cv.addEventListener('mousemove', onMove);
-    cv.addEventListener('mousedown', onDown);
-    // soltar fuera del canvas también dispara (evita que el arrastre se quede pillado)
-    window.addEventListener('mouseup', onUp);
+    cv.addEventListener('pointermove', function (e) { if (e.isPrimary) onMove(e); });
+    cv.addEventListener('pointerdown', onDown);
+    cv.addEventListener('pointerup', onUp);
+    cv.addEventListener('lostpointercapture', function () { dragActive = false; });
     wrap.appendChild(cv);
 
-    var side = Util.el('div', { style: { flex: '1', minWidth: '170px' } });
+    var side = Util.el('div');
     var p1 = Util.el('div', { class: 'panel' });
     p1.appendChild(Util.el('div', { class: 'panel-title', text: 'Partida' }));
     p1.appendChild(Util.el('div', { class: 'cfg-sub', id: 'pool-status', text: 'Tu turno — Rompe el triángulo.' }));
-    p1.appendChild(Util.el('div', { class: 'cfg-sub', text: 'Arrastra con el ratón para apuntar: la distancia controla la fuerza. Mete tus bolas y la 8 al final. La CPU tira listadas.' }));
+    p1.appendChild(Util.el('div', { class: 'cfg-sub', text: NS.I18n.get() === 'en'
+      ? 'Drag to aim and release to shoot. Distance from the cue ball sets the power. Sink your group, then the 8-ball.'
+      : 'Arrastra para apuntar y suelta para tirar. La distancia a la blanca controla la fuerza. Emboca tu grupo y después la bola 8.' }));
     var restart = Util.el('button', { class: 'xp-btn', text: 'Nueva partida' });
     restart.addEventListener('click', function () { newGame(); });
     p1.appendChild(restart);
@@ -455,7 +458,7 @@
     onClose: function () {
       running = false;
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('mouseup', onUp);
+      dragActive = false;
     }
   });
   NS.Pool = { _test: { cpuPick: cpuPick, cpuLaunchVector: cpuLaunchVector, newGame: newGame, ballColor: function (n) { return BALL_COLORS[n]; }, getBalls: function () { return balls; } } };

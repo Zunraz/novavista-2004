@@ -7,10 +7,7 @@
 
   function shopLink(host) {
     var button = U.el('button', { class: 'xp-btn hardware-shop-link', text: tr('Abrir MontaPC en NovaNet', 'Open MontaPC in NovaNet') });
-    button.addEventListener('click', function () {
-      NS.WM.open('browser');
-      NS.Browser.navigate(address);
-    });
+    button.addEventListener('click', function () { NS.Browser.open(address); });
     host.appendChild(button);
   }
 
@@ -26,19 +23,21 @@
     var state = NS.State.get(), era = NS.Catalog.ERAS[state.meta.era];
     return '<article class="web-page world-page hardware-store era-store-' + era.id + '">'
       + '<header><h2>MontaPC</h2><p>' + tr('Componentes para tu NovaVista · Entrega al taller del sistema', 'Parts for NovaVista · Delivery to your system workbench') + '</p></header>'
-      + '<p class="hardware-wallet">' + tr('Efectivo disponible', 'Available cash') + ' · ' + U.fmtMoney(state.currencies.cash) + '</p>'
+      + '<p class="hardware-wallet"></p>'
       + '<div class="hardware-products">' + NS.Catalog.HARDWARE.map(function (part) {
         var status = state.hardware[part.id], locked = part.era > state.meta.era + 1;
         var label = status === 'installed' ? tr('Montado', 'Installed')
           : status === 'delivered' ? tr('En el taller', 'At the workbench')
           : locked ? tr('Aún no disponible', 'Not available yet')
-          : tr('Pedir por ', 'Order for ') + U.fmtMoney(part.price);
+          : tr('Pedir por ', 'Order for ') + U.fmtMoney(part.price, true);
         var gpu = part.id === NS.AeroCard.partId;
-        var artwork = gpu ? NS.AeroCard.photo().outerHTML : U.svgHtml(part.disk ? 'ic-files' : part.speed ? 'ic-net' : 'ic-taskmgr', 'icon icon-32');
-        return '<article class="hardware-product' + (gpu ? ' aero-product' : '') + '"><div>' + artwork
+        var target = NS.Catalog.ERAS[part.era];
+        return '<article class="hardware-product' + (gpu ? ' aero-product' : '') + '" data-product="' + part.id + '"><div>'
+          + NS.AeroCard.photo(part).outerHTML + '<small>' + U.esc(target.id.charAt(0).toUpperCase() + target.id.slice(1)) + ' · ' + target.year + '</small>'
           + '<h3>' + U.esc(part.name) + '</h3></div><p>' + U.esc(effect(part)) + '</p>'
           + '<button class="xp-btn hardware-order" data-part="' + part.id + '"'
-          + (status || locked || state.currencies.cash < part.price ? ' disabled' : '') + '>' + U.esc(label) + '</button></article>';
+          + (status || locked || state.currencies.cash < part.price ? ' disabled' : '') + '>' + U.esc(label) + '</button>'
+          + '<small class="hardware-shortfall" hidden></small></article>';
       }).join('') + '</div><p>' + tr('Una vez entregado, monta el componente en Panel de control → Sistema.', 'Once delivered, install the part in Control Panel → System.') + '</p>'
       + '<button class="xp-btn hardware-open-system">' + tr('Ir al taller', 'Go to the workbench') + '</button></article>';
   }
@@ -47,7 +46,7 @@
     var win = NS.WM.open('settings');
     U.$('[data-settings-tab="sistema"]', win.dom).click();
     if (installedPart === NS.AeroCard.partId) {
-      var installed = U.$('.aero-hardware', win.dom);
+      var installed = U.$('[data-mounted="' + NS.AeroCard.partId + '"]', win.dom);
       if (installed) {
         installed.classList.add('aero-just-installed');
         U.$('.aero-saver-link', installed).focus();
@@ -55,22 +54,48 @@
     }
   }
 
+  function updateWallet() {
+    var shop = U.$('#win-browser .hardware-store');
+    if (!shop) return;
+    var state = NS.State.get(), balance = state.currencies.cash;
+    var wallet = U.$('.hardware-wallet', shop);
+    var amount = tr('Efectivo disponible · ', 'Available cash · ') + U.fmtMoney(balance, true);
+    if (wallet.textContent !== amount) wallet.textContent = amount;
+    NS.Catalog.HARDWARE.forEach(function (part) {
+      var product = U.$('[data-product="' + part.id + '"]', shop);
+      var unavailable = state.hardware[part.id] || part.era > state.meta.era + 1;
+      var difference = Math.ceil(part.price - balance);
+      U.$('.hardware-order', product).disabled = !!unavailable || difference > 0;
+      var message = U.$('.hardware-shortfall', product);
+      message.hidden = !!unavailable || difference <= 0;
+      var label = tr('Te faltan ', 'Still needed: ') + U.fmtMoney(difference, true);
+      if (!message.hidden && message.textContent !== label) message.textContent = label;
+    });
+  }
+
   function wire(host, url) {
     if (url !== address) return;
     U.$$('.hardware-order', host).forEach(function (button) {
       button.addEventListener('click', function () {
         button.disabled = true;
-        if (NS.State.orderHardware(button.dataset.part)) {
+        var part = NS.Catalog.HARDWARE.find(function (item) { return item.id === button.dataset.part; });
+        if (NS.State.orderHardware(part.id)) {
           NS.State.saveNow();
+          NS.Taskbar.updateMoney();
           NS.Audio.cash();
-          NS.UI.toast('MontaPC', tr('Pedido entregado. Abre el taller del sistema para montar la pieza.', 'Order delivered. Open the system workbench to install the part.'), 'good', 'ic-tools');
+          NS.UI.toast('MontaPC', tr('Pedido entregado · ', 'Order delivered · ') + U.fmtMoney(part.price, true) +
+            '<br>' + tr('Efectivo restante: ', 'Cash remaining: ') + U.fmtMoney(NS.State.get().currencies.cash, true), 'good', 'ic-montapc');
+        } else {
+          NS.UI.toast('MontaPC', tr('El pedido no se ha realizado. Revisa el saldo y la disponibilidad.', 'The order was not placed. Check your cash and the part availability.'), 'important', 'ic-montapc');
         }
         NS.Browser.navigate(address, false);
       });
     });
-    var card = U.$('.aero-product', host);
-    if (card) card.appendChild(NS.AeroCard.previewButton());
+    NS.Catalog.HARDWARE.forEach(function (part) {
+      U.$('[data-product="' + part.id + '"]', host).appendChild(NS.AeroCard.previewButton(part));
+    });
     U.$('.hardware-open-system', host).addEventListener('click', openSystem);
+    updateWallet();
   }
 
   function renderWorkbench(host, refresh) {
@@ -82,24 +107,20 @@
     NS.Catalog.HARDWARE.forEach(function (part) {
       var status = state.hardware[part.id];
       if (!status) return;
-      var line = U.el('div', { class: 'hardware-inventory' });
+      var line = U.el('div', { class: 'hardware-inventory aero-hardware', 'data-mounted': part.id });
       var gpu = part.id === NS.AeroCard.partId;
       var name = U.el('span', { text: part.name + ' · ' + (status === 'installed' ? tr('Montado', 'Installed') : tr('Entregado', 'Delivered')) });
-      line.appendChild(name);
-      if (gpu) {
-        line.classList.add('aero-hardware');
-        line.prepend(NS.AeroCard.photo());
-        var actions = U.el('div', { class: 'aero-workbench-actions' }, [NS.AeroCard.previewButton()]);
-        if (status === 'installed') actions.appendChild(U.el('button', {
+      line.append(NS.AeroCard.photo(part), name);
+      var actions = U.el('div', { class: 'aero-workbench-actions' }, [NS.AeroCard.previewButton(part)]);
+      if (gpu && status === 'installed') actions.appendChild(U.el('button', {
           class: 'xp-btn aero-saver-link', text: tr('Abrir Apariencia', 'Open Appearance'),
           onclick: function () {
             var window = host.closest('.window');
             U.$('[data-settings-tab="apariencia"]', window).click();
             U.$('.aero-saver-preview', window).focus();
           }
-        }));
-        line.appendChild(actions);
-      }
+      }));
+      line.appendChild(actions);
       if (status === 'delivered') {
         var install = U.el('button', { class: 'xp-btn hardware-install', 'data-part': part.id, text: tr('Montar', 'Install') });
         install.addEventListener('click', function () {
@@ -159,5 +180,5 @@
     });
     NS.Audio.eraBoot(era.id);
   }
-  NS.HardwareShop = { address: address, page: page, wire: wire, renderWorkbench: renderWorkbench, openSystem: openSystem, transition: transition };
+  NS.HardwareShop = { address: address, page: page, wire: wire, updateWallet: updateWallet, renderWorkbench: renderWorkbench, openSystem: openSystem, transition: transition };
 })();
