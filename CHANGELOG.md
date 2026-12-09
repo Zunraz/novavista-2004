@@ -2,6 +2,12 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.9.2 · Iconos por época
+
+- Los 74 motivos del catálogo se sirven como PNG transparentes a 16, 32 y 64 píxeles. Comparten la silueta entre épocas, con volumen en Classic, vidrio en Aero, color plano en Metro y facetas de cristal en Nova.
+- El emblema, la bandeja, las aplicaciones y los controles principales de ventanas y navegación usan el catálogo integrado. Los iconos se actualizan en las ventanas abiertas al cambiar de época.
+- El archivo editable de motivos y el generador permiten añadir un objeto y exportar sus cuatro acabados en una sola compilación.
+
 ## 0.9.1 · Identidades de época
 
 - Classic recupera el escritorio azul, las colinas al atardecer, el arranque de diagnóstico y sus melodías de inicio y apagado. El emblema y los recursos siguen siendo propios de NovaVista.

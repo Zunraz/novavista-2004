@@ -28,7 +28,7 @@
     var b = Util.el('div', { class: 't-body', html: body });
     box.appendChild(b);
     t.appendChild(box);
-    var btn = Util.el('button', { class: 't-close', text: '✕', title: 'Cerrar' });
+    var btn = Util.el('button', { class: 't-close', title: 'Cerrar' }, [Util.svgIcon('ic-close')]);
     btn.addEventListener('click', function () { t.remove(); });
     t.appendChild(btn);
     wrap.appendChild(t);

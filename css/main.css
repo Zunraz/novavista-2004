@@ -139,9 +139,7 @@ button{font-family:var(--font);}
 }
 .start-btn:hover{filter:brightness(1.12);}
 .start-btn:active{filter:brightness(.95);}
-.start-logo{width:20px;height:20px;display:grid;grid-template-columns:repeat(2,8px);grid-template-rows:repeat(2,8px);gap:2px;transform:skew(-7deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.45));}
-.start-logo i{display:block;border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 0 2px rgba(255,255,255,.8);}
-.start-logo i:nth-child(1){background:#ef4938}.start-logo i:nth-child(2){background:#67c447}.start-logo i:nth-child(3){background:#3c82e8}.start-logo i:nth-child(4){background:#f5cf3b}
+.start-logo{width:20px;height:20px;object-fit:contain;}
 #quicklaunch{display:flex;gap:3px;padding:2px 5px;border-right:1px solid #1a4fa8;margin-right:3px;}
 #quicklaunch button{
   width:24px;height:24px;padding:3px;border:0;background:transparent;cursor:pointer;border-radius:2px;display:flex;align-items:center;justify-content:center;
@@ -313,7 +311,6 @@ button{font-family:var(--font);}
 .login-brand{position:relative;flex:0 1 350px;color:#fff;text-align:right;padding:25px 0;text-shadow:0 2px 3px #264d93;}
 .login-edition{display:block;font:10px var(--font);letter-spacing:3px;color:#d4e4ff;margin-bottom:24px;}
 .login-mark{display:grid;width:64px;height:64px;grid-template-columns:repeat(2,29px);grid-template-rows:repeat(2,29px);gap:5px;margin:0 6px 24px auto;filter:drop-shadow(0 5px 6px #2b5193);}
-.login-mark i{border-radius:2px;box-shadow:inset 2px 3px 6px #ffffff70;}
 .login-wordmark{font:bold italic 48px "Trebuchet MS",var(--font);letter-spacing:-2px;line-height:1;}
 .login-wordmark span{display:block;font-size:32px;font-style:normal;font-weight:400;letter-spacing:5px;margin-top:8px;color:#e5edff;}
 .login-brand p{font-size:14px;line-height:1.5;margin-top:22px;}

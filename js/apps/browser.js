@@ -385,20 +385,21 @@
     };
 
     var toolbar = Util.el('div', { class: 'web-toolbar' });
-    function navBtn(label, fn, title) {
+    function navBtn(label, fn, title, icon) {
       var b = Util.el('button', { class: 'xp-btn small', text: label, title: title || '' });
+      if (icon) b.appendChild(Util.svgIcon(icon));
       b.addEventListener('click', fn);
       toolbar.appendChild(b);
       return b;
     }
-    navBtn('←', function () {
+    navBtn('', function () {
       if (histIdx > 0) { histIdx--; currentRoute = history[histIdx]; renderPage(currentRoute); }
-    }, 'Atrás');
-    navBtn('→', function () {
+    }, 'Atrás', 'ic-back');
+    navBtn('', function () {
       if (histIdx < history.length - 1) { histIdx++; currentRoute = history[histIdx]; renderPage(currentRoute); }
-    }, 'Adelante');
-    navBtn('↻', function () { renderPage(currentRoute); }, 'Actualizar');
-    navBtn('⌂', function () { navigate('nova://inicio'); }, 'Inicio');
+    }, 'Adelante', 'ic-forward');
+    navBtn('', function () { renderPage(currentRoute); }, 'Actualizar', 'ic-refresh');
+    navBtn('', function () { navigate('nova://inicio'); }, 'Inicio', 'ic-home');
     navBtn(tr('Ver', 'View'), function () {
       var rect = toolbar.getBoundingClientRect();
       NS.UI.ctxMenu(rect.left + 100, rect.bottom, [

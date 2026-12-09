@@ -32,10 +32,8 @@
     }
   }
 
-  function brand(element) {
-    var mark = U.el('span', { class: 'art-mark', 'aria-hidden': 'true' });
-    for (var i = 0; i < 4; i++) mark.appendChild(U.el('i'));
-    element.appendChild(mark);
+  function brand(element, era) {
+    element.appendChild(U.svgIcon('ic-logo', 'art-mark icon-32', era));
   }
 
   NS.Art = {

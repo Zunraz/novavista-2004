@@ -11,56 +11,115 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 
 const ROOT = path.join(__dirname, '..');
-const HTML = path.join(ROOT, 'index.html');
+const ICONS = path.join(ROOT, 'art', 'icons', 'objects.svg');
 const OUT = path.join(ROOT, 'js', 'core', 'assets.js');
 
 const WALL_NAMES = ['Colinas al atardecer', 'Desierto dorado', 'Bosque frondoso', 'Cordillera nevada', 'Playa paradisíaca', 'Noche estrellada', 'Río sereno', 'Ciudad al amanecer'];
 
 (async () => {
-  const html = fs.readFileSync(HTML, 'utf8');
-  const m = html.match(/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*>([\s\S]*?)<\/svg>\s*<!-- ============ OVERLAYS/s);
-  if (!m) { console.error('No se encontró el sprite SVG en index.html'); process.exit(1); }
-  const spriteInner = m[1];
-
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.setViewportSize({ width: 700, height: 700 });
-  await page.setContent('<!doctype html><html><body><div id="host"></div></body></html>');
-  await page.evaluate((s) => {
-    const d = document.createElement('div');
-    d.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden">' + s + '</svg>';
-    document.body.appendChild(d);
-  }, spriteInner);
+  const icons = await page.evaluate(async source => {
+    const root = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
+    if (root.localName !== 'svg') throw new Error('Invalid icon source');
+    const eras = ['classic', 'aero', 'metro', 'nova'];
+    const output = Object.fromEntries(eras.map(era => [era, {}]));
+    const resolution = 96;
 
-  const ids = await page.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('symbol')).map(s => s.id));
-  console.log('Símbolos a rasterizar:', ids.length);
+    function applyMaterial(pixels, era) {
+      if (era === 'classic') return;
+      const { data } = pixels;
+      const alphaAt = (x, y) => x < 0 || y < 0 || x >= resolution || y >= resolution
+        ? 0 : data[(y * resolution + x) * 4 + 3] / 255;
+      let left = resolution, right = 0, top = resolution, bottom = 0;
+      for (let y = 0; y < resolution; y++) {
+        for (let x = 0; x < resolution; x++) {
+          if (alphaAt(x, y) < .45) continue;
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+      }
+      const width = Math.max(1, right - left), height = Math.max(1, bottom - top);
+      const glass = era === 'aero';
+      for (let y = 0; y < resolution; y++) {
+        for (let x = 0; x < resolution; x++) {
+          const index = (y * resolution + x) * 4;
+          const alpha = data[index + 3] / 255;
+          if (!alpha) continue;
+          const u = (x - left) / width, v = (y - top) / height;
+          const upper = Math.max(0, alpha - alphaAt(x - 3, y - 3));
+          const lower = Math.max(0, alpha - alphaAt(x + 3, y + 3));
+          const brightness = (data[index] + data[index + 1] + data[index + 2]) / 765;
+          if (era === 'metro') {
+            const maximum = Math.max(data[index], data[index + 1], data[index + 2]);
+            const minimum = Math.min(data[index], data[index + 1], data[index + 2]);
+            const saturated = maximum - minimum > 24;
+            for (let channel = 0; channel < 3; channel++) {
+              const value = data[index + channel];
+              const flat = saturated ? (value - brightness * 255) * 1.31 + brightness * 255 : value;
+              data[index + channel] = Math.round((flat + brightness * 13) / 32) * 32;
+            }
+            continue;
+          }
+          const reflection = glass
+            ? Math.exp(-Math.pow((v + u * .19 - .36) / .16, 2)) * .55
+            : (u + v < .70 ? .29 : u - v > .08 ? .42 : .03) + (Math.abs(u + v - 1.23) < .025 ? .24 : 0);
+          const light = (reflection + upper * (glass ? .70 : .61)) * (.31 + brightness * .61);
+          const shade = 1 - lower * (glass ? .29 : .21);
+          const tint = glass ? [62, 208, 244] : [117, 80, 233];
+          const blend = glass ? .24 : .36;
+          for (let channel = 0; channel < 3; channel++) {
+            const value = (data[index + channel] * (1 - blend) + tint[channel] * blend) * shade;
+            data[index + channel] = value + (255 - value) * light;
+          }
+        }
+      }
+    }
 
-  const icons = {};
-  for (const id of ids) {
-    const pngs = await page.evaluate(async (symId) => {
-      const sym = document.getElementById(symId);
-      if (!sym) return null;
-      const vb = sym.getAttribute('viewBox') || '0 0 32 32';
-      const mk = (size) => new Promise((resolve, reject) => {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('width', size);
-        svg.setAttribute('height', size);
-        svg.setAttribute('viewBox', vb);
-        svg.innerHTML = sym.innerHTML;
+    async function render(symbol, era) {
+      const art = root.cloneNode(false);
+      art.setAttribute('viewBox', symbol.getAttribute('viewBox') || '0 0 32 32');
+      art.setAttribute('width', resolution);
+      art.setAttribute('height', resolution);
+      const definitions = root.querySelector('defs').cloneNode(true);
+      if (era === 'metro') {
+        for (const gradient of definitions.querySelectorAll('linearGradient, radialGradient')) {
+          const stops = [...gradient.querySelectorAll('stop')];
+          const color = stops[Math.floor((stops.length - 1) / 2)].getAttribute('stop-color');
+          stops.forEach(stop => stop.setAttribute('stop-color', color));
+        }
+      }
+      art.appendChild(definitions);
+      for (const child of symbol.children) art.appendChild(child.cloneNode(true));
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(art));
+      await img.decode();
+      const master = document.createElement('canvas');
+      master.width = master.height = resolution;
+      const context = master.getContext('2d', { willReadFrequently: true });
+      context.drawImage(img, 0, 0);
+      const pixels = context.getImageData(0, 0, resolution, resolution);
+      applyMaterial(pixels, era);
+      context.putImageData(pixels, 0, 0);
+      return Object.fromEntries([16, 32, 64].map(size => {
         const canvas = document.createElement('canvas');
-        canvas.width = size; canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const img = new Image();
-        img.onload = () => { ctx.drawImage(img, 0, 0, size, size); resolve(canvas.toDataURL('image/png')); };
-        img.onerror = () => reject(new Error('imagen no cargó'));
-        img.src = 'data:image/svg+xml;base64,' + btoa(new XMLSerializer().serializeToString(svg));
-      });
-      const s32 = await mk(32);
-      const s64 = await mk(64);
-      return { s32, s64 };
-    }, id);
-    if (pngs) icons[id] = pngs;
-  }
+        canvas.width = canvas.height = size;
+        const raster = canvas.getContext('2d');
+        raster.imageSmoothingQuality = 'high';
+        raster.drawImage(master, 0, 0, size, size);
+        return ['s' + size, canvas.toDataURL('image/png')];
+      }));
+    }
+
+    for (const symbol of root.querySelectorAll('symbol')) {
+      await Promise.all(eras.map(async era => {
+        output[era][symbol.id] = await render(symbol, era);
+      }));
+    }
+    return output;
+  }, fs.readFileSync(ICONS, 'utf8'));
+  console.log('Símbolos PNG por época:', Object.keys(icons.classic).length);
 
   // ---- fondos aprobados y versionados ----
   const walls = Object.fromEntries(WALL_NAMES.map((name, i) => {

@@ -126,21 +126,17 @@
      Los iconos se rasterizan desde el sprite en tools/gen-assets.js
      y se incrustan en js/core/assets.js. PNG = se ven en cualquier
      navegador, sin depender de <use> ni de clonado SVG. */
-  function iconData(name, size) {
-    if (NS.EraIcons) { var themed = NS.EraIcons.data(name); if (themed) return themed; }
-    var A = (NS.Assets && NS.Assets.icons) ? NS.Assets.icons[name] : null;
-    if (!A) return null;
-    if (!size) size = 32;
-    return size >= 40 ? (A.s64 || A.s32) : (A.s32 || A.s64);
+  function iconData(name, size, era) {
+    return NS.EraIcons ? NS.EraIcons.data(name, size, era) : null;
   }
   function iconSizeFromClass(cls) {
     var m = /icon-(\d+)/.exec(cls || '');
     return m ? parseInt(m[1], 10) : 16;
   }
-  function svgIcon(name, cls) {
+  function svgIcon(name, cls, era) {
     var size = iconSizeFromClass(cls);
-    var img = el('img', { class: cls || 'icon', alt: '', draggable: 'false', 'data-icon': name });
-    var src = iconData(name, size);
+    var img = el('img', { class: cls || 'icon', alt: '', draggable: 'false', 'data-icon': name, 'data-icon-era': era });
+    var src = iconData(name, size, era);
     img.src = src || '#icon-faltante';
     return img;
   }
@@ -155,7 +151,7 @@
     for (var i = 0; i < els.length; i++) {
       var elN = els[i];
       var name = elN.getAttribute('data-icon');
-      var src = iconData(name, iconSizeFromClass(elN.className));
+      var src = iconData(name, iconSizeFromClass(elN.className), elN.dataset.iconEra);
       if (src) elN.setAttribute('src', src);
     }
   }

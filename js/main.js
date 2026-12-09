@@ -19,29 +19,6 @@
     Util.applyDataIcons(document);
     if (NS.I18n) NS.I18n.init();
 
-    // Compatibilidad de iconos: en motores antiguos <use> necesita xlink:href.
-    // (Los iconos ya se incrustan literalmente, esto es una red de seguridad.)
-    try {
-      var xlinkNS = 'http://www.w3.org/1999/xlink';
-      var fixUse = function (root) {
-        var uses = root.querySelectorAll ? root.querySelectorAll('use') : [];
-        for (var i = 0; i < uses.length; i++) {
-          var u = uses[i];
-          var h = u.getAttribute('href');
-          if (h && !u.getAttributeNS(xlinkNS, 'href')) u.setAttributeNS(xlinkNS, 'xlink:href', h);
-        }
-      };
-      fixUse(document);
-      new MutationObserver(function (muts) {
-        for (var m = 0; m < muts.length; m++) {
-          for (var k = 0; k < muts[m].addedNodes.length; k++) {
-            var n = muts[m].addedNodes[k];
-            if (n && n.nodeType === 1) fixUse(n);
-          }
-        }
-      }).observe(document.body, { childList: true, subtree: true });
-    } catch (e) {}
-
     // Atajos globales + easter eggs
     var konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
     var konamiIdx = 0;

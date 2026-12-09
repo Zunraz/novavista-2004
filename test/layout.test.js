@@ -58,11 +58,11 @@ function ok(cond, name, extra) {
   var startUi = await page.evaluate(function () {
     var apps = document.getElementById('taskbar-apps');
     return {
-      panes: document.querySelectorAll('#btn-start .start-logo i').length,
+      emblem: (document.querySelector('#btn-start img.start-logo')?.src || '').startsWith('data:image/png'),
       gap: parseFloat(getComputedStyle(apps).gap) || 0
     };
   });
-  ok(startUi.panes === 4, 'icono Inicio compuesto y correctamente renderizado');
+  ok(startUi.emblem, 'icono Inicio PNG correctamente renderizado');
   ok(startUi.gap >= 5, 'botones de tareas con separación legible');
   await page.evaluate(function () { window.NovaOS.I18n.set('en'); });
   await page.waitForTimeout(150);

@@ -181,7 +181,7 @@
     var backdrop = U.el('section', { class: 'era-boot era-boot-' + era.id, role: 'dialog', 'aria-modal': 'true', 'aria-label': era.name });
     NS.Art.backdrop(backdrop, era);
     var content = U.el('div', { class: 'era-boot-content' });
-    NS.Art.brand(content);
+    NS.Art.brand(content, era.id);
     content.appendChild(U.el('div', { class: 'era-boot-year', text: String(era.year) }));
     content.appendChild(U.el('h2', { text: era.name }));
     var status = U.el('p', { role: 'status', text: tr('Comprobando componentes…', 'Checking components…') });

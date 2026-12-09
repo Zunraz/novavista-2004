@@ -59,9 +59,11 @@
     title.appendChild(ico);
     title.appendChild(Util.el('span', { text: def.title }));
     var btns = Util.el('div', { class: 'win-btns' });
-    var bMin = Util.el('button', { class: 'wc-min', text: '_', title: 'Minimizar' });
-    var bMax = Util.el('button', { class: 'wc-max', text: '□', title: 'Maximizar' });
-    var bCls = Util.el('button', { class: 'wc-close', text: '✕', title: 'Cerrar' });
+    var bMin = Util.el('button', { class: 'wc-min', title: 'Minimizar' }, [Util.svgIcon('ic-minimize')]);
+    var bMax = Util.el('button', { class: 'wc-max', title: 'Maximizar' }, [
+      Util.svgIcon('ic-maximize', 'icon wc-expand-glyph'), Util.svgIcon('ic-restore', 'icon wc-restore-glyph')
+    ]);
+    var bCls = Util.el('button', { class: 'wc-close', title: 'Cerrar' }, [Util.svgIcon('ic-close')]);
     bMin.addEventListener('click', function (e) { e.stopPropagation(); minimize(id); });
     bMax.addEventListener('click', function (e) { e.stopPropagation(); toggleMaximize(id); });
     bCls.addEventListener('click', function (e) { e.stopPropagation(); close(id); });
