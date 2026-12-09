@@ -27,11 +27,12 @@
     var box = Util.$('#login-users');
     box.innerHTML = '';
     var profs = NS.Save.listProfiles();
+    Util.$('#login-box > .login-sub').hidden = !profs.length;
     if (!profs.length) {
       box.appendChild(Util.el('div', { class: 'empty', text: 'Aún no hay cuentas locales. Crea una o entra con tu cuenta en línea.' }));
     }
     profs.forEach(function (p) {
-      var row = Util.el('div', { class: 'login-user' });
+      var row = Util.el('button', { type: 'button', class: 'login-user' });
       row.appendChild(Util.svgIcon(AVS()[(p.avatar || 0) % AVS().length], 'icon icon-48'));
       var info = Util.el('div', { style: { flex: '1' } });
       info.appendChild(Util.el('div', { class: 'lu-name', text: p.name }));
@@ -148,8 +149,8 @@
     var cancel = Util.el('button', { class: 'xp-btn', text: 'Cancelar' });
     cancel.addEventListener('click', function () {
       box.innerHTML = '';
-      box.appendChild(Util.el('div', { class: 'login-title', text: 'NovaVista 2004' }));
-      box.appendChild(Util.el('div', { class: 'login-sub', text: 'Para comenzar, haga clic en su nombre de usuario' }));
+      box.appendChild(Util.el('div', { class: 'login-title', text: 'Cuentas' }));
+      box.appendChild(Util.el('div', { class: 'login-sub', text: 'Elige una cuenta para entrar.' }));
       var users = Util.el('div', { id: 'login-users' });
       box.appendChild(users);
       var nb = Util.el('button', { class: 'xp-btn primary', id: 'login-new', text: 'Crear cuenta nueva...' });

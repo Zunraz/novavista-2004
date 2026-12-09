@@ -6,6 +6,15 @@
   try { lang = localStorage.getItem('novavista.language') === 'en' ? 'en' : 'es'; } catch (e) {}
 
   var D = {
+    'Omitir arranque':'Skip startup',
+    'Cuentas':'Accounts',
+    'Elige una cuenta para entrar.':'Choose an account to sign in.',
+    'Distrito del puerto':'Harbour District',
+    'De la época':'Era default',
+    'Puerto · 2004':'Harbour · 2004',
+    'Puerto · 2012':'Harbour · 2012',
+    'Puerto · 2020':'Harbour · 2020',
+    'Puerto · 2026':'Harbour · 2026',
     'Centro de software':'Software Center',
     'Efectivo':'Cash',
     'Fondo de la época':'Era wallpaper',

@@ -2,6 +2,13 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.9.0 · Distrito del puerto
+
+- Cuatro panoramas originales muestran el puerto de NovaCorp en 2004, 2012, 2020 y 2026. La serie aparece en el escritorio, la galería, NovaNet, MontaPC y las transiciones del sistema.
+- Nueva identidad para el arranque, el inicio de sesión y el escritorio. El emblema y la firma sonora se mantienen a través de las épocas, con materiales y timbres propios.
+- La interfaz de las aplicaciones comparte una base de color, contraste e iconografía. La mesa de NovaPinball, el billar y Circuito Nova también cambian de paleta con la época.
+- Se incluye la guía de dirección de arte con reglas para extender la interfaz, las ilustraciones y los juegos.
+
 ## 0.8.0 · Circuito Nova
 
 - MontaPC ofrece procesador, memoria, almacenamiento y gráfica propios de Classic, Aero, Metro y Nova, además de la tarjeta de red Pulso. El catálogo incorporó doce nuevos modelos de Blender con render y visor giratorio, y se puede filtrar por tipo de pieza.

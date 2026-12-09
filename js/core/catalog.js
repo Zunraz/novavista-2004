@@ -55,6 +55,10 @@
   /* ---------- Fondos de pantalla y temas ---------- */
   var WALLPAPERS = [
     { id: 'auto', name: 'Fondo de la época' },
+    { id: 'harbour-classic', name: 'Puerto · 2004' },
+    { id: 'harbour-aero', name: 'Puerto · 2012' },
+    { id: 'harbour-metro', name: 'Puerto · 2020' },
+    { id: 'harbour-nova', name: 'Puerto · 2026' },
     { id: 'foto1',   name: 'Colinas al atardecer' },
     { id: 'foto2',   name: 'Desierto dorado' },
     { id: 'foto3',   name: 'Bosque frondoso' },
@@ -74,7 +78,7 @@
     { id: 'bosque',  name: 'Bosque nocturno' }
   ];
   var THEMES = [
-    { id: 'luna',   name: 'Luna (azul)' },
+    { id: 'luna',   name: 'De la época' },
     { id: 'olive',  name: 'Oliva (verde)' },
     { id: 'silver', name: 'Plata' }
   ];
@@ -130,10 +134,10 @@
 
   /* ---------- Eras del sistema e historia ---------- */
   var ERAS = [
-    { id: 'classic', year: 2004, name: 'NovaVista Classic', wallpaper: 'foto1', desc: 'Plástico azul, módem y el comienzo de RED-NOVA.', cash: 0, coins: 0, level: 1, legacy: 0 },
-    { id: 'aero', year: 2012, name: 'NovaVista Aero', wallpaper: 'aero-ribbon', desc: 'Cristal, widgets y una red que ya nunca duerme.', cash: 25000, coins: 10, level: 8, legacy: 0, campaign: 'main-null' },
-    { id: 'metro', year: 2020, name: 'NovaVista Metro', wallpaper: 'metro-blocks', desc: 'Una interfaz plana para una red demasiado profunda.', cash: 125000, coins: 35, level: 15, legacy: 1, campaign: 'main-stack' },
-    { id: 'nova', year: 2026, name: 'NovaVista Nova', wallpaper: 'nova-horizon', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3, campaign: 'main-packets' }
+    { id: 'classic', year: 2004, name: 'NovaVista Classic', wallpaper: 'harbour-classic', desc: 'Plástico azul, módem y el comienzo de RED-NOVA.', cash: 0, coins: 0, level: 1, legacy: 0 },
+    { id: 'aero', year: 2012, name: 'NovaVista Aero', wallpaper: 'harbour-aero', desc: 'Cristal, widgets y una red que ya nunca duerme.', cash: 25000, coins: 10, level: 8, legacy: 0, campaign: 'main-null' },
+    { id: 'metro', year: 2020, name: 'NovaVista Metro', wallpaper: 'harbour-metro', desc: 'Una interfaz plana para una red demasiado profunda.', cash: 125000, coins: 35, level: 15, legacy: 1, campaign: 'main-stack' },
+    { id: 'nova', year: 2026, name: 'NovaVista Nova', wallpaper: 'harbour-nova', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3, campaign: 'main-packets' }
   ];
   var HARDWARE = [
     { id: 'classic-cpu', kind: 'cpu', era: 0, name: 'Nexo · 900 MHz', price: 85, energy: 0, recovery: 0.01, disk: 0, speed: 0 },

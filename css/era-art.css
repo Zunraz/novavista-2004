@@ -29,27 +29,6 @@
 }
 .wp-bosque::after { inset: 48% -4% 0; background: #0c2123; transform: scaleX(-1); }
 
-/* Shared application surfaces with distinct materials for each era. */
-.era-classic {
-  --art-ink: #244170; --art-border: #8d9fbb; --art-paper: #fffdf3;
-  --art-row: #f7f8fb; --art-selected: #dceaff; --art-radius: 3px;
-  --art-toolbar: linear-gradient(#fcfdff, #d9e3f5 54%, #cbd9ed);
-}
-.era-aero {
-  --art-ink: #18536b; --art-border: #a0beca; --art-paper: #f7fcfd;
-  --art-row: #ebf7fa; --art-selected: #d1edf1; --art-radius: 7px;
-  --art-toolbar: linear-gradient(#fbffff, #dceff5 47%, #c5e1eb 50%, #eef9fc);
-}
-.era-metro {
-  --art-ink: #104c62; --art-border: #a7bbc3; --art-paper: #f9fbfc;
-  --art-row: #eef4f7; --art-selected: #d2edf2; --art-radius: 0px;
-  --art-toolbar: #dce6eb;
-}
-.era-nova {
-  --art-ink: #4a3c79; --art-border: #c6bfdf; --art-paper: #fdfcff;
-  --art-row: #f3effa; --art-selected: #e7defc; --art-radius: 10px;
-  --art-toolbar: linear-gradient(105deg, #faf7ff, #ece6f7);
-}
 .panel, .software-product, .lab-original {
   border-color: var(--art-border); background: var(--art-paper); border-radius: var(--art-radius);
 }

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/aero-lab.css">
 <link rel="stylesheet" href="css/era-art.css">
 <link rel="stylesheet" href="css/circuit.css">
+<link rel="stylesheet" href="css/art-system.css">
 </head>
 <body>
 
@@ -30,10 +31,9 @@
   </defs>
 
   <symbol id="ic-logo" viewBox="0 0 32 32">
-    <rect x="2" y="10" width="24" height="12" rx="1" fill="url(#g-flag)"/>
-    <rect x="26" y="8" width="4" height="16" rx="1" fill="#e8b23a"/>
-    <path d="M6 14h10v4H6z" fill="#fff" opacity="0.9"/>
-    <circle cx="22" cy="16" r="2" fill="#fff"/>
+    <rect x="1" y="1" width="30" height="30" rx="5" fill="#252839"/>
+    <path d="M5 7l7-3v24l-7 2zM11 7l5-3 13 19-5 3zM23 15l6-3v16l-6 2z" fill="#ffc184"/>
+    <circle cx="26" cy="6" r="3" fill="#fff5e0"/>
   </symbol>
   <symbol id="ic-browser" viewBox="0 0 32 32">
     <circle cx="16" cy="16" r="13" fill="#3f8fd6" stroke="#1c4f86" stroke-width="1.5"/>
@@ -387,9 +387,12 @@
 
 <!-- ============ OVERLAYS ============ -->
 <div id="boot-screen">
-  <div id="boot-bios"></div>
-  <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
-  <div id="boot-skip">Haga clic para omitir</div>
+  <div class="boot-terminal">
+    <header class="boot-brand"><span class="art-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>NovaVista 2004</b></header>
+    <div id="boot-bios"></div>
+    <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
+    <button id="boot-skip" type="button">Omitir arranque</button>
+  </div>
 </div>
 
 <div id="shutdown-screen" class="hidden">
@@ -403,20 +406,17 @@
 <!-- ============ INICIO DE SESIÓN (cuentas de usuario) ============ -->
 <div id="login-screen" class="hidden">
   <div class="login-brand">
-    <span class="login-edition">PERSONAL EDITION</span>
-    <span class="start-logo login-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="login-mark art-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <div class="login-wordmark">NovaVista<span>2004</span></div>
-    <p>Tu equipo. Tu mundo. Tu historia.</p>
     <div class="login-brand-rule"></div>
-    <small>Todo empieza en tu escritorio.</small>
+    <small>NovaCorp Systems · Personal Edition</small>
   </div>
   <div id="login-box">
-    <div class="login-title">NovaVista 2004</div>
-    <div class="login-sub">Para comenzar, haga clic en su nombre de usuario</div>
+    <div class="login-title">Cuentas</div>
+    <div class="login-sub">Elige una cuenta para entrar.</div>
     <div id="login-users"></div>
     <button id="login-new" class="xp-btn primary">Crear cuenta nueva...</button>
   </div>
-  <div class="login-footer"><span>NovaVista 2004 · Personal Edition</span><span>Bienvenido a casa.</span></div>
 </div>
 
 <div id="desktop">
@@ -429,7 +429,7 @@
 </div>
 
 <div id="taskbar">
-  <button id="btn-start" class="start-btn"><span class="start-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="start-text">Inicio</span></button>
+  <button id="btn-start" class="start-btn"><span class="start-logo art-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="start-text">Inicio</span></button>
   <div id="quicklaunch"></div>
   <div id="taskbar-apps"></div>
   <div id="tray">
@@ -466,6 +466,7 @@
 <script src="js/core/catalog.js"></script>
 <script src="js/core/save.js"></script>
 <script src="js/core/assets.js"></script>
+<script src="js/core/art.js"></script>
 <script src="js/core/aero-assets.js"></script>
 <script src="js/core/montapc-assets.js"></script>
 <script src="js/core/era-icons.js"></script>

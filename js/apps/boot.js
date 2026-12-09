@@ -9,10 +9,10 @@
     ['NovaVista 2004 Edition — BIOS v2.04', 'b-ok'],
     ['Copyright (C) 2004 NovaCorp Systems, Ltd.', ''],
     ['', ''],
-    ['CPU: Pentium IV 2.4 GHz', 'b-ok'],
+    ['CPU: NovaCore NX-04  OK', 'b-ok'],
     ['Memoria: 256 MB DDR (comprobando...)  OK', 'b-ok'],
     ['Disco: 40 GB ATA 100  OK', 'b-ok'],
-    ['Tarjeta de red: Realtek RTL8139  OK', 'b-ok'],
+    ['Controlador RED-NOVA  OK', 'b-ok'],
     ['Módem: 56K V.92  detectado', 'b-warn'],
     ['Detectando dispositivos IDE...  OK', 'b-ok'],
     ['Detectando unidades USB...  ninguna', 'b-warn'],
@@ -33,7 +33,7 @@
     booting = true;
     var biosEl = NS.Util.$('#boot-bios');
     var barEl = NS.Util.$('#boot-bar');
-    var skipEl = NS.Util.$('#boot-skip');
+    NS.Art.backdrop(NS.Util.$('#login-screen'), NS.Catalog.ERAS[0]);
     biosEl.innerHTML = '';
     barEl.style.width = '0%';
 
@@ -96,7 +96,15 @@
       }, 300);
     }
 
-    nextLine().then(progress).then(finish);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      BIOS_LINES.forEach(function (line) {
+        biosEl.appendChild(NS.Util.el('div', { class: line[1], text: line[0] }));
+      });
+      barEl.style.width = '100%';
+      setTimeout(finish, 900);
+    } else {
+      nextLine().then(progress).then(finish);
+    }
   }
 
   /* ---------- apagado / reinicio ---------- */

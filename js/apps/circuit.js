@@ -118,7 +118,7 @@
     return true;
   }
 
-  function track(ctx) {
+  function track(ctx, art) {
     ctx.beginPath();
     route.forEach(function (point, index) {
       if (index) ctx.lineTo(point.x, point.y);
@@ -126,13 +126,13 @@
     });
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#668a81';
+    ctx.strokeStyle = art.rail;
     ctx.lineWidth = roadWidth + 18;
     ctx.stroke();
-    ctx.strokeStyle = '#37465a';
+    ctx.strokeStyle = art.road;
     ctx.lineWidth = roadWidth;
     ctx.stroke();
-    ctx.strokeStyle = '#a4a99e';
+    ctx.strokeStyle = art.line;
     ctx.lineWidth = 2;
     ctx.setLineDash([9, 15]);
     ctx.stroke();
@@ -218,16 +218,29 @@
 
   function paint(canvas, ctx, race) {
     var spec = race.spec, car = position(race.distance, race.lane);
+    var art = NS.Art.arcade();
     if (canvas.width !== spec.width || canvas.height !== spec.height) {
       canvas.width = spec.width;
       canvas.height = spec.height;
     }
     ctx.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0);
-    ctx.fillStyle = '#25454d';
+    ctx.fillStyle = art.ground;
     ctx.fillRect(0, 0, viewWidth, viewHeight);
     ctx.save();
     ctx.translate(viewWidth / 2 - car.x, viewHeight * .70 - car.y);
-    track(ctx);
+    if (spec.width >= 480) {
+      ctx.strokeStyle = art.shadow;
+      ctx.globalAlpha = .35;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var y = Math.floor((car.y - viewHeight) / 22) * 22; y < car.y + viewHeight; y += 22) {
+        ctx.moveTo(car.x - viewWidth / 2, y);
+        ctx.lineTo(car.x + viewWidth / 2, y);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    track(ctx, art);
     lineAt(ctx, startAt);
     lineAt(ctx, finishAt);
     var clockMs = race.clock * 1000;
@@ -243,7 +256,7 @@
       });
     });
     race.opponents.forEach(function (opponent) { drawCar(ctx, opponent.at, opponent.lane, opponent.color, false); });
-    drawCar(ctx, race.distance, race.lane, '#64e2a8', true);
+    drawCar(ctx, race.distance, race.lane, art.accent, true);
     ctx.restore();
     // Outline the active route on a compact minimap.
     ctx.save();

@@ -35,6 +35,7 @@
     var era = (NS.Catalog.ERAS[s.meta.era || 0] || NS.Catalog.ERAS[0]).id;
     document.body.className = 'theme-' + (s.settings.theme || 'luna') + ' era-' + era;
     Util.applyDataIcons(document);
+    NS.Art.refresh();
   }
 
   function buildIcons() {

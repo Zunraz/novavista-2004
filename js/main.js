@@ -99,6 +99,7 @@
     NS.Desktop.refresh();
     NS.Desktop.buildIcons();
     NS.Audio.setEnabled(S.settings.sound);
+    NS.Audio.startup();
     NS.Taskbar.buildStartMenu();
     NS.Taskbar.refreshTray();
     NS.Taskbar.updateLanguage();

@@ -295,6 +295,7 @@
       contentEl.innerHTML = routeToHtml(route);
       if (!documentSource) documentSource = contentEl.innerHTML;
       wireLinks(contentEl);
+      if (route === 'nova://inicio') NS.Art.backdrop(Util.$('.web-search-wrap', contentEl));
       if (NS.Dossiers) NS.Dossiers.wire(contentEl, route);
       if (NS.HardwareShop) NS.HardwareShop.wire(contentEl, route);
       if (NS.CasePages) NS.CasePages.wire(contentEl, route);

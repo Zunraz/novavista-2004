@@ -275,12 +275,13 @@
   /* -------- dibujo -------- */
   function draw() {
     if (!ctx) return;
+    var art = NS.Art.arcade();
     // mesa
-    ctx.fillStyle = '#123a1e';
+    ctx.fillStyle = art.shadow;
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#2c7a3e';
+    ctx.fillStyle = art.pool;
     ctx.fillRect(T.x0 - 4, T.y0 - 4, T.x1 - T.x0 + 8, T.y1 - T.y0 + 8);
-    ctx.strokeStyle = '#0f2a14';
+    ctx.strokeStyle = art.rail;
     ctx.lineWidth = 4;
     ctx.strokeRect(T.x0, T.y0, T.x1 - T.x0, T.y1 - T.y0);
     // línea de cabecera

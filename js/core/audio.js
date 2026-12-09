@@ -39,6 +39,19 @@
     } catch (e) {}
   }
 
+  function harbourChime(era, reverse) {
+    var voice = {
+      classic: { base: 392, wave: 'square', gain: .035, interval: .12 },
+      aero: { base: 440, wave: 'sine', gain: .12, interval: .16 },
+      metro: { base: 349.23, wave: 'triangle', gain: .1, interval: .10 },
+      nova: { base: 493.88, wave: 'sine', gain: .13, interval: .19 }
+    }[era] || { base: 392, wave: 'triangle', gain: .11, interval: .13 };
+    var motif = reverse ? [2, 1.5, 1] : [1, 1.5, 2];
+    motif.forEach(function (ratio, index) {
+      tone(voice.base * ratio, index === motif.length - 1 ? .45 : .16, voice.wave, voice.gain, index * voice.interval);
+    });
+  }
+
   var S = {
     setEnabled: function (on) { enabled = !!on; },
     isEnabled: function () { return enabled; },
@@ -59,18 +72,13 @@
     popup: function () { tone(600, 0.08, 'sine', 0.1); tone(900, 0.1, 'sine', 0.08, 0.07); },
     notify: function () { tone(1250, 0.09, 'sine', 0.09); tone(1250, 0.09, 'sine', 0.09, 0.13); },
     startup: function () {
-      tone(523.25, 0.14, 'sine', 0.16); tone(659.25, 0.14, 'sine', 0.16, 0.12);
-      tone(783.99, 0.14, 'sine', 0.16, 0.24); tone(1046.5, 0.5, 'sine', 0.2, 0.36);
+      harbourChime(NS.EraIcons.era(), false);
     },
     shutdown: function () {
-      tone(1046.5, 0.12, 'sine', 0.16); tone(783.99, 0.12, 'sine', 0.16, 0.12);
-      tone(659.25, 0.12, 'sine', 0.16, 0.24); tone(523.25, 0.4, 'sine', 0.16, 0.36);
+      harbourChime(NS.EraIcons.era(), true);
     },
     bootBeep: function () { tone(880, 0.05, 'square', 0.06); },
-    eraBoot: function (id) {
-      var notes = { aero: [392, 523.25, 659.25, 880], metro: [261.63, 392, 523.25, 698.46], nova: [329.63, 493.88, 739.99, 987.77] }[id] || [523.25, 659.25];
-      notes.forEach(function (note, index) { tone(note, index === notes.length - 1 ? 0.42 : 0.18, id === 'metro' ? 'triangle' : 'sine', 0.12, index * 0.15); });
-    }
+    eraBoot: function (id) { harbourChime(id, false); }
   };
 
   NS.Audio = S;

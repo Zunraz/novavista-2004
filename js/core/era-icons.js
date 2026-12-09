@@ -3,6 +3,7 @@
   'use strict';
   var NS = window.NovaOS, cache = {};
   var shapes = {
+    'ic-logo':['#bb7953','<path d="M6 8v17m0-16 20 15m0-10v12"/><circle cx="26" cy="6" r="2"/>'],
     'ic-circuit':['#1b7c75','<path d="M5 8h22L15 25H5l8-10h-8zM21 7v9m-4-4h9M6 22l6-8"/>'],
     'ic-wallet':['#358960','<rect x="4" y="8" width="24" height="16" rx="2"/><circle cx="16" cy="16" r="3.5"/><path d="M7 12l3-1m12 10 3-1"/>'],
     'ic-montapc':['#b28242','<path d="M4 10l12-6 12 6v14l-12 5-12-5zM4 10l12 6 12-6M16 16v13M10 7l12 6v5"/>'],
@@ -59,11 +60,11 @@
       frame = '<defs><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#f1ffff" stop-opacity=".95"/><stop offset=".5" stop-color="' + color + '" stop-opacity=".6"/><stop offset="1" stop-color="' + color + '"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="7" fill="url(#glass)" stroke="#f2fbff"/><path d="M4 14V9a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v5c-10-4-14 3-24 0" fill="#fff" opacity=".4"/>';
       ink = '<g transform="translate(4 4) scale(.75)" color="#173d57">' + def[1] + '</g>';
     } else if (e === 'metro') {
-      frame = '<rect x="1" y="1" width="30" height="30" fill="' + color + '"/>';
-      ink = '<g transform="translate(5 5) scale(.69)" color="#fff" stroke-width="1.7">' + def[1] + '</g>';
+      frame = '<rect x="1" y="1" width="30" height="30" fill="#173039"/><path d="M1 1h4v30H1z" fill="' + color + '"/>';
+      ink = '<g transform="translate(5 5) scale(.69)" color="#f0fcf8" stroke-width="1.7">' + def[1] + '</g>';
     } else {
-      frame = '<rect x="1" y="2" width="30" height="29" rx="9" fill="#11162c" opacity=".2"/><rect x="1" y="1" width="30" height="29" rx="9" fill="#f2edfc"/><circle cx="25" cy="7" r="3" fill="' + color + '" opacity=".25"/>';
-      ink = '<g transform="translate(5 4) scale(.7)" color="' + color + '" stroke-width="2.2">' + def[1] + '</g>';
+      frame = '<rect x="1" y="2" width="30" height="29" rx="9" fill="#120d23" opacity=".42"/><rect x="1" y="1" width="30" height="29" rx="9" fill="#3c314e"/><circle cx="26" cy="6" r="2" fill="' + color + '"/>';
+      ink = '<g transform="translate(5 4) scale(.7)" color="#f3e5ff" stroke-width="2.2">' + def[1] + '</g>';
     }
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g stroke="none">' + frame + '</g>' + ink + '</svg>';
     return cache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);

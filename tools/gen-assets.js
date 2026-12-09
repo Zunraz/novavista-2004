@@ -68,6 +68,11 @@ const WALL_NAMES = ['Colinas al atardecer', 'Desierto dorado', 'Bosque frondoso'
     const bytes = fs.readFileSync(path.join(ROOT, 'art', 'wallpapers', id + '.webp'));
     return [id, { name, src: 'data:image/webp;base64,' + bytes.toString('base64') }];
   }));
+  for (const era of ['classic', 'aero', 'metro', 'nova']) {
+    const id = 'harbour-' + era;
+    const bytes = fs.readFileSync(path.join(ROOT, 'art', 'district', id + '.webp'));
+    walls[id] = { src: 'data:image/webp;base64,' + bytes.toString('base64') };
+  }
 
   // ---- fondos procedurales (estilo Bliss) como complemento ----
   const proc = await page.evaluate(async () => {
@@ -141,7 +146,7 @@ const WALL_NAMES = ['Colinas al atardecer', 'Desierto dorado', 'Bosque frondoso'
     };
   });
 
-  console.log('Fondos integrados:', WALL_NAMES.length);
+  console.log('Fondos integrados:', Object.keys(walls).length);
 
   // ---- escribir js/core/assets.js ----
   const out = `/* ============================================================

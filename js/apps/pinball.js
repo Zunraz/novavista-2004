@@ -24,7 +24,7 @@
   var launcher = 0;
   var waiting = false;       // bola en el lanzador lateral
   var targetFlash = 0;       // parpadeo de dianas al golpearlas
-  var chargeDisplay, statusDisplay, fieldBackground;
+  var chargeDisplay, statusDisplay, fieldBackground, fieldMaterial;
   var leftAngle, rightAngle, ballSave, saverUsed, combo, comboTime, targetsHit;
   var bumperFlash = [];
   var prize = 0;
@@ -293,6 +293,14 @@
   /* -------- dibujo -------- */
   function draw() {
     if (!ctx) return;
+    var art = NS.Art.arcade();
+    if (fieldMaterial !== art) {
+      fieldMaterial = art;
+      fieldBackground = ctx.createLinearGradient(0, 0, W, H);
+      fieldBackground.addColorStop(0, art.road);
+      fieldBackground.addColorStop(.58, art.shadow);
+      fieldBackground.addColorStop(1, art.ground);
+    }
     ctx.fillStyle = fieldBackground;
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#78cfc247';
@@ -318,7 +326,7 @@
     ctx.arc(W / 2, 313, 24, 0, Math.PI * 2);
     ctx.arc(W / 2, 313, 10, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = '#70b4d7';
+    ctx.strokeStyle = art.rail;
     ctx.lineWidth = 3;
     ctx.strokeRect(WALL_SIDE, WALL_TOP, W - WALL_SIDE * 2, BOTTOM_Y - WALL_TOP);
     ctx.beginPath();
@@ -356,7 +364,7 @@
     BUMPERS.forEach(function (b, i) {
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = bumperFlash[i] > 0 ? '#fff0b0' : '#f27962';
+      ctx.fillStyle = bumperFlash[i] > 0 ? '#fff0b0' : art.accent;
       ctx.fill();
       ctx.strokeStyle = '#7a1c1c';
       ctx.lineWidth = 3;
@@ -401,8 +409,8 @@
     });
 
     // flippers
-    drawFlipper(FL_PIV_L, leftAngle);
-    drawFlipper(FL_PIV_R, rightAngle);
+    drawFlipper(FL_PIV_L, leftAngle, art.accent);
+    drawFlipper(FL_PIV_R, rightAngle, art.accent);
 
     // lanzador lateral
     ctx.strokeStyle = '#2a4a8a';
@@ -457,9 +465,9 @@
     chargeDisplay.value = launcher;
   }
 
-  function drawFlipper(pivot, angle) {
+  function drawFlipper(pivot, angle, color) {
     var e = { x: pivot.x + Math.cos(angle) * FL_LEN, y: pivot.y + Math.sin(angle) * FL_LEN };
-    ctx.strokeStyle = '#c03030';
+    ctx.strokeStyle = color;
     ctx.lineWidth = FL_THICK;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -543,12 +551,7 @@
     var stage = Util.el('div', { class: 'pin-stage' });
     cv = Util.el('canvas', { width: W, height: H, tabindex: '0', 'aria-label': tr('Mesa NovaPinball', 'NovaPinball table') });
     try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
-    if (ctx) {
-      fieldBackground = ctx.createLinearGradient(0, 0, W, H);
-      fieldBackground.addColorStop(0, '#1a4260');
-      fieldBackground.addColorStop(0.55, '#12213b');
-      fieldBackground.addColorStop(1, '#2b183a');
-    }
+    fieldMaterial = null;
     var overlay = Util.el('div', { class: 'pin-overlay hidden', id: 'pinball-overlay' });
     stage.append(cv, overlay);
     var side = Util.el('div', { class: 'pin-console' });

@@ -47,11 +47,16 @@
       return gallery;
     }
     var standard = NS.Catalog.WALLPAPERS.filter(function (wall) { return wall.id === 'auto' || /^foto\d+$/.test(wall.id); });
-    var retro = NS.Catalog.WALLPAPERS.filter(function (wall) { return !standard.includes(wall); });
+    var harbour = NS.Catalog.WALLPAPERS.filter(function (wall) { return wall.id.indexOf('harbour-') === 0; });
+    var retro = NS.Catalog.WALLPAPERS.filter(function (wall) { return !standard.includes(wall) && !harbour.includes(wall); });
     sc.appendChild(grid(standard));
-    var more = Util.el('details', { class: 'wallpaper-more' }, [Util.el('summary', { text: 'Fondos ilustrados' }), grid(retro)]);
-    more.open = retro.some(function (wall) { return wall.id === state.settings.wallpaper; });
-    sc.appendChild(more);
+    function collection(name, walls) {
+      var more = Util.el('details', { class: 'wallpaper-more' }, [Util.el('summary', { text: name }), grid(walls)]);
+      more.open = walls.some(function (wall) { return wall.id === state.settings.wallpaper; });
+      sc.appendChild(more);
+    }
+    collection('Distrito del puerto', harbour);
+    collection('Fondos ilustrados', retro);
     var unlocked = NS.WebSecrets.unlockedWallpapers();
     if (unlocked.length) {
       sc.append(Util.el('h4', { class: 'cfg-title', text: 'Fondos desbloqueados' }), grid(unlocked));
