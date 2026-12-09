@@ -174,11 +174,17 @@
   }
 
   function hardwareForEra(era) {
-    return Cat.HARDWARE.find(function (part) { return part.era === era; });
+    return Cat.HARDWARE.find(function (part) { return part.era === era && part.milestone; });
   }
 
   function availableHardware() {
     return Cat.HARDWARE.filter(function (part) { return part.era <= S.meta.era; });
+  }
+
+  function hardwareTier(kind) {
+    return Cat.HARDWARE.reduce(function (tier, part) {
+      return part.kind === kind && S.hardware[part.id] === 'installed' ? Math.max(tier, part.era + 1) : tier;
+    }, 0);
   }
 
   function hasApp(id) {
@@ -488,12 +494,12 @@
   /* ---------------- carga / guardado ---------------- */
   function repair(o) {
     if (!o.licenses || typeof o.licenses !== 'object' || Array.isArray(o.licenses)) {
-      o.licenses = Object.fromEntries(Object.keys(Cat.SOFTWARE).map(function (id) { return [id, true]; }));
+      o.licenses = Object.fromEntries(Object.keys(Cat.SOFTWARE).filter(function (id) { return id !== 'circuit'; }).map(function (id) { return [id, true]; }));
     }
     if (!o.hardware || typeof o.hardware !== 'object') {
       o.hardware = {};
-      Cat.HARDWARE.slice(0, 3).forEach(function (part) {
-        if (part.era <= o.meta.era) o.hardware[part.id] = 'installed';
+      Cat.HARDWARE.forEach(function (part) {
+        if (part.milestone && part.era <= o.meta.era) o.hardware[part.id] = 'installed';
       });
     }
     // Recalcula máximos derivados y sanea valores sueltos
@@ -661,7 +667,7 @@
     addFollowers: addFollowers, addDataMB: addDataMB, sellDataMB: sellDataMB,
     buyUpgrade: buyUpgrade, buyImplant: buyImplant, buyTool: buyTool, useTool: useTool, claimAchievement: claimAchievement,
     upgradeEra: upgradeEra, eraUpgradeStatus: eraUpgradeStatus, markLoreRead: markLoreRead,
-    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra, availableHardware: availableHardware,
+    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra, availableHardware: availableHardware, hardwareTier: hardwareTier,
     hasApp: hasApp, installApp: installApp,
     browserDelay: function () { return 225 - hardwareBonus('speed', S); },
     pinObjective: pinObjective, unpinObjective: unpinObjective,

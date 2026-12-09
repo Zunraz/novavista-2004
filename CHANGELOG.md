@@ -2,6 +2,12 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.8.0 · Circuito Nova
+
+- MontaPC ofrece procesador, memoria, almacenamiento y gráfica propios de Classic, Aero, Metro y Nova, además de la tarjeta de red Pulso. El catálogo incorporó doce nuevos modelos de Blender con render y visor giratorio, y se puede filtrar por tipo de pieza.
+- **Circuito Nova** es una demo gratuita de carreras urbanas en vista cenital, con un recorrido de salida a meta, rivales de IA, récord local, controles táctiles y teclado.
+- El equipo base simula **4 FPS a 192 × 120** y un rival. Una gráfica mejora la resolución y los FPS, la memoria aumenta los objetos visibles, el almacenamiento reduce la espera al cargar nuevos tramos y el procesador añade rivales. Se aplica la mejor pieza montada de cada tipo al empezar una carrera.
+
 ## 0.7.1 · Catálogo por época
 
 - MontaPC estrena cada componente al llegar a su época y conserva las piezas de catálogo anteriores. La tienda se actualiza aunque ya esté abierta durante el cambio de sistema.

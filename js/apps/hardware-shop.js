@@ -3,6 +3,11 @@
   'use strict';
   var NS = window.NovaOS, U = NS.Util;
   var address = 'nova://montapc';
+  var selectedKind = '';
+  var kinds = {
+    cpu: ['Procesadores', 'Processors'], ram: ['Memoria', 'Memory'], drive: ['Almacenamiento', 'Storage'],
+    gpu: ['Gráficas', 'Graphics'], network: ['Red', 'Networking']
+  };
   function tr(es, en) { return NS.I18n.get() === 'en' ? en : es; }
 
   function shopLink(host) {
@@ -12,20 +17,33 @@
   }
 
   function effect(part) {
-    if (part.id === NS.AeroCard.partId) return tr('Desbloquea Marea de fósforo en Apariencia', 'Unlocks Phosphor Tide in Appearance');
-    if (part.energy) return '+' + part.energy + tr(' de energía máxima y +', ' max energy and +') + part.recovery.toFixed(3) + tr(' de energía/s', ' energy/s');
-    if (part.disk) return '+' + U.fmtInt(part.disk) + tr(' MB de almacenamiento', ' MB of storage');
-    return tr('NovaNet carga 160 ms más rápido por página', 'NovaNet loads 160 ms faster per page');
+    var effects = [];
+    if (part.energy) effects.push('+' + part.energy + tr(' de energía máxima', ' max energy'));
+    if (part.recovery) effects.push('+' + part.recovery.toFixed(3) + tr(' de energía/s', ' energy/s'));
+    if (part.disk) effects.push('+' + U.fmtInt(part.disk) + tr(' MB en Mis Archivos', ' MB in My Files'));
+    if (part.speed) effects.push(tr('NovaNet carga 160 ms más rápido por página', 'NovaNet loads 160 ms faster per page'));
+    var circuit = {
+      cpu: tr('más rivales', 'more rivals'), ram: tr('más objetos urbanos', 'more street objects'),
+      drive: tr('cargas más rápidas', 'faster streaming'), gpu: tr('más resolución y FPS', 'higher resolution and FPS')
+    };
+    if (circuit[part.kind]) effects.push('Circuito Nova · ' + circuit[part.kind]);
+    if (part.id === NS.AeroCard.partId) effects.push(tr('Desbloquea Marea de fósforo', 'Unlocks Phosphor Tide'));
+    return effects.join(' · ');
   }
 
   function page(url) {
     if (url !== address) return null;
     var state = NS.State.get(), era = NS.Catalog.ERAS[state.meta.era];
-    var available = NS.State.availableHardware();
+    var available = NS.State.availableHardware().sort(function (a, b) { return b.era - a.era; });
     return '<article class="web-page world-page hardware-store era-store-' + era.id + '">'
       + '<header><h2>MontaPC</h2><p>' + tr('Componentes para tu NovaVista · Entrega al taller del sistema', 'Parts for NovaVista · Delivery to your system workbench') + '</p></header>'
       + '<p class="hardware-wallet"></p>'
-      + (available.length ? '' : '<p class="hardware-empty">' + tr('El catálogo de ampliaciones abrirá cuando instales Aero.', 'The upgrade catalogue opens when you install Aero.') + '</p>')
+      + '<div class="hardware-tools"><label>' + tr('Componentes', 'Components') + ' <select class="xp-input hardware-kind">'
+      + '<option value="">' + tr('Todos', 'All') + '</option>'
+      + Object.keys(kinds).filter(function (kind) { return available.some(function (part) { return part.kind === kind; }); }).map(function (kind) {
+        return '<option value="' + kind + '"' + (kind === selectedKind ? ' selected' : '') + '>' + tr(kinds[kind][0], kinds[kind][1]) + '</option>';
+      }).join('')
+      + '</select></label><button class="xp-btn hardware-race-link">' + tr('Probar Circuito Nova', 'Try Circuito Nova') + '</button></div>'
       + '<div class="hardware-products">' + available.map(function (part) {
         var status = state.hardware[part.id];
         var label = status === 'installed' ? tr('Montado', 'Installed')
@@ -33,8 +51,9 @@
           : tr('Pedir por ', 'Order for ') + U.fmtMoney(part.price, true);
         var gpu = part.id === NS.AeroCard.partId;
         var target = NS.Catalog.ERAS[part.era];
-        return '<article class="hardware-product' + (gpu ? ' aero-product' : '') + '" data-product="' + part.id + '"><div>'
-          + NS.AeroCard.photo(part).outerHTML + '<small>' + U.esc(target.id.charAt(0).toUpperCase() + target.id.slice(1)) + ' · ' + target.year + '</small>'
+        return '<article class="hardware-product' + (gpu ? ' aero-product' : '') + '" data-product="' + part.id + '" data-kind="' + part.kind + '"><div>'
+          + NS.AeroCard.photo(part).outerHTML + '<small>' + U.esc(target.id.charAt(0).toUpperCase() + target.id.slice(1)) + ' · ' + target.year
+          + ' · ' + tr(kinds[part.kind][0], kinds[part.kind][1]) + '</small>'
           + '<h3>' + U.esc(part.name) + '</h3></div><p>' + U.esc(effect(part)) + '</p>'
           + '<button class="xp-btn hardware-order" data-part="' + part.id + '"'
           + (status || state.currencies.cash < part.price ? ' disabled' : '') + '>' + U.esc(label) + '</button>'
@@ -97,6 +116,16 @@
     NS.State.availableHardware().forEach(function (part) {
       U.$('[data-product="' + part.id + '"]', host).appendChild(NS.AeroCard.previewButton(part));
     });
+    var filter = U.$('.hardware-kind', host);
+    function selectKind() {
+      selectedKind = filter.value;
+      U.$$('.hardware-product', host).forEach(function (card) {
+        card.classList.toggle('hidden', Boolean(selectedKind && selectedKind !== card.dataset.kind));
+      });
+    }
+    filter.addEventListener('change', selectKind);
+    selectKind();
+    U.$('.hardware-race-link', host).addEventListener('click', function () { NS.WM.open('circuit'); });
     U.$('.hardware-open-system', host).addEventListener('click', openSystem);
     updateWallet();
   }

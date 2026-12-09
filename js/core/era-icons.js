@@ -3,6 +3,7 @@
   'use strict';
   var NS = window.NovaOS, cache = {};
   var shapes = {
+    'ic-circuit':['#1b7c75','<path d="M5 8h22L15 25H5l8-10h-8zM21 7v9m-4-4h9M6 22l6-8"/>'],
     'ic-wallet':['#358960','<rect x="4" y="8" width="24" height="16" rx="2"/><circle cx="16" cy="16" r="3.5"/><path d="M7 12l3-1m12 10 3-1"/>'],
     'ic-montapc':['#b28242','<path d="M4 10l12-6 12 6v14l-12 5-12-5zM4 10l12 6 12-6M16 16v13M10 7l12 6v5"/>'],
     'ic-settings':['#547aa5','<circle cx="16" cy="16" r="5"/><path d="M16 5v4m0 14v4M5 16h4m14 0h4M8 8l3 3m10 10 3 3M8 24l3-3m10-10 3-3"/>'],
@@ -32,6 +33,7 @@
   var aliases = { 'ic-social':'ic-users', 'ic-mines':'ic-mine', 'ic-achievements':'ic-trophy', 'ic-ranking':'ic-trophy', 'ic-minesweeper':'ic-mine', 'ic-media':'ic-player', 'ic-music':'ic-player', 'ic-calculator':'ic-calc' };
   // Classic apps are little objects, with recognizable silhouettes at tray size.
   var classicObjects = {
+    'ic-circuit': '<path d="m3 17 4-6h15l5 6 3 2v5H2v-5z" fill="#67cb8f" stroke="#1b5449"/><path d="m8 12-3 5h20l-4-5z" fill="#d2f3ed" stroke="#1b5449"/><circle cx="7" cy="24" r="3" fill="#2a3b46"/><circle cx="24" cy="24" r="3" fill="#2a3b46"/><path d="M13 18h6" stroke="#fff4c2" stroke-width="2"/>',
     'ic-wallet': '<path d="m3 13 19-9 7 11-19 10z" fill="#95ce7a" stroke="#285b54"/><path d="M3 13h26v12H3z" fill="#d4ed9e" stroke="#285b54"/><circle cx="16" cy="19" r="4" fill="#7cac62" stroke="#285b54"/><path d="M5 16h4m14 6h4" stroke="#3b775c"/>',
     'ic-net': '<rect x="2" y="3" width="23" height="19" rx="3" fill="#435780" stroke="#1b2849"/><rect x="5" y="6" width="17" height="12" rx="1" fill="#14284c"/><path d="m8 10 3 2-3 2m6 0h4" stroke="#8fdffe" stroke-width="1.5"/><path d="M7 25h14l2 3H5z" fill="#9eaed0" stroke="#41537a"/><circle cx="23" cy="21" r="5" fill="#c6edff" stroke="#293b60" stroke-width="2"/><path d="m27 25 3 4" stroke="#293b60" stroke-width="3"/>',
     'ic-browser': '<circle cx="15" cy="16" r="11" fill="#3989bb" stroke="#123962"/><path d="M6 17c0-6 4-10 9-11l2 4-5 3 1 4-5 3zM23 15l-6 4 2 6 4-3z" fill="#89c76c"/><path d="M4 20C1 16 24 6 28 11s-14 16-21 15" stroke="#f7be55" stroke-width="2.5"/><path d="m26 5 1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#fff5c3"/>',

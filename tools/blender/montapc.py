@@ -1,8 +1,10 @@
 """Rebuild catalogue renders, baked previews and Blender scenes for MontaPC."""
 import base64
 import json
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from math import cos, sin, tau
 
 import bpy
 from mathutils import Vector
@@ -18,6 +20,7 @@ def materials():
         "metal": (.43, .52, .55), "silver": (.66, .72, .76),
         "cyan": (.018, .52, .65), "copper": (.58, .20, .09),
         "white": (.83, .91, .86), "red": (.68, .07, .04),
+        "plum": (.17, .082, .32), "ceramic": (.55, .44, .29),
     }
     result = {}
     for name, color in palette.items():
@@ -119,6 +122,126 @@ def ethernet(m):
         block("Surface mounted filter", (1.39, -.54 + i * .36, .12), (.40, .15, .12), m["copper"], .022)
 
 
+def cylinder(name, xyz, radius, depth, material, vertices=20):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=xyz)
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.materials.append(material)
+    return obj
+
+
+def memory(m, era):
+    board = m["green"] if era == 0 else m["chip"]
+    block("Memory module PCB", (0, 0, 0), (5.7, 1.37, .12), board, .035)
+    for i in range(39):
+        if i not in ((13, 14, 25, 26) if era == 0 else (18, 19)):
+            block("Edge contact", (-2.67 + i * .14, -.62, 0), (.073, .16, .136), m["gold"])
+    if era == 0:
+        for i in range(8):
+            x = -2.35 + i * .67
+            block("TSOP memory package", (x, .11, .13), (.50, .79, .16), m["chip"], .035)
+            for pin in range(4):
+                for side in (-1, 1):
+                    block("TSOP lead", (x -.18 + pin * .12, .11 + side * .41, .085), (.035, .12, .035), m["silver"])
+        block("Capacity sticker", (.12, .12, .215), (1.6, .35, .016), m["white"])
+        label("PC133  256", (.12, .12, .226), .19, m["green"])
+    else:
+        color = m["blue"] if era == 2 else m["copper"]
+        block("Heat spreader", (0, .15, .035), (5.36, 1.03, .36), color, .082)
+        if era == 3:
+            block("Diffused light bar", (0, .64, .22), (5.31, .19, .20), m["cyan"], .043)
+        for x in (-2.2, -1.88, 1.88, 2.2):
+            block("Machined ridge", (x, .15, .228), (.09, .85, .046), m["metal"], .02)
+        label("UMBRAL DDR4" if era == 2 else "DELTA DDR5", (0, .12, .226), .26, m["white"])
+
+
+def processor(m, era):
+    block("Processor substrate", (0, 0, 0), (3.15, 3.15, .16), m["ceramic"] if era == 0 else m["green"], .10)
+    for i in range(8):
+        for j in range(8):
+            if i in (0, 1, 6, 7) or j in (0, 1, 6, 7):
+                z = -.21 if era == 0 else -.088
+                block("Underside connector", (-1.37 + i * .39, -1.37 + j * .39, z),
+                      (.082, .082, .28 if era == 0 else .03), m["gold"])
+    if era == 0:
+        block("Exposed silicon die", (0, 0, .15), (1.11, 1.21, .19), m["plum"], .045)
+        for x in (-.96, .96):
+            for y in (-1.01, -.72, .72, 1.01):
+                block("Ceramic decoupling capacitor", (x, y, .13), (.26, .12, .09), m["copper"], .025)
+        label("NEXO", (0, -1.15, .088), .28, m["chip"])
+    elif era == 2:
+        block("Nickel heat spreader", (0, 0, .16), (2.76, 2.66, .21), m["silver"], .08)
+        label("PULSAR", (0, .18, .27), .41, m["chip"])
+        label("QUAD CORE", (0, -.38, .27), .19, m["chip"])
+    else:
+        block("Central heat spreader", (0, 0, .16), (2.39, 2.69, .25), m["silver"], .11)
+        for x in (-1.25, 1.25):
+            for y in (-.94, .94):
+                block("Spreader lobe", (x, y, .16), (.47, .54, .24), m["metal"], .06)
+        label("CÚMULO", (0, .22, .29), .36, m["chip"])
+        label("CHIPLET", (0, -.34, .29), .19, m["blue"])
+
+
+def drive(m, era):
+    if era == 3:
+        block("M.2 NVMe module", (0, 0, 0), (5.12, 1.32, .12), m["chip"], .035)
+        block("Controller", (-1.44, 0, .16), (.62, .68, .22), m["copper"], .035)
+        for x in (-.53, .43, 1.39):
+            block("NAND package", (x, 0, .14), (.75, .83, .19), m["blue"], .05)
+        for i in range(15):
+            if i not in (4, 5):
+                block("M.2 edge contact", (-2.47, -.49 + i * .07, 0), (.22, .045, .134), m["gold"])
+        cylinder("Mounting insert", (2.30, 0, .078), .17, .055, m["gold"], 16)
+        cylinder("Mounting insert recess", (2.30, 0, .109), .092, .019, m["chip"], 16)
+        label("ION", (.40, .03, .24), .25, m["white"])
+        return
+    size = (4.72, 3.20, .58) if era == 0 else (4.48, 3.00, .40)
+    block("Cast hard drive housing", (0, 0, 0), size, m["chip"], .12)
+    lid = size[2] / 2
+    block("Stamped drive cover", (0, 0, lid), (size[0] - .15, size[1] - .15, .10), m["metal"], .09)
+    cylinder("Spindle emboss", (-.66, .06, lid + .05), 1.13, .08, m["silver"])
+    for x in (-1.94, 1.94):
+        for y in (-1.18, 1.18):
+            cylinder("Cover screw", (x, y, lid + .065), .095, .045, m["silver"], 12)
+    block("Drive label", (.08, .03, lid + .102), (2.93, 1.38, .027), m["white"], .035)
+    label("TAMBOR" if era == 0 else "MISTRAL", (.08, .23, lid + .12), .36, m["chip"])
+    label("IDE   /   80 GB" if era == 0 else "SATA   /   320 GB", (.08, -.26, lid + .12), .18, m["blue"])
+    for i in range(18 if era == 0 else 10):
+        block("Rear connector", (-1.30 + i * .13, -size[1] / 2 - .09, .02), (.053, .22, .09), m["gold"])
+
+
+def graphics(m, era):
+    block("Graphics PCB", (0, 0, 0), (5.72, 2.5, .12), m["red"] if era == 0 else m["chip"], .045)
+    block("I/O bracket", (-2.91, 0, .19), (.15, 2.9, .64), m["metal"], .041)
+    block("Video socket", (-2.65, 0, .18), (.48, .85, .33), m["blue"] if era == 0 else m["silver"], .06)
+    for i in range(23):
+        if i not in (6, 7):
+            block("Expansion contact", (-.88 + i * .098, -1.29, .004), (.052, .20, .137), m["gold"])
+    if era == 0:
+        block("Passive AGP heatsink", (-.64, .04, .20), (2.22, 1.65, .25), m["copper"], .055)
+        for i in range(10):
+            block("Heatsink fin", (-1.56 + i * .20, .04, .45), (.077, 1.56, .28), m["copper"], .016)
+        for x in (1.1, 2.02):
+            block("Video memory", (x, .08, .14), (.60, .98, .17), m["chip"], .035)
+        label("CANAL AGP", (1.54, -.73, .064), .24, m["white"])
+        return
+    slim = era == 2
+    housing = m["metal"] if slim else m["plum"]
+    block("Fan shroud", (.1, 0, .29), (5.15, 2.16, .45 if slim else .66), housing, .13)
+    z = .53 if slim else .64
+    for x in ([-1.33, .85] if slim else [-1.57, .08, 1.73]):
+        fan = .83 if slim else .70
+        cylinder("Fan inlet", (x, 0, z), fan, .055, m["chip"], 28)
+        for i in range(7):
+            angle = i * tau / 7
+            blade = block("Fan blade", (x + .55 * fan * cos(angle), .55 * fan * sin(angle), z + .036),
+                          (.69 * fan, .21 * fan, .043), m["silver"], .014)
+            blade.rotation_euler.z = angle + .45
+        cylinder("Fan hub", (x, 0, z + .059), .19, .082, m["blue"] if slim else m["plum"], 20)
+    block("Edge badge", (.12, -.98, z + .01), (2.92, .23, .046), m["blue"] if slim else m["cyan"], .035)
+    label("VÓRTICE" if slim else "NIMBO", (.12, -.98, z + .036), .16, m["white"] if slim else m["chip"])
+
+
 def look_at(obj, point):
     obj.rotation_euler = (Vector(point) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
@@ -174,11 +297,19 @@ def generate(identifier, design, temporary):
     }
 
 
+designs = {
+    "classic-ram": lambda m: memory(m, 0), "classic-cpu": lambda m: processor(m, 0),
+    "classic-drive": lambda m: drive(m, 0), "classic-gpu": lambda m: graphics(m, 0),
+    "aero-ram": ram, "aero-coprocessor": coprocessor, "aero-drive": lambda m: drive(m, 1),
+    "metro-drive": ssd, "metro-ram": lambda m: memory(m, 2), "metro-cpu": lambda m: processor(m, 2),
+    "metro-gpu": lambda m: graphics(m, 2), "nova-link": ethernet, "nova-ram": lambda m: memory(m, 3),
+    "nova-cpu": lambda m: processor(m, 3), "nova-drive": lambda m: drive(m, 3), "nova-gpu": lambda m: graphics(m, 3),
+}
+output = ROOT / "js" / "core" / "montapc-assets.js"
+prefix = "/* Generated by tools/blender/montapc.py. */\nwindow.NovaOS.MontaAssets = "
+targets = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+assets = json.loads(output.read_text(encoding="utf-8").removeprefix(prefix).strip().removesuffix(";")) if targets else {}
 with TemporaryDirectory() as working_dir:
-    assets = {}
-    for key, design in [("aero-ram", ram), ("metro-drive", ssd), ("nova-link", ethernet), ("aero-coprocessor", coprocessor)]:
-        assets[key] = generate(key, design, Path(working_dir))
-    (ROOT / "js" / "core" / "montapc-assets.js").write_text(
-        "/* Generated by tools/blender/montapc.py. */\nwindow.NovaOS.MontaAssets = "
-        + json.dumps(assets, indent=2) + ";\n", encoding="utf-8"
-    )
+    for key in targets or designs:
+        assets[key] = generate(key, designs[key], Path(working_dir))
+output.write_text(prefix + json.dumps(assets, indent=2) + ";\n", encoding="utf-8")

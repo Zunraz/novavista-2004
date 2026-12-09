@@ -136,15 +136,27 @@
     { id: 'nova', year: 2026, name: 'NovaVista Nova', wallpaper: 'nova-horizon', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3, campaign: 'main-packets' }
   ];
   var HARDWARE = [
-    { id: 'aero-ram', era: 1, name: 'Memoria Brisa DDR3 · 2 GB', price: 180, energy: 3, recovery: 0.05, disk: 0, speed: 0 },
-    { id: 'metro-drive', era: 2, name: 'Unidad Prisma SSD · 6 GB', price: 800, energy: 0, recovery: 0, disk: 4000, speed: 0 },
-    { id: 'nova-link', era: 3, name: 'Tarjeta Pulso · 1 Gbps', price: 2000, energy: 0, recovery: 0, disk: 0, speed: 160 },
-    { id: 'aero-coprocessor', era: 1, name: 'Coprocesador Vector', price: 520, energy: 2, recovery: 0.025, disk: 0, speed: 0 },
-    { id: 'aero-gpu', era: 1, name: 'Bruma FX · 128 MB', price: 420, energy: 0, recovery: 0, disk: 0, speed: 0 }
+    { id: 'classic-cpu', kind: 'cpu', era: 0, name: 'Nexo · 900 MHz', price: 85, energy: 0, recovery: 0.01, disk: 0, speed: 0 },
+    { id: 'classic-ram', kind: 'ram', era: 0, name: 'Memoria Álamo PC133 · 256 MB', price: 65, energy: 1, recovery: 0, disk: 0, speed: 0 },
+    { id: 'classic-drive', kind: 'drive', era: 0, name: 'Tambor IDE · 80 GB', price: 70, energy: 0, recovery: 0, disk: 500, speed: 0 },
+    { id: 'classic-gpu', kind: 'gpu', era: 0, name: 'Canal AGP · 32 MB', price: 100, energy: 0, recovery: 0, disk: 0, speed: 0 },
+    { id: 'aero-coprocessor', kind: 'cpu', era: 1, name: 'Coprocesador Vector', price: 520, energy: 2, recovery: 0.025, disk: 0, speed: 0 },
+    { id: 'aero-ram', kind: 'ram', era: 1, milestone: true, name: 'Memoria Brisa DDR3 · 2 GB', price: 180, energy: 3, recovery: 0.05, disk: 0, speed: 0 },
+    { id: 'aero-drive', kind: 'drive', era: 1, name: 'Mistral SATA · 320 GB', price: 290, energy: 0, recovery: 0, disk: 1500, speed: 0 },
+    { id: 'aero-gpu', kind: 'gpu', era: 1, name: 'Bruma FX · 128 MB', price: 420, energy: 0, recovery: 0, disk: 0, speed: 0 },
+    { id: 'metro-cpu', kind: 'cpu', era: 2, name: 'Pulsar · 4 núcleos', price: 950, energy: 0, recovery: 0.04, disk: 0, speed: 0 },
+    { id: 'metro-ram', kind: 'ram', era: 2, name: 'Memoria Umbral DDR4 · 8 GB', price: 700, energy: 2, recovery: 0, disk: 0, speed: 0 },
+    { id: 'metro-drive', kind: 'drive', era: 2, milestone: true, name: 'Unidad Prisma SSD · 6 GB', price: 800, energy: 0, recovery: 0, disk: 4000, speed: 0 },
+    { id: 'metro-gpu', kind: 'gpu', era: 2, name: 'Vórtice · 4 GB', price: 1170, energy: 0, recovery: 0, disk: 0, speed: 0 },
+    { id: 'nova-cpu', kind: 'cpu', era: 3, name: 'Cúmulo · 12 núcleos', price: 2650, energy: 0, recovery: 0.07, disk: 0, speed: 0 },
+    { id: 'nova-ram', kind: 'ram', era: 3, name: 'Memoria Delta DDR5 · 32 GB', price: 1800, energy: 3, recovery: 0, disk: 0, speed: 0 },
+    { id: 'nova-drive', kind: 'drive', era: 3, name: 'Ion NVMe · 1 TB', price: 1950, energy: 0, recovery: 0, disk: 8000, speed: 0 },
+    { id: 'nova-gpu', kind: 'gpu', era: 3, name: 'Nimbo · 16 GB', price: 3400, energy: 0, recovery: 0, disk: 0, speed: 0 },
+    { id: 'nova-link', kind: 'network', era: 3, milestone: true, name: 'Tarjeta Pulso · 1 Gbps', price: 2000, energy: 0, recovery: 0, disk: 0, speed: 160 }
   ];
   var SOFTWARE = {
     settings: 0, taskmgr: 0, browser: 0, email: 0, net: 0, terminal: 0, files: 0, lab: 0,
-    av: 0, bank: 0, manual: 0, msn: 0, achievements: 0, notepad: 0, calc: 0,
+    av: 0, bank: 0, manual: 0, msn: 0, achievements: 0, notepad: 0, calc: 0, circuit: 0,
     minesweeper: 25, pinball: 45, pool: 60, social: 75, player: 35, ranking: 30
   };
   function ctfCompleted(s, id) { return !!(s.ctf && s.ctf.completed && s.ctf.completed[id]); }
