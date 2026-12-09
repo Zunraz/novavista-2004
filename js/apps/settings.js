@@ -71,6 +71,8 @@
       }
       content.appendChild(sc);
 
+      NS.AeroSaver.renderSettings(content);
+
       var st = section('Tema de colores');
       NS.Catalog.THEMES.forEach(function (t) {
         var b = Util.el('button', {

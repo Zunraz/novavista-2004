@@ -26,6 +26,9 @@ El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bande
 - **Misiones**: revisa **NovaMail** para reclamar recompensas.
 - **Historia, épocas y final**: cada CTF principal añade evidencia al expediente y nuevos mensajes en **NovaMessenger**. Classic, Aero, Metro y Nova cambian la identidad visual y las aplicaciones. Tras la decisión final se abre el **Archivo ∞**, preparado para contratos diarios y futuros CTF.
 - **Actualizaciones**: compra el componente que pide **Panel de control → Sistema** en `nova://montapc` y móntalo en el taller. Cerrar el capítulo financia la licencia de la siguiente época. También puedes pagarla si reúnes los requisitos que muestra el panel. Las piezas instaladas modifican la energía, el disco o la velocidad de NovaNet.
+- **Bruma FX**. Examina la tarjeta gráfica en 3D en MontaPC. Cuando la montes en el taller, abre **Panel de control → Apariencia** para previsualizar **Marea de fósforo** o activarlo tras dos minutos de inactividad. El modo automático usa WebGPU cuando está disponible y recurre a Canvas 2D en los demás equipos.
+
+El [modelo editable de la Bruma FX](art/montapc/bruma-fx.blend) se incluye en el repositorio. Para regenerar la escena y sus recursos integrados, ejecuta `blender -b -t 4 --python tools/blender/aero_gpu.py` desde la raíz y después `npm run build`.
 
 ### Plan para una edición comercial
 

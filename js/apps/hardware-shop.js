@@ -15,6 +15,7 @@
   }
 
   function effect(part) {
+    if (part.id === NS.AeroCard.partId) return tr('Desbloquea Marea de fósforo en Apariencia', 'Unlocks Phosphor Tide in Appearance');
     if (part.energy) return '+' + part.energy + tr(' de energía máxima y +', ' max energy and +') + part.recovery.toFixed(3) + tr(' de energía/s', ' energy/s');
     if (part.disk) return '+' + U.fmtInt(part.disk) + tr(' MB de almacenamiento', ' MB of storage');
     return tr('NovaNet carga 160 ms más rápido por página', 'NovaNet loads 160 ms faster per page');
@@ -32,7 +33,9 @@
           : status === 'delivered' ? tr('En el taller', 'At the workbench')
           : locked ? tr('Aún no disponible', 'Not available yet')
           : tr('Pedir por ', 'Order for ') + U.fmtMoney(part.price);
-        return '<article class="hardware-product"><div>' + U.svgHtml(part.disk ? 'ic-files' : part.speed ? 'ic-net' : 'ic-taskmgr', 'icon icon-32')
+        var gpu = part.id === NS.AeroCard.partId;
+        var artwork = gpu ? NS.AeroCard.photo().outerHTML : U.svgHtml(part.disk ? 'ic-files' : part.speed ? 'ic-net' : 'ic-taskmgr', 'icon icon-32');
+        return '<article class="hardware-product' + (gpu ? ' aero-product' : '') + '"><div>' + artwork
           + '<h3>' + U.esc(part.name) + '</h3></div><p>' + U.esc(effect(part)) + '</p>'
           + '<button class="xp-btn hardware-order" data-part="' + part.id + '"'
           + (status || locked || state.currencies.cash < part.price ? ' disabled' : '') + '>' + U.esc(label) + '</button></article>';
@@ -40,9 +43,16 @@
       + '<button class="xp-btn hardware-open-system">' + tr('Ir al taller', 'Go to the workbench') + '</button></article>';
   }
 
-  function openSystem() {
+  function openSystem(installedPart) {
     var win = NS.WM.open('settings');
     U.$('[data-settings-tab="sistema"]', win.dom).click();
+    if (installedPart === NS.AeroCard.partId) {
+      var installed = U.$('.aero-hardware', win.dom);
+      if (installed) {
+        installed.classList.add('aero-just-installed');
+        U.$('.aero-saver-link', installed).focus();
+      }
+    }
   }
 
   function wire(host, url) {
@@ -58,6 +68,8 @@
         NS.Browser.navigate(address, false);
       });
     });
+    var card = U.$('.aero-product', host);
+    if (card) card.appendChild(NS.AeroCard.previewButton());
     U.$('.hardware-open-system', host).addEventListener('click', openSystem);
   }
 
@@ -71,7 +83,23 @@
       var status = state.hardware[part.id];
       if (!status) return;
       var line = U.el('div', { class: 'hardware-inventory' });
-      line.appendChild(U.el('span', { text: part.name + ' · ' + (status === 'installed' ? tr('Montado', 'Installed') : tr('Entregado', 'Delivered')) }));
+      var gpu = part.id === NS.AeroCard.partId;
+      var name = U.el('span', { text: part.name + ' · ' + (status === 'installed' ? tr('Montado', 'Installed') : tr('Entregado', 'Delivered')) });
+      line.appendChild(name);
+      if (gpu) {
+        line.classList.add('aero-hardware');
+        line.prepend(NS.AeroCard.photo());
+        var actions = U.el('div', { class: 'aero-workbench-actions' }, [NS.AeroCard.previewButton()]);
+        if (status === 'installed') actions.appendChild(U.el('button', {
+          class: 'xp-btn aero-saver-link', text: tr('Abrir Apariencia', 'Open Appearance'),
+          onclick: function () {
+            var window = host.closest('.window');
+            U.$('[data-settings-tab="apariencia"]', window).click();
+            U.$('.aero-saver-preview', window).focus();
+          }
+        }));
+        line.appendChild(actions);
+      }
       if (status === 'delivered') {
         var install = U.el('button', { class: 'xp-btn hardware-install', 'data-part': part.id, text: tr('Montar', 'Install') });
         install.addEventListener('click', function () {
@@ -79,7 +107,7 @@
           NS.State.saveNow();
           NS.Audio.ok();
           NS.UI.toast(part.name, effect(part), 'good', 'ic-taskmgr');
-          refresh();
+          refresh(part.id);
         });
         line.appendChild(install);
       }

@@ -138,7 +138,8 @@
     { id: 'aero-ram', era: 1, name: 'Memoria Brisa DDR · 2 GB', price: 180, energy: 3, recovery: 0.05, disk: 0, speed: 0 },
     { id: 'metro-drive', era: 2, name: 'Unidad Prisma SSD · 6 GB', price: 800, energy: 0, recovery: 0, disk: 4000, speed: 0 },
     { id: 'nova-link', era: 3, name: 'Tarjeta Pulso · 1 Gbps', price: 2000, energy: 0, recovery: 0, disk: 0, speed: 160 },
-    { id: 'aero-coprocessor', era: 1, name: 'Coprocesador Vector', price: 520, energy: 2, recovery: 0.025, disk: 0, speed: 0 }
+    { id: 'aero-coprocessor', era: 1, name: 'Coprocesador Vector', price: 520, energy: 2, recovery: 0.025, disk: 0, speed: 0 },
+    { id: 'aero-gpu', era: 1, name: 'Bruma FX · 128 MB', price: 420, energy: 0, recovery: 0, disk: 0, speed: 0 }
   ];
   function ctfCompleted(s, id) { return !!(s.ctf && s.ctf.completed && s.ctf.completed[id]); }
   function ctfMainProgress(s) {

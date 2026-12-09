@@ -102,6 +102,7 @@
     NS.Taskbar.refreshTray();
     NS.Taskbar.updateLanguage();
     NS.Tutorial.begin();
+    NS.AeroSaver.init();
 
     // Reloj de la bandeja + dinero en vivo
     NS.Taskbar.tickClock();

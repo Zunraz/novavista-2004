@@ -2,6 +2,13 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.5.0 · Marea de fósforo
+
+- MontaPC incorpora la Bruma FX, una tarjeta gráfica ficticia de 128 MB modelada en Blender. Puedes examinarla en 3D con ratón, teclado o pantalla táctil.
+- Al montarla, se desbloquea el salvapantallas **Marea de fósforo** en Panel de control → Apariencia. Puedes previsualizarlo o activarlo tras dos minutos sin actividad.
+- El salvapantallas usa WebGPU cuando hay un adaptador compatible y cambia automáticamente a Canvas 2D si no puede usarlo. Respeta la preferencia del dispositivo de reducir el movimiento y funciona en el HTML descargable.
+- La numeración vuelve a la serie `0.x.x` para reflejar que NovaVista sigue en desarrollo. Esta entrega conserva las partidas de `4.0.0`.
+
 ## 4.0.0 · Expedientes de RED-NOVA
 
 - Los 13 encargos enlazan varias actividades y tienen archivos propios. Para cerrar un expediente hay que cotejar documentos y adjuntar las pruebas pertinentes.
