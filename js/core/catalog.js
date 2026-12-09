@@ -54,6 +54,7 @@
 
   /* ---------- Fondos de pantalla y temas ---------- */
   var WALLPAPERS = [
+    { id: 'auto', name: 'Fondo de la época' },
     { id: 'foto1',   name: 'Colinas al atardecer' },
     { id: 'foto2',   name: 'Desierto dorado' },
     { id: 'foto3',   name: 'Bosque frondoso' },
@@ -62,14 +63,14 @@
     { id: 'foto6',   name: 'Noche estrellada' },
     { id: 'foto7',   name: 'Río sereno' },
     { id: 'foto8',   name: 'Ciudad al amanecer' },
-    { id: 'procBliss', name: 'Bliss clásico' },
+    { id: 'procBliss', name: 'Colinas clásicas' },
     { id: 'procDesert', name: 'Desierto clásico' },
     { id: 'procNight', name: 'Noche clásica' },
-    { id: 'bliss',   name: 'Colinas de la felicidad (estilizado)' },
+    { id: 'bliss',   name: 'Colinas verdes' },
     { id: 'nova',    name: 'Azul Nova' },
     { id: 'grid',    name: 'Malla del sistema' },
     { id: 'sunset',  name: 'Atardecer digital' },
-    { id: 'fractal', name: 'Fractal 2004' },
+    { id: 'fractal', name: 'Nebulosa 2004' },
     { id: 'bosque',  name: 'Bosque nocturno' }
   ];
   var THEMES = [
@@ -129,10 +130,10 @@
 
   /* ---------- Eras del sistema e historia ---------- */
   var ERAS = [
-    { id: 'classic', year: 2004, name: 'NovaVista Classic', desc: 'Plástico azul, módem y el comienzo de RED-NOVA.', cash: 0, coins: 0, level: 1, legacy: 0 },
-    { id: 'aero', year: 2012, name: 'NovaVista Aero', desc: 'Cristal, widgets y una red que ya nunca duerme.', cash: 25000, coins: 10, level: 8, legacy: 0, campaign: 'main-null' },
-    { id: 'metro', year: 2020, name: 'NovaVista Metro', desc: 'Una interfaz plana para una red demasiado profunda.', cash: 125000, coins: 35, level: 15, legacy: 1, campaign: 'main-stack' },
-    { id: 'nova', year: 2026, name: 'NovaVista Nova', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3, campaign: 'main-packets' }
+    { id: 'classic', year: 2004, name: 'NovaVista Classic', wallpaper: 'foto1', desc: 'Plástico azul, módem y el comienzo de RED-NOVA.', cash: 0, coins: 0, level: 1, legacy: 0 },
+    { id: 'aero', year: 2012, name: 'NovaVista Aero', wallpaper: 'aero-ribbon', desc: 'Cristal, widgets y una red que ya nunca duerme.', cash: 25000, coins: 10, level: 8, legacy: 0, campaign: 'main-null' },
+    { id: 'metro', year: 2020, name: 'NovaVista Metro', wallpaper: 'metro-blocks', desc: 'Una interfaz plana para una red demasiado profunda.', cash: 125000, coins: 35, level: 15, legacy: 1, campaign: 'main-stack' },
+    { id: 'nova', year: 2026, name: 'NovaVista Nova', wallpaper: 'nova-horizon', desc: 'El sistema se vuelve consciente de su propio pasado.', cash: 750000, coins: 100, level: 25, legacy: 3, campaign: 'main-packets' }
   ];
   var HARDWARE = [
     { id: 'aero-ram', era: 1, name: 'Memoria Brisa DDR3 · 2 GB', price: 180, energy: 3, recovery: 0.05, disk: 0, speed: 0 },

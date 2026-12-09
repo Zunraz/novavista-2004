@@ -359,8 +359,6 @@ html[lang="en"] .net-action-card.net-protocol.recommended:after{content:'COUNTER
 .lg-x{background:#c050a0;}
 
 /* ---------------- fondo de pantalla: vista previa ---------------- */
-.wp-preview{position:relative;height:130px;border:1px solid #7f9db9;border-radius:4px;background-size:cover;background-position:center;margin-top:10px;overflow:hidden;}
-.wp-preview-label{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 8px;text-align:center;}
 
 /* ---------------- reproductor: skins ---------------- */
 .mp-body{--mp-bg:#1a1d24;--mp-bg2:#232732;--mp-panel:#2b303c;--mp-accent:#3fd68a;--mp-text:#dfe6f0;--mp-dim:#8a93a5;--mp-glow:rgba(63,214,138,.35);}

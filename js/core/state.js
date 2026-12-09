@@ -29,7 +29,7 @@
       profile: NS.Save.currentProfileIdentity() || { name: 'Usuario', avatar: 0 },
       hardware: {},
       licenses: {},
-      settings: { theme: 'luna', wallpaper: 'foto1', sound: true, notifs: true, language: 'es' },
+      settings: { theme: 'luna', wallpaper: 'auto', sound: true, notifs: true, language: 'es' },
       desktopIcons: {},
       media: { skin: 'classic', volume: 0.8, currentTrack: 't1', repeat: false, shuffle: false },
       currencies: { cash: 50, novaCoins: 0, xp: 0, level: 1, energy: 12, maxEnergy: 12, legacy: 0 },

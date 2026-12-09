@@ -247,7 +247,7 @@ ok(run.nodes.length >= 6, 'red secundaria compacta con al menos 6 nodos, got ' +
 var hasBoss = run.nodes.some(function (n) { return n.kind === 'boss'; });
 ok(hasBoss, 'existe el MasterServer');
 var run2 = Net.genRun(12345);
-eq(JSON.stringify(run), JSON.stringify(run2), 'mismo seed → mismo asalto');
+eq(JSON.stringify({ ...run, startedAt: 0 }), JSON.stringify({ ...run2, startedAt: 0 }), 'mismo seed → mismo asalto');
 var run3 = Net.genRun(999);
 ok(JSON.stringify(run) !== JSON.stringify(run3), 'seed distinto → asalto distinto');
 

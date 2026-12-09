@@ -80,22 +80,11 @@
     }
     host.appendChild(panel);
   }
-  function renderWallpapers(host, refresh) {
-    var state = NS.State.get();
-    secrets.forEach(function (quest) {
-      if (!rewards()[quest.id]) return;
-      var button = U.el('button', {
-        class: 'xp-btn small wp-pick secret-wallpaper' + (state.settings.wallpaper === quest.id ? ' on' : ''),
-        'data-wallpaper': quest.id, text: tr(quest.name, quest.en)
-      });
-      button.addEventListener('click', function () {
-        state.settings.wallpaper = quest.id;
-        NS.State.saveNow();
-        NS.Desktop.refresh();
-        refresh();
-      });
-      host.appendChild(button);
+  function unlockedWallpapers() {
+    var owned = rewards();
+    return secrets.filter(function (quest) { return owned[quest.id]; }).map(function (quest) {
+      return { id: quest.id, name: tr(quest.name, quest.en) };
     });
   }
-  NS.WebSecrets = { wire: wire, renderWallpapers: renderWallpapers };
+  NS.WebSecrets = { wire: wire, unlockedWallpapers: unlockedWallpapers };
 })();

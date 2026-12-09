@@ -14,21 +14,20 @@
     return { x: 12 + Math.floor(idx / rows) * 96, y: 12 + (idx % rows) * 86 };
   }
 
-  function applyWallpaper() {
+  function paintWallpaper(element, id) {
     var s = NS.State.get();
-    var wp = s.settings.wallpaper || 'bliss';
-    var desk = Util.$('#desktop');
-    var wall = (NS.Assets && NS.Assets.walls) ? NS.Assets.walls[wp] : null;
-    if (wall && wall.src) {
-      // fondo fotográfico real (PNG/JPEG incrustado)
-      desk.className = '';
-      desk.style.backgroundImage = 'url("' + wall.src + '")';
-      desk.style.backgroundSize = 'cover';
-      desk.style.backgroundPosition = 'center';
-    } else {
-      desk.className = 'wp-' + wp;
-      desk.style.backgroundImage = '';
-    }
+    var era = NS.Catalog.ERAS[s.meta.era] || NS.Catalog.ERAS[0];
+    if (typeof id !== 'string' || !/^[\w-]+$/.test(id)) id = 'auto';
+    var wp = id === 'auto' ? era.wallpaper : id;
+    var wall = NS.Assets && NS.Assets.walls[wp];
+    if (element.dataset.wallpaperStyle) element.classList.remove(element.dataset.wallpaperStyle);
+    element.dataset.wallpaperStyle = 'wp-' + wp;
+    element.classList.add('wallpaper-surface', element.dataset.wallpaperStyle);
+    element.style.backgroundImage = wall ? 'url("' + wall.src + '")' : '';
+  }
+
+  function applyWallpaper() {
+    paintWallpaper(Util.$('#desktop'), NS.State.get().settings.wallpaper || 'auto');
   }
 
   function applyTheme() {
@@ -281,7 +280,7 @@
   }
 
   NS.Desktop = {
-    buildIcons: buildIcons, select: select, clearSelection: clearSelection,
+    buildIcons: buildIcons, select: select, clearSelection: clearSelection, paintWallpaper: paintWallpaper,
     refresh: refresh, refreshGuide: refreshGuide, guideStep: guideStep, onContext: onDesktopContext, setMailBadge: setMailBadge,
     arrangeIcons: arrangeIcons
   };

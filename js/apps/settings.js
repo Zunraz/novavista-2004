@@ -24,6 +24,41 @@
     return r;
   }
 
+  function wallpaperGallery(state) {
+    var sc = section('Fondo de pantalla');
+    function choose(event) {
+      state.settings.wallpaper = event.currentTarget.dataset.wallpaper;
+      NS.State.saveNow();
+      NS.Desktop.refresh();
+      Util.$$('[data-wallpaper]', sc).forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.wallpaper === state.settings.wallpaper));
+      });
+    }
+    function grid(wallpapers) {
+      var gallery = Util.el('div', { class: 'wallpaper-gallery' });
+      wallpapers.forEach(function (wall) {
+        var image = Util.el('span', { class: 'wallpaper-sample', 'aria-hidden': 'true' });
+        NS.Desktop.paintWallpaper(image, wall.id);
+        gallery.appendChild(Util.el('button', {
+          class: 'wallpaper-choice', 'data-wallpaper': wall.id, onclick: choose,
+          'aria-pressed': String((state.settings.wallpaper || 'auto') === wall.id)
+        }, [image, Util.el('span', { class: 'wallpaper-name', text: wall.name })]));
+      });
+      return gallery;
+    }
+    var standard = NS.Catalog.WALLPAPERS.filter(function (wall) { return wall.id === 'auto' || /^foto\d+$/.test(wall.id); });
+    var retro = NS.Catalog.WALLPAPERS.filter(function (wall) { return !standard.includes(wall); });
+    sc.appendChild(grid(standard));
+    var more = Util.el('details', { class: 'wallpaper-more' }, [Util.el('summary', { text: 'Fondos ilustrados' }), grid(retro)]);
+    more.open = retro.some(function (wall) { return wall.id === state.settings.wallpaper; });
+    sc.appendChild(more);
+    var unlocked = NS.WebSecrets.unlockedWallpapers();
+    if (unlocked.length) {
+      sc.append(Util.el('h4', { class: 'cfg-title', text: 'Fondos desbloqueados' }), grid(unlocked));
+    }
+    return sc;
+  }
+
   function render(body) {
     var S = NS.State.get();
     body.innerHTML = '';
@@ -46,30 +81,7 @@
 
     /* -------- Apariencia -------- */
     makeTab('apariencia', 'Apariencia', function () {
-      var sc = section('Fondo de pantalla');
-      NS.Catalog.WALLPAPERS.forEach(function (wp) {
-        var b = Util.el('button', {
-          class: 'xp-btn small wp-pick',
-          text: wp.name
-        });
-        if (S.settings.wallpaper === wp.id) b.classList.add('on');
-        b.addEventListener('click', function () {
-          S.settings.wallpaper = wp.id;
-          NS.Desktop.refresh();
-          render(body);
-        });
-        sc.appendChild(b);
-      });
-      if (NS.WebSecrets) NS.WebSecrets.renderWallpapers(sc, function () { render(body); });
-      // vista previa en miniatura del fondo seleccionado
-      var wall = (NS.Assets && NS.Assets.walls) ? NS.Assets.walls[S.settings.wallpaper] : null;
-      if (wall && wall.src) {
-        var prev = Util.el('div', { class: 'wp-preview' });
-        prev.style.backgroundImage = 'url("' + wall.src + '")';
-        prev.appendChild(Util.el('div', { class: 'wp-preview-label', text: wall.name }));
-        sc.appendChild(prev);
-      }
-      content.appendChild(sc);
+      content.appendChild(wallpaperGallery(S));
 
       NS.AeroSaver.renderSettings(content);
 

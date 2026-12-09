@@ -1,0 +1,154 @@
+.wallpaper-surface { background-color: #1a304a; background-size: cover; background-position: center; }
+.wallpaper-surface.wp-aero-ribbon {
+  background:
+    radial-gradient(ellipse at 71% 145%, transparent 57%, #8df9f453 58%, transparent 66%),
+    radial-gradient(ellipse at 96% 109%, #6dfce862, transparent 53%),
+    radial-gradient(ellipse at 25% 94%, #3182b4, transparent 59%),
+    linear-gradient(135deg, #142945 15%, #123151 46%, #277e8c);
+}
+.wallpaper-surface.wp-metro-blocks {
+  background:
+    linear-gradient(117deg, transparent 0 58%, #1a4755 58% 72%, #38b3bc 72% 73%, #273e52 73%),
+    radial-gradient(ellipse at 24% 100%, #214555, #141f2b 61%);
+}
+.wallpaper-surface.wp-nova-horizon {
+  background:
+    radial-gradient(ellipse at 70% 121%, #423a77 42%, #b8acff 43%, #9587e8 44%, #775ce54d 47%, transparent 59%),
+    radial-gradient(ellipse at 54% 37%, #34295b, transparent 46%),
+    linear-gradient(156deg, #191629, #132734 86%);
+}
+.wallpaper-surface.wp-bosque {
+  position: relative; isolation: isolate;
+  background: radial-gradient(circle at 68% 28%, #d7eddf 0 4%, #577489 4.4%, transparent 20%), linear-gradient(#10172b, #315c5e);
+}
+#desktop.wp-bosque { position: fixed; }
+.wp-bosque::before, .wp-bosque::after {
+  content: ""; position: absolute; inset: 20% 0 0; z-index: -1; pointer-events: none;
+  background: #193744;
+  clip-path: polygon(0 100%, 0 60%, 7% 26%, 13% 64%, 21% 28%, 26% 62%, 32% 45%, 37% 70%, 44% 15%, 50% 63%, 56% 41%, 61% 66%, 69% 37%, 75% 62%, 84% 31%, 91% 68%, 97% 42%, 100% 58%, 100% 100%);
+}
+.wp-bosque::after { inset: 48% -4% 0; background: #0c2123; transform: scaleX(-1); }
+
+/* Shared application surfaces with distinct materials for each era. */
+.era-classic {
+  --art-ink: #244170; --art-border: #8d9fbb; --art-paper: #fffdf3;
+  --art-row: #f7f8fb; --art-selected: #dceaff; --art-radius: 3px;
+  --art-toolbar: linear-gradient(#fcfdff, #d9e3f5 54%, #cbd9ed);
+}
+.era-aero {
+  --art-ink: #18536b; --art-border: #a0beca; --art-paper: #f7fcfd;
+  --art-row: #ebf7fa; --art-selected: #d1edf1; --art-radius: 7px;
+  --art-toolbar: linear-gradient(#fbffff, #dceff5 47%, #c5e1eb 50%, #eef9fc);
+}
+.era-metro {
+  --art-ink: #104c62; --art-border: #a7bbc3; --art-paper: #f9fbfc;
+  --art-row: #eef4f7; --art-selected: #d2edf2; --art-radius: 0px;
+  --art-toolbar: #dce6eb;
+}
+.era-nova {
+  --art-ink: #4a3c79; --art-border: #c6bfdf; --art-paper: #fdfcff;
+  --art-row: #f3effa; --art-selected: #e7defc; --art-radius: 10px;
+  --art-toolbar: linear-gradient(105deg, #faf7ff, #ece6f7);
+}
+.panel, .software-product, .lab-original {
+  border-color: var(--art-border); background: var(--art-paper); border-radius: var(--art-radius);
+}
+.panel-title, .web-toolbar, .tabbar {
+  background: var(--art-toolbar); color: var(--art-ink); border-color: var(--art-border);
+}
+.cfg-title, .mail-title, .software-product-name, .web-fav, .lab-header h2, .lab-original summary { color: var(--art-ink); }
+.lab-header, .lab-output { border-color: var(--art-border); }
+.web-favs, .web-status, .case-letter, .dossier-folders {
+  background: var(--art-row); border-color: var(--art-border);
+}
+.case-letter { color: var(--art-ink); }
+.case-letter:hover, .case-letter[aria-expanded="true"], .web-fav:hover,
+.dossier-folder[aria-pressed="true"], .dossier-file[aria-pressed="true"] { background: var(--art-selected); }
+.software-wallet, .hardware-store .hardware-wallet {
+  background: var(--art-toolbar); color: var(--art-ink); border-color: var(--art-border);
+}
+.era-aero #start-menu {
+  border-color: #b1d6e0; border-radius: 10px 10px 4px 4px; background: #e9f4f8;
+}
+.era-aero .sm-header { background: linear-gradient(#497f99, #1d4b68); }
+.era-metro #start-menu { border-radius: 0; border-color: #355563; background: #e6eef1; }
+.era-metro .sm-header { background: #202b34; border-bottom: 3px solid #58c4d2; }
+.era-nova #start-menu { border-color: #b9aacd; background: #f6f1fc; }
+.era-nova .sm-header { background: linear-gradient(120deg, #534373, #332c52); }
+.era-nova .sm-item:hover, .era-metro .sm-item:hover { background: var(--art-selected); color: var(--art-ink); }
+.era-aero .ctf-hub-head { background: linear-gradient(115deg, #1a5369, #235c76 45%, #273650); }
+.era-metro .ctf-hub-head { background: #1d2730; border-bottom-color: #64c4cd; }
+.era-nova .ctf-hub-head { background: linear-gradient(115deg, #392d58, #25344d); border-bottom-color: #8474b8; }
+.era-aero .xp-btn { background: linear-gradient(#fcffff, #d6edf3); color: #194a61; border-color: #7aabbc; }
+.era-aero .xp-btn.primary { background: linear-gradient(#e9ffff, #a5e0e5); border-color: #428aa0; }
+.era-metro .xp-btn { background: #e0eaef; color: #193e51; border-color: #9fb6bf; }
+.era-metro .xp-btn.primary { background: #0a6b87; color: #fff; border-color: #0a6b87; }
+.era-nova .xp-btn { background: #f5f0fd; color: #493870; border-color: #c1b4dd; box-shadow: none; }
+.era-nova .xp-btn.primary { background: #5944a2; color: #fff; border-color: #5944a2; }
+:is(.era-aero, .era-metro, .era-nova) .xp-btn:hover:not(:disabled) { filter: brightness(1.09); }
+:is(.era-aero, .era-metro, .era-nova) .xp-btn:active:not(:disabled) { filter: brightness(.92); }
+.first-case-coach { background: var(--art-row); color: var(--art-ink); border-color: var(--art-border); }
+.coach-desktop { top: 91px; }
+.era-nova .mission-guide { bottom: 67px; }
+.desktop-icon .di-name { text-shadow: 0 1px 3px #101c27, 0 1px 6px #101c27; }
+.era-aero .desktop-icon .icon { filter: drop-shadow(0 2px 3px #0e263573); }
+.era-metro .desktop-icon.sel { background: #4bafc549; border-color: #72dae7; border-radius: 0; }
+.era-nova .desktop-icon.sel { background: #b9a2ff3b; border-color: #dacdfa; border-radius: 10px; }
+
+.wallpaper-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(99px, 100%), 1fr)); gap: 7px; }
+.wallpaper-choice {
+  display: grid; grid-template-rows: auto 1fr; position: relative; min-width: 0; padding: 3px;
+  border: 1px solid var(--art-border); border-radius: var(--art-radius);
+  color: var(--art-ink); background: var(--art-paper); cursor: pointer; text-align: left;
+}
+.wallpaper-choice:hover, .wallpaper-choice[aria-pressed="true"] { background: var(--art-selected); }
+.wallpaper-choice[aria-pressed="true"] { border-color: var(--art-ink); box-shadow: inset 0 0 0 1px var(--art-ink); }
+.wallpaper-choice:focus-visible { outline: 2px solid var(--art-ink); outline-offset: 2px; }
+.wallpaper-sample { display: block; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: calc(var(--art-radius) * .5); }
+.wallpaper-name { display: block; padding: 4px 3px 2px; font-size: 11px; line-height: 1.25; }
+.wallpaper-more { margin: 8px 0; }
+.wallpaper-more summary { padding: 4px 0; color: var(--art-ink); cursor: pointer; }
+.wallpaper-more[open] summary { margin-bottom: 5px; }
+
+/* Efectivo · a ledger in Classic, a gadget in Aero, a tile in Metro and a card in Nova. */
+.cash-widget {
+  position: absolute; z-index: 1; top: 14px; right: 16px; pointer-events: none;
+  width: max-content; min-width: 114px; max-width: 48%; overflow: hidden;
+  font-variant-numeric: tabular-nums; box-shadow: 0 3px 10px #0005;
+}
+.cash-widget-heading {
+  display: flex; align-items: center; gap: 5px; padding: 4px 8px; font-size: 11px; font-weight: bold; line-height: 1;
+}
+.cash-widget-heading .icon { width: 16px; height: 16px; }
+.cash-widget strong { display: block; padding: 5px 8px; text-align: right; font-size: 20px; line-height: 1.15; }
+.era-classic .cash-widget { color: #263d60; background: #f2ecd8; border: 2px solid #4168a1; border-radius: 5px 5px 2px 2px; }
+.era-classic .cash-widget-heading { background: linear-gradient(#347bbc, #215289); color: #fff; text-shadow: 0 1px #153d70; }
+.era-classic .cash-widget strong {
+  margin: 3px; border: 1px solid #aeb19f; background: #fbfaee;
+  box-shadow: inset 1px 1px 2px #625d3d33; font: bold 19px/1.1 var(--mono);
+}
+.era-aero .cash-widget {
+  color: #edfbff; background: linear-gradient(145deg, #4a8496e8, #13364ee8 67%);
+  border: 1px solid #b0f3f6; border-radius: 11px; backdrop-filter: blur(9px);
+  box-shadow: inset 0 1px 0 #f0ffffa6, 0 5px 12px #07172666;
+}
+.era-aero .cash-widget-heading { background: linear-gradient(#e3fdff45, transparent); }
+.era-aero .cash-widget strong { color: #bcffeb; text-shadow: 0 1px 4px #0a3748; }
+.era-metro .cash-widget { min-width: 120px; color: #e8faff; background: #153440; border-left: 4px solid #67e0e0; }
+.era-metro .cash-widget-heading { font-weight: 400; }
+.era-metro .cash-widget strong { text-align: left; font-weight: 400; }
+.era-nova .cash-widget {
+  min-width: 122px; color: #332652; background: #f7f2feee; border: 1px solid #d5c9f0;
+  border-radius: 12px; backdrop-filter: blur(12px); box-shadow: 0 5px 15px #1711265c;
+}
+.era-nova .cash-widget-heading { color: #5f4c8b; }
+.era-nova .cash-widget strong { font-weight: 650; }
+@media (max-width: 600px) {
+  .cash-widget { top: 8px; right: 8px; }
+  .cash-widget, .era-metro .cash-widget, .era-nova .cash-widget { min-width: 88px; }
+  .cash-widget strong, .era-classic .cash-widget strong { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .coach-desktop { top: auto; }
+  .era-nova .coach-desktop { bottom: 67px; }
+}

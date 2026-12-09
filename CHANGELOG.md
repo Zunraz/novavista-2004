@@ -2,6 +2,13 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.7.0 · Paisajes de NovaVista
+
+- NovaPinball dirige la bola hacia el centro al salir del túnel. Los propulsores la alejan de las paredes laterales y puntúan al recibir un impacto. Esto corrige el bucle de rebotes en el lado derecho.
+- Apariencia muestra una galería con miniaturas para los fondos de la colección, los ilustrados y los desbloqueados. Ocho paisajes nuevos corresponden a sus nombres y vienen incluidos en el HTML.
+- El modo **Fondo de la época** da a Classic, Aero, Metro y Nova un fondo propio. Los fondos que elijas manualmente se conservan al cambiar de época.
+- El widget de efectivo, los menús y las superficies de NovaNet Explorer, NovaMail, NovaLab, NovaOps y el Centro de software usan los materiales y colores de cada época.
+
 ## 0.6.0 · Escritorio a medida
 
 - Las cuentas nuevas empiezan sin accesos a programas. Instala gratis NovaMail, NovaOps, NovaNet Explorer y las demás herramientas necesarias para la campaña. El Centro de software también ofrece juegos y aplicaciones opcionales de pago con efectivo del juego. Las cuentas anteriores conservan sus aplicaciones.

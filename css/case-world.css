@@ -63,7 +63,7 @@
 .web-secret p { margin: 6px 0; }
 .web-secret select { margin: 0 8px 6px 0; max-width: 100%; }
 .secret-feedback { font-weight: bold; }
-#desktop.wp-secret-stars { background: radial-gradient(circle, #d5e7ff 1px, transparent 2px) 2px 7px / 47px 59px, radial-gradient(circle at 75% 65%, #3b255b, #101a39 66%, #090e27); }
-#desktop.wp-secret-gloss { background: radial-gradient(ellipse at 20% 5%, #ffcfe9, transparent 42%), linear-gradient(136deg, #5f377f, #a64786 48%, #315c99); }
-#desktop.wp-secret-plus { background: linear-gradient(135deg, #152e34 0 48%, #31756d 48% 65%, #efbd43 65% 70%, #1d353e 70%); }
-#desktop.wp-secret-oracle { background: radial-gradient(ellipse at 65% 64%, #375587, transparent 49%), linear-gradient(150deg, #181124, #373348 74%, #736182); }
+.wallpaper-surface.wp-secret-stars { background: radial-gradient(circle, #d5e7ff 1px, transparent 2px) 2px 7px / 47px 59px, radial-gradient(circle at 75% 65%, #3b255b, #101a39 66%, #090e27); }
+.wallpaper-surface.wp-secret-gloss { background: radial-gradient(ellipse at 20% 5%, #ffcfe9, transparent 42%), linear-gradient(136deg, #5f377f, #a64786 48%, #315c99); }
+.wallpaper-surface.wp-secret-plus { background: linear-gradient(135deg, #152e34 0 48%, #31756d 48% 65%, #efbd43 65% 70%, #1d353e 70%); }
+.wallpaper-surface.wp-secret-oracle { background: radial-gradient(ellipse at 65% 64%, #375587, transparent 49%), linear-gradient(150deg, #181124, #373348 74%, #736182); }

@@ -8,16 +8,6 @@
   position: sticky; top: 0; z-index: 1; margin: 0 0 8px; padding: 8px 10px;
   background: #e6eff9; color: #163855; border-bottom: 1px solid #9aafc3; font-weight: bold;
 }
-.cash-widget {
-  position: absolute; z-index: 1; top: 14px; right: 16px; pointer-events: none;
-  display: grid; gap: 2px; min-width: 95px; padding: 7px 12px; text-align: right;
-  color: #effbff; background: #122f4de8; border: 1px solid #98c7e9; border-radius: 6px;
-  box-shadow: 0 3px 10px #0005; font-variant-numeric: tabular-nums;
-}
-.cash-widget strong { font-size: 19px; line-height: 1.15; }
-.cash-widget span { font-size: 10px; }
-.era-metro .cash-widget { border-radius: 0; }
-.era-nova .cash-widget { background: #27203ded; border-color: #b6a4ff; }
 #quicklaunch button[hidden] { display: none; }
 .software-section { display: grid; gap: 6px; margin-bottom: 14px; }
 .window .win-body.software-center { overflow-y: auto; padding: 0 10px 10px; }
@@ -86,8 +76,4 @@
   border-radius: 5px; background: #162e3e; color: #fff; cursor: pointer;
 }
 .aero-saver-close:focus-visible { outline: 2px solid #99f5db; outline-offset: 3px; }
-@media (max-width: 600px) {
-  .cash-widget { right: 8px; top: 8px; min-width: 74px; padding: 5px 8px; }
-  .cash-widget strong { font-size: 16px; }
-}
 @media (prefers-reduced-motion: reduce) { .aero-just-installed { animation: none; } }

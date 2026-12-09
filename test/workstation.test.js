@@ -44,6 +44,24 @@ fs.mkdirSync(shots, { recursive: true });
     const pauseAt = await page.evaluate(() => NovaOS.Pinball._test.getState().ball.y);
     await page.waitForTimeout(100);
     assert.equal(await page.evaluate(() => NovaOS.Pinball._test.getState().ball.y), pauseAt);
+    const tunnel = await page.evaluate(() => {
+      const pinball = NovaOS.Pinball._test;
+      pinball.newGame();
+      pinball.charge();
+      pinball.step(0.25);
+      pinball.release();
+      Object.assign(pinball.getState().ball, { x: 61, y: 93, vx: 0, vy: 0 });
+      pinball.step(1 / 240);
+      const exit = pinball.getState().ball.x;
+      let minimum = exit;
+      for (let frame = 0; frame < 142; frame++) {
+        pinball.step(1 / 240);
+        minimum = Math.min(minimum, pinball.getState().ball?.x ?? minimum);
+      }
+      return { exit, minimum };
+    });
+    assert.ok(tunnel.exit > 300 && tunnel.minimum < 235,
+      'The tunnel ejects on the right and returns the ball to the playfield instead of trapping it by the right slingshot');
     console.log('  ✓ Escritorio inicial vacío, licencia de pago con confirmación y pinball táctil.');
 
     await page.evaluate(() => NovaOS.State.addCash(47));

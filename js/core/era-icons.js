@@ -3,6 +3,7 @@
   'use strict';
   var NS = window.NovaOS, cache = {};
   var shapes = {
+    'ic-wallet':['#358960','<rect x="4" y="8" width="24" height="16" rx="2"/><circle cx="16" cy="16" r="3.5"/><path d="M7 12l3-1m12 10 3-1"/>'],
     'ic-montapc':['#b28242','<path d="M4 10l12-6 12 6v14l-12 5-12-5zM4 10l12 6 12-6M16 16v13M10 7l12 6v5"/>'],
     'ic-settings':['#547aa5','<circle cx="16" cy="16" r="5"/><path d="M16 5v4m0 14v4M5 16h4m14 0h4M8 8l3 3m10 10 3 3M8 24l3-3m10-10 3-3"/>'],
     'ic-files':['#d99b24','<path d="M5 11V8h9l3 3h10v15H5z"/><path d="M5 15h22l-3 11H5z"/>'],
@@ -31,6 +32,7 @@
   var aliases = { 'ic-social':'ic-users', 'ic-mines':'ic-mine', 'ic-achievements':'ic-trophy', 'ic-ranking':'ic-trophy', 'ic-minesweeper':'ic-mine', 'ic-media':'ic-player', 'ic-music':'ic-player', 'ic-calculator':'ic-calc' };
   // Classic apps are little objects, with recognizable silhouettes at tray size.
   var classicObjects = {
+    'ic-wallet': '<path d="m3 13 19-9 7 11-19 10z" fill="#95ce7a" stroke="#285b54"/><path d="M3 13h26v12H3z" fill="#d4ed9e" stroke="#285b54"/><circle cx="16" cy="19" r="4" fill="#7cac62" stroke="#285b54"/><path d="M5 16h4m14 6h4" stroke="#3b775c"/>',
     'ic-net': '<rect x="2" y="3" width="23" height="19" rx="3" fill="#435780" stroke="#1b2849"/><rect x="5" y="6" width="17" height="12" rx="1" fill="#14284c"/><path d="m8 10 3 2-3 2m6 0h4" stroke="#8fdffe" stroke-width="1.5"/><path d="M7 25h14l2 3H5z" fill="#9eaed0" stroke="#41537a"/><circle cx="23" cy="21" r="5" fill="#c6edff" stroke="#293b60" stroke-width="2"/><path d="m27 25 3 4" stroke="#293b60" stroke-width="3"/>',
     'ic-browser': '<circle cx="15" cy="16" r="11" fill="#3989bb" stroke="#123962"/><path d="M6 17c0-6 4-10 9-11l2 4-5 3 1 4-5 3zM23 15l-6 4 2 6 4-3z" fill="#89c76c"/><path d="M4 20C1 16 24 6 28 11s-14 16-21 15" stroke="#f7be55" stroke-width="2.5"/><path d="m26 5 1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#fff5c3"/>',
     'ic-files': '<path d="M3 9V6h11l3 4h12v17H3z" fill="#cc872a" stroke="#714b21"/><path d="M5 12h21v11H5z" fill="#fff8d5"/><path d="M3 15h27l-4 12H3z" fill="#f3be55" stroke="#8e5925"/><path d="M5 17h21" stroke="#ffe597" stroke-width="2"/>',

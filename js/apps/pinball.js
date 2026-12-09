@@ -56,8 +56,8 @@
   ];
   // slingshots: propulsores inclinados sobre los flippers
   var SLINGS = [
-    { x: 58, y: H - 128, r: 14, dx: -1, dy: -0.9 },
-    { x: W - 58, y: H - 128, r: 14, dx: 1, dy: -0.9 }
+    { x: 58, y: H - 128, r: 14, dx: 1, dy: -0.9 },
+    { x: W - 58, y: H - 128, r: 14, dx: -1, dy: -0.9 }
   ];
   // dianas que activan el rescate de bola
   var TARGETS = [
@@ -215,11 +215,15 @@
       var sdx = ball.x - sl.x, sdy = ball.y - sl.y;
       var sd = Math.sqrt(sdx * sdx + sdy * sdy);
       if (sd > 0.001 && sd < sl.r + ball.r) {
-        ball.x = sl.x + (sdx / sd) * (sl.r + ball.r + 1);
-        ball.y = sl.y + (sdy / sd) * (sl.r + ball.r + 1);
-        ball.vx += sl.dx * 430; ball.vy += sl.dy * 420;
-        addScore(10);
-        NS.Audio.kick();
+        var nx = sdx / sd, ny = sdy / sd;
+        ball.x = sl.x + nx * (sl.r + ball.r + 1);
+        ball.y = sl.y + ny * (sl.r + ball.r + 1);
+        if (ball.vx * nx + ball.vy * ny <= 0) {
+          ball.vx = sl.dx * Math.max(330, Math.abs(ball.vx) * 0.65);
+          ball.vy = sl.dy * 430;
+          addScore(10);
+          NS.Audio.kick();
+        }
       }
     }
 
@@ -250,7 +254,7 @@
     if (Math.sqrt(tdx2 * tdx2 + tdy2 * tdy2) < tin.r + ball.r) {
       ball.x = TUNNEL.out.x;
       ball.y = TUNNEL.out.y;
-      ball.vx = 0; ball.vy = 160;
+      ball.vx = -290; ball.vy = 140;
       addScore(15);
       NS.Audio.whoosh();
     }
@@ -291,6 +295,29 @@
     if (!ctx) return;
     ctx.fillStyle = fieldBackground;
     ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#78cfc247';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(45, 70);
+    ctx.lineTo(45, 245);
+    ctx.lineTo(113, 313);
+    ctx.lineTo(W / 2, 313);
+    ctx.lineTo(W / 2, 419);
+    ctx.moveTo(W - 45, 70);
+    ctx.lineTo(W - 45, 245);
+    ctx.lineTo(W - 113, 313);
+    ctx.lineTo(W / 2, 313);
+    ctx.moveTo(75, 348);
+    ctx.lineTo(75, 375);
+    ctx.lineTo(126, 419);
+    ctx.moveTo(W - 75, 348);
+    ctx.lineTo(W - 75, 375);
+    ctx.lineTo(W - 126, 419);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(W / 2, 313, 24, 0, Math.PI * 2);
+    ctx.arc(W / 2, 313, 10, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.strokeStyle = '#70b4d7';
     ctx.lineWidth = 3;
     ctx.strokeRect(WALL_SIDE, WALL_TOP, W - WALL_SIDE * 2, BOTTOM_Y - WALL_TOP);

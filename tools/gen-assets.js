@@ -1,7 +1,7 @@
 /* ============================================================
    NovaVista 2004 — Generador de assets
    Convierte el sprite SVG en iconos PNG reales (base64) usando
-   Chromium headless, y descarga fondos fotográficos reales.
+   Chromium headless, e incorpora los fondos de art/wallpapers.
    Uso: node tools/gen-assets.js
    Salida: js/core/assets.js (NS.Assets con iconos y wallpapers)
    ============================================================ */
@@ -14,16 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const HTML = path.join(ROOT, 'index.html');
 const OUT = path.join(ROOT, 'js', 'core', 'assets.js');
 
-const WALL_SEEDS = ['hill', 'desert', 'forest', 'mountain', 'beach', 'space', 'river', 'city'];
 const WALL_NAMES = ['Colinas al atardecer', 'Desierto dorado', 'Bosque frondoso', 'Cordillera nevada', 'Playa paradisíaca', 'Noche estrellada', 'Río sereno', 'Ciudad al amanecer'];
-
-async function downloadImage(url, timeoutMs) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length < 5000) throw new Error('imagen demasiado pequeña: ' + buf.length);
-  return buf.toString('base64');
-}
 
 (async () => {
   const html = fs.readFileSync(HTML, 'utf8');
@@ -71,21 +62,12 @@ async function downloadImage(url, timeoutMs) {
     if (pngs) icons[id] = pngs;
   }
 
-  // ---- fondos: fotos reales (JPEG reescalado a 900x675) ----
-  const walls = {};
-  let downloaded = 0;
-  for (let i = 0; i < WALL_SEEDS.length; i++) {
+  // ---- fondos aprobados y versionados ----
+  const walls = Object.fromEntries(WALL_NAMES.map((name, i) => {
     const id = 'foto' + (i + 1);
-    const name = WALL_NAMES[i];
-    try {
-      const b64 = await downloadImage('https://picsum.photos/seed/' + WALL_SEEDS[i] + '/900/675', 20000);
-      walls[id] = { name, src: 'data:image/jpeg;base64,' + b64 };
-      downloaded++;
-      console.log('  fondo ok:', name);
-    } catch (e) {
-      console.log('  fondo FALLÓ (' + name + '):', e.message);
-    }
-  }
+    const bytes = fs.readFileSync(path.join(ROOT, 'art', 'wallpapers', id + '.webp'));
+    return [id, { name, src: 'data:image/webp;base64,' + bytes.toString('base64') }];
+  }));
 
   // ---- fondos procedurales (estilo Bliss) como complemento ----
   const proc = await page.evaluate(async () => {
@@ -159,13 +141,13 @@ async function downloadImage(url, timeoutMs) {
     };
   });
 
-  console.log('Fondos descargados:', downloaded + ' / ' + WALL_SEEDS.length);
+  console.log('Fondos integrados:', WALL_NAMES.length);
 
   // ---- escribir js/core/assets.js ----
   const out = `/* ============================================================
    NovaVista 2004 — Assets incrustados (generado por tools/gen-assets.js)
    Iconos PNG (base64) rasterizados desde el sprite SVG y fondos
-   fotográficos reales. NO EDITAR A MANO: regenera con
+   de la colección de NovaVista. NO EDITAR A MANO: regenera con
    node tools/gen-assets.js
    ============================================================ */
 (function () {
@@ -173,7 +155,7 @@ async function downloadImage(url, timeoutMs) {
   var NS = window.NovaOS = window.NovaOS || {};
   NS.Assets = {
     icons: ${JSON.stringify(icons)},
-    walls: ${JSON.stringify({ ...walls, procBliss: { name: 'Bliss clásico', src: proc.bliss }, procDesert: { name: 'Desierto clásico', src: proc.desert }, procNight: { name: 'Noche clásica', src: proc.night } })}
+    walls: ${JSON.stringify({ ...walls, procBliss: { name: 'Colinas clásicas', src: proc.bliss }, procDesert: { name: 'Desierto clásico', src: proc.desert }, procNight: { name: 'Noche clásica', src: proc.night } })}
   };
 })();
 `;

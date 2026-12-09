@@ -16,6 +16,8 @@ Un **sistema operativo completo de los años 2000** totalmente funcional que esc
 
 El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bandeja**, a la derecha de la barra de tareas, o desde **Panel de control → Sonido → Idioma**. Español e inglés se aplican al instante y la preferencia queda guardada en la cuenta.
 
+En **Panel de control → Apariencia** puedes ver cada fondo antes de elegirlo. **Fondo de la época** cambia con el sistema. Si eliges un fondo manualmente, se conserva durante las actualizaciones. Los paisajes se incluyen en el HTML para jugar sin conexión. [Archivos y prompts de la colección](art/wallpapers/README.md)
+
 ### Flujo recomendado
 - **Primera sesión**: abre el correo de N0VA_SYS desde la bienvenida o la guía. NovaMail recibe los encargos al desbloquearse y conserva los mensajes de los clientes al cerrarlos. La guía resalta los controles del primer caso y puedes ocultarla cuando quieras.
 - **Sigue la campaña CTF**: abre **NovaOps**, acepta el siguiente caso y resuelve pruebas de inspección HTML, FTP, cifrado, hashes, capas y paquetes. El widget del escritorio siempre señala el objetivo concreto.
