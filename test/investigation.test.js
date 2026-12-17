@@ -204,6 +204,21 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     await dossier('PACTO-07', [['Política','politica.txt'],['Actas','pacto-07.txt']]);
     await focus('net'); await page.click('.ctf-ending-card:first-child'); await page.evaluate(() => NovaOS.UI.closeModals());
     ok(await page.evaluate(() => NovaOS.CTF.mainProgress() === 7 && NovaOS.State.get().ctf.ending === 'free'),'the entire campaign remains completable across the new application flow');
+    await start('end-photo');
+    await download();
+    await page.fill('.lab-shift','3');
+    await page.click('.lab-controls button');
+    ok(await page.inputValue('.lab-output') === 'MUELLE SIETE', 'the photographer left a legible location');
+    await send('MUELLE SIETE');
+    await dossier('ROLLO-38', [['Barrio','persiana.txt'],['Negativos','contactos.txt']]);
+    await start('end-seat');
+    await download();
+    await page.click('.lab-controls button:first-child');
+    await page.locator('.lab-controls button').nth(2).click();
+    ok(await page.inputValue('.lab-output') === 'SILLA PARA TI', 'the reunion invitation decodes in NovaLab');
+    await send('SILLA PARA TI');
+    await dossier('MESA-14', [['Salón','plano.txt'],['Caja','cierre.txt']]);
+    ok(await page.evaluate(() => NovaOS.State.get().ctf.completed['end-seat'].independent), 'the second postgame case awards an independent seal');
     const beforeReplay = await page.evaluate(() => {
       NovaOS.Tutorial.openContracts('main-stack');
       const state = NovaOS.State.get();

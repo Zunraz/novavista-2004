@@ -5,6 +5,30 @@
 
   function file(folder, name, text) { return { folder: folder, name: name, text: text }; }
   var dossiers = {
+    negativo: {
+      label: 'Laboratorio del puerto', node: 'FOTO-07', desk: 'revelado',
+      objective: 'Identifica el carrete de la inscripción recuperada. La foto del ciber es horizontal y se tomó el día de cierre. Entrega la referencia del carrete.',
+      hint: 'La fecha de revelado puede ser posterior a la toma. Cruza el aviso de cierre con la hoja de contactos.',
+      answer: 'ROLLO-38', required: ['persiana.txt', 'contactos.txt'],
+      files: [
+        file('Barrio', 'persiana.txt', 'El ciber del muelle siete bajó la persiana el 18 de junio de 2004. Al día siguiente retiraron los equipos.'),
+        file('Barrio', 'inauguracion.txt', 'El muelle seis abrió su propia sala de juegos el 18 de junio de 2004.'),
+        file('Negativos', 'contactos.txt', 'FECHA DE TOMA · JUNIO 2004\nROLLO-36 · 18 · muelle seis · horizontal\nROLLO-37 · 17 · muelle siete · horizontal\nROLLO-38 · 18 · muelle siete · horizontal\nROLLO-39 · 18 · muelle siete · vertical'),
+        file('Negativos', 'reimpresion.txt', 'Diciembre de 2026 · Reimpresión de los rollos 36 a 39. Copias sin marco.')
+      ]
+    },
+    reunion: {
+      label: 'Reservas del mirador', node: 'MESA-26', desk: 'reencuentro',
+      objective: 'Entrega el código de la única reserva pagada y vigente que incluya una plaza adicional para ti. Adjunta el plano y la conciliación bancaria.',
+      hint: 'Suma una silla al grupo original. Un reintegro anula el pago aunque la reserva siga en el plano.',
+      answer: 'MESA-14', required: ['plano.txt', 'cierre.txt'],
+      files: [
+        file('Salón', 'plano.txt', 'Grupo del ciber · cinco asistentes originales.\nMESA-11 · cinco plazas\nMESA-12 · seis plazas\nMESA-14 · seis plazas\nMESA-15 · siete plazas'),
+        file('Salón', 'menu.txt', 'Tarta de galletas, refrescos y café. La terraza cierra a medianoche.'),
+        file('Caja', 'anticipos.txt', 'Pagos provisionales · 11, 12 y 15. Pendiente de conciliación.'),
+        file('Caja', 'cierre.txt', 'Cierre definitivo · 11 y 15 cobradas. Reembolso íntegro de 12. Transferencia de Carlos confirmada para 14.')
+      ]
+    },
     'portada': {
       label: 'Oficina de publicaciones de NovaCorp', node: 'NOVA-04.11', desk: 'publicaciones',
       objective: 'El identificador del espejo no demuestra quién ordenó preservarlo. Busca quién autorizó la única copia que debía sobrevivir a una reinstalación.',
@@ -171,6 +195,7 @@
   };
 
   var caseDossiers = {
+    'end-photo': 'negativo', 'end-seat': 'reunion',
     'main-source': 'portada', 'main-ftp': 'custodia', 'main-null': 'emisiones',
     'main-fingerprint': 'lotes', 'main-stack': 'cristal', 'main-packets': 'voces',
     'main-final': 'copias', 'side-guestbook': 'banda', 'side-photos': 'fotos',

@@ -108,6 +108,29 @@
     { id: 'end-daily', type: 'endgame', era: 3, order: 99, prereq: 'main-final', repeat: 'daily', client: 'RED-NOVA // ∞', title: 'Contrato de endgame: eco diario', difficulty: 8, brief: 'Un contrato reproducible del archivo infinito. Su ranura cambia cada día y está preparada para recibir nuevos expedientes.', lore: 'Los ecos son simulaciones de entrenamiento, no capítulos de la campaña principal.', reveal: 'Eco neutralizado. Mañana el archivo generará otra instancia.', reward: { cash: 9000, xp: 220, fame: 500, coins: 3, rep: 5 }, stages: [{ kind: 'hash', title: 'Rompe el eco de hoy', prompt: 'Usa el rig o el diccionario para recuperar la contraseña.', hash: 'cc9a5118d5622f9e2403436e2a2a4dfa', answer: 'nova2026', hint: 'Nombre del sistema seguido del año de la era Nova.', candidates: ['nova2004', 'nova2012', 'nova2020', 'nova2026', 'rednova', 'architect'] }] }
   ];
 
+  JOBS.push({
+    id: 'end-photo', type: 'endgame', era: 3, order: 90, prereq: 'main-final', client: 'CarlosGT',
+    title: 'El negativo del puerto', difficulty: 4,
+    brief: 'Detrás del marcador hay una foto del ciber fechada en 2026. Averigua cuándo se tomó y qué carrete la contiene.',
+    lore: 'El fotógrafo marcaba cada letra tres posiciones por delante. El sello del reverso corresponde al día de la impresión.',
+    reveal: 'La foto se tomó en 2004. En 2026 alguien pidió otra copia y añadió la cita del reverso.',
+    reward: { cash: 1400, xp: 90, rep: 4 },
+    stages: [{ kind: 'caesar', filename: 'margen.txt', title: 'Lee el margen del negativo',
+      prompt: 'Recupera la inscripción completa del fotógrafo con NovaLab. Su método figura en el correo.',
+      encoded: 'PXHOOH VLHWH', shift: 3, answer: 'MUELLE SIETE', hint: 'Retrocede tres letras. La inscripción nombra un embarcadero.' }]
+  }, {
+    id: 'end-seat', type: 'endgame', era: 3, order: 91, prereq: 'end-photo', client: 'Rita_04',
+    title: 'Una silla vacía', difficulty: 5,
+    brief: 'Alguien ha pagado una reserva para el reencuentro. Reconstruye la dedicatoria e identifica el resguardo válido.',
+    lore: 'Carlos guardaba las dedicatorias al revés para leerlas en el espejo del marcador. Luego las envolvía en Base64.',
+    reveal: 'La última plaza era para ti. Carlos aparta el teclado y Rita coloca la cámara. Esta vez todos miráis al objetivo.',
+    reward: { cash: 2100, xp: 120, rep: 5 },
+    stages: [{ kind: 'layers', filename: 'reverso.txt', title: 'La dedicatoria',
+      prompt: 'Recupera las tres palabras de la dedicatoria. Consulta el correo de Rita para reconstruir el orden.',
+      encoded: 'SVQgQVJBUCBBTExJUw==', recipe: ['base64', 'reverse'], answer: 'SILLA PARA TI',
+      hint: 'Quita primero el envoltorio y después lee el mensaje en el espejo.' }]
+  });
+
   var dailyVariants = [
     { kind: 'layers', title: 'Mensaje de la cinta', prompt: 'Recupera el texto que dejó el archivista en la cinta.', encoded: 'Tk9WQS1BUkNISVZF', answer: 'NOVA-ARCHIVE', recipe: ['base64'], hint: 'La cinta conserva una sola capa Base64.' },
     { kind: 'caesar', title: 'Orden de mantenimiento', prompt: 'Descifra la orden de mantenimiento captada en la radio del archivo.', encoded: 'UHVWRUH WKH HFKR', answer: 'RESTORE THE ECHO', shift: 3, hint: 'El registro técnico anota un desplazamiento de tres posiciones.' }
@@ -284,6 +307,7 @@
     if (active.replay) {
       S.ctf.active = null;
       S.ctf.completed[active.key].reviewedRevision = active.revision;
+      if (!active.hints) S.ctf.completed[active.key].independent = true;
       flash = null;
       NS.State.saveNow();
       NS.UI.toast('NovaOps', t('Revisión del expediente completada.'), 'good', 'ic-doc');
@@ -292,6 +316,7 @@
     }
     S.ctf.completed[active.key] = { at: Date.now(), ms: Date.now() - active.startedAt, attempts: active.attempts, hints: active.hints, choice: active.choice || null };
     S.ctf.completed[active.key].witness = !!active.witness;
+    S.ctf.completed[active.key].independent = !active.hints;
     r = Object.assign({}, r, { rep: Math.max(1, (r.rep || 1) - active.hints) });
     S.ctf.reputation += r.rep;
     if (job.type === 'main' && job.evidence && S.ctf.evidence.indexOf(job.evidence) === -1) S.ctf.evidence.push(job.evidence);
@@ -307,7 +332,9 @@
     }
     report += epilogue(active.choice);
     if (NS.Mail && NS.Mail.notify) NS.Mail.notify((job.type === 'main' ? 'Evidencia RED-NOVA: ' : 'Contrato completado: ') + job.title, report + '<br><b>Recompensa:</b> ' + rewardText(r), job.type === 'main' ? 'ic-hacker' : 'ic-key');
-    var nextJob = JOBS.find(function (item) { return item.prereq === job.id && item.type === 'main' && !completed(item); });
+    var nextJob = JOBS.find(function (item) {
+      return item.prereq === job.id && !item.repeat && !completed(item);
+    });
     var needsUpgrade = nextJob && S.meta.era < nextJob.era;
     var buttons = [{ label: 'Cerrar', value: 'close', primary: !nextJob }];
     if (nextJob) buttons.unshift({ label: needsUpgrade ? t('Ver actualización') : t('Ver siguiente caso'), value: 'next', primary: true });
@@ -477,6 +504,12 @@
     }
     if (done) {
       box.appendChild(Util.el('div', { class: 'ctf-completed-reveal', html: '<b>EXPEDIENTE CERRADO</b><span>' + Util.esc(job.reveal) + '</span>' }));
+      if (!job.repeat) {
+        var result = state().ctf.completed[completionKey(job)];
+        box.appendChild(Util.el('p', { text: result.independent || result.hints === 0
+          ? '✓ Investigación independiente · Resuelto sin pedir pistas.'
+          : 'Reto de revisión · Resuélvelo sin pedir pistas para obtener el sello. La ayuda gratuita está permitida.' }));
+      }
       if (!job.repeat && NS.Dossiers) {
         var review = Util.el('button', { class: 'xp-btn case-replay', text: t('Reinvestigar expediente') });
         review.addEventListener('click', function () { startJob(job, true); });
@@ -500,7 +533,7 @@
     var selected = jobById(selectedJobId) || JOBS[0];
     var layout = Util.el('div', { class: 'ctf-layout' + (activeJob ? ' ctf-layout-active' : '') });
     var board = Util.el('div', { class: 'ctf-board' });
-    [['main','CAMPAÑA PRINCIPAL'],['side','ENCARGOS SECUNDARIOS'],['endgame','ENDGAME AMPLIABLE']].forEach(function (group) {
+    [['main','CAMPAÑA PRINCIPAL'],['side','ENCARGOS SECUNDARIOS'],['endgame','ARCHIVO ∞']].forEach(function (group) {
       board.appendChild(Util.el('div', { class: 'ctf-group-title', text: group[1] }));
       JOBS.filter(function (j) { return j.type === group[0]; }).sort(function (a,b) { return a.order-b.order; }).forEach(function (job) {
         var done = completed(job), reason = lockReason(job), active = activeJob && activeJob.id === job.id;
