@@ -149,6 +149,16 @@
         render(body);
       });
       sc.appendChild(row('Sonido del sistema', toggle));
+      var music = Util.el('input', { type: 'range', min: '0', max: '100', step: '1',
+        value: String(Math.round(NS.Score.volume() * 100)), 'aria-label': 'NovaVista OST' });
+      var level = Util.el('output', { text: music.value + '%' });
+      music.addEventListener('input', function () {
+        S.settings.scoreVolume = Number(music.value) / 100;
+        level.textContent = music.value + '%';
+        NS.Score.sync();
+      });
+      music.addEventListener('change', function () { NS.State.saveNow(); });
+      sc.appendChild(row(NS.I18n.get() === 'en' ? 'Adaptive music' : 'Música ambiental', Util.el('div', {}, [music, level])));
       var test = Util.el('button', { class: 'xp-btn', text: 'Probar sonido' });
       test.addEventListener('click', function () { NS.Audio.startup(); });
       sc.appendChild(row('', test));

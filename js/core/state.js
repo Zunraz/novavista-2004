@@ -31,7 +31,7 @@
       licenses: {},
       settings: { theme: 'luna', wallpaper: 'auto', sound: true, notifs: true, language: 'es' },
       desktopIcons: {},
-      media: { skin: 'classic', volume: 0.8, currentTrack: 't1', repeat: false, shuffle: false },
+      media: { skin: 'classic', volume: 0.8, currentTrack: 'harbour', repeat: false, shuffle: false },
       currencies: { cash: 50, novaCoins: 0, xp: 0, level: 1, energy: 12, maxEnergy: 12, legacy: 0 },
       bank: { balance: 50, loanDebt: 0, totalInterest: 0, price: 12 },
       social: { followers: 0, lastPostAt: 0, totalPosts: 0, viralBest: 0, posts: 0, profile: { mood: '', about: '', music: '', movies: '', heroes: '', looking: '', style: '#123a6e' } },

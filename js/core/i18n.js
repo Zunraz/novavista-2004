@@ -6,6 +6,21 @@
   try { lang = localStorage.getItem('novavista.language') === 'en' ? 'en' : 'es'; } catch (e) {}
 
   var D = {
+    'Cinco minutos más':'Five More Minutes',
+    'Gotas en el cristal':'Drops on Glass',
+    'Fuera de cobertura':'Out of Range',
+    'Una luz por perfil':'One Light per Profile',
+    'Tinta invisible':'Invisible Ink',
+    'Pulso de retorno':'Return Pulse',
+    'Multibola':'Multiball',
+    'Tiza azul':'Blue Chalk',
+    'Recta del faro':'Lighthouse Straight',
+    'Casilla nueve':'Square Nine',
+    'Tarifa plana':'Flat Rate',
+    'Burbujas de agosto':'August Bubbles',
+    'Modo avión':'Airplane Mode',
+    'Cartas a otra yo':'Letters to Another Me',
+    'La última silla':'The Last Chair',
     'El paquete inicial incluye':'The starter kit includes',
     'NovaMail, NovaOps y NovaNet':'NovaMail, NovaOps and NovaNet',
     'Instala las tres gratis y abre el mensaje de N0VA_SYS.':'Install free investigation tools and open the message from N0VA_SYS.',

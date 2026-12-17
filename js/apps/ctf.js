@@ -327,7 +327,9 @@
     S.ctf.active = null;
     if (job.id === 'main-source') S.meta.tutorialDone = true;
     flash = { good: true, text: 'CONTRATO COMPLETADO · ' + rewardText(r) };
-    NS.State.saveNow(); NS.Audio.startup();
+    NS.State.saveNow();
+    if (job.id === 'main-final') NS.Score.finale();
+    else NS.Audio.startup();
     var report = Util.esc(job.reveal);
     if (job.type === 'main') {
       report += active.witness ? '<br><br>Rita figura en el informe. «Me acaba de llegar una copia firmada. Ahora también tengo pruebas».'

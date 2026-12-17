@@ -41,17 +41,12 @@
 
   function harbourChime(era, reverse) {
     var voice = {
-      classic: { base: 392, wave: 'square', gain: .035, interval: .12 },
-      aero: { base: 440, wave: 'sine', gain: .12, interval: .16 },
-      metro: { base: 349.23, wave: 'triangle', gain: .1, interval: .10 },
-      nova: { base: 493.88, wave: 'sine', gain: .13, interval: .19 }
+      classic: { base: 523.25, wave: 'sine', gain: .16, interval: .12 },
+      aero: { base: 523.25, wave: 'sine', gain: .12, interval: .16 },
+      metro: { base: 261.63, wave: 'triangle', gain: .1, interval: .10 },
+      nova: { base: 261.63, wave: 'sine', gain: .13, interval: .19 }
     }[era] || { base: 392, wave: 'triangle', gain: .11, interval: .13 };
-    var motif = {
-      classic: [1, 1.5, 2],
-      aero: [1, 1.25, 1.5, 1.875, 2],
-      metro: [1, .75, 1.5, 1.125],
-      nova: [1, 1.5, 1.125, 1.6875, 2.25]
-    }[era] || [1, 1.5, 2];
+    var motif = [1, era === 'metro' ? Math.pow(2, 3 / 12) : 1.25992, 1.49831, 2];
     if (reverse) motif.reverse();
     motif.forEach(function (ratio, index) {
       tone(voice.base * ratio, index === motif.length - 1 ? .45 : .16, voice.wave, voice.gain, index * voice.interval);
@@ -59,7 +54,12 @@
   }
 
   var S = {
-    setEnabled: function (on) { enabled = !!on; },
+    context: function () { return ensure() ? ctx : null; },
+    setEnabled: function (on) {
+      enabled = !!on;
+      if (master) master.gain.setTargetAtTime(enabled ? .5 : 0, ctx.currentTime, .012);
+      if (NS.Score) NS.Score.sync();
+    },
     isEnabled: function () { return enabled; },
     click: function () { tone(1400, 0.03, 'square', 0.05); },
     tick: function () { tone(900, 0.02, 'square', 0.03); },
@@ -90,13 +90,17 @@
       tone(783.99, 0.14, 'sine', 0.16, 0.24); tone(1046.5, 0.5, 'sine', 0.2, 0.36);
     },
     shutdown: function () {
+      if (NS.Score) NS.Score.shutdown();
       var era = NS.EraIcons.era();
       if (era !== 'classic') { harbourChime(era, true); return; }
       tone(1046.5, 0.12, 'sine', 0.16); tone(783.99, 0.12, 'sine', 0.16, 0.12);
       tone(659.25, 0.12, 'sine', 0.16, 0.24); tone(523.25, 0.4, 'sine', 0.16, 0.36);
     },
     bootBeep: function () { tone(880, 0.05, 'square', 0.06); },
-    eraBoot: function (id) { harbourChime(id, false); }
+    eraBoot: function (id) {
+      if (NS.Score) NS.Score.transition();
+      harbourChime(id, false);
+    }
   };
 
   NS.Audio = S;

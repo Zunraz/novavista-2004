@@ -228,6 +228,7 @@
       backdrop.remove();
       pausedSurfaces.forEach(function (element) { element.inert = false; });
       done();
+      if (NS.WM.isOpen('player')) NS.WM.rerender('player');
       if (previousFocus && previousFocus.isConnected) previousFocus.focus();
     }
     skip.addEventListener('click', finish);

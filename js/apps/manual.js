@@ -100,6 +100,8 @@
     html += p('<b>¿Guardado?</b> Se guarda solo cada 15 s y al cerrar, en la clave de tu cuenta. Exporta un código firmado en Panel de control → Sistema.');
 
     html += h2('9 · Juegos y tiempo libre');
+    html += p('<b>La música de NovaVista</b> · Ajusta la música ambiental en Panel de control → Sonido. Las cuatro notas de inicio cambian con las épocas. Investiga, instala juegos y completa favores en las webs para coleccionar sus temas en NovaMedia.');
+    html += p('Elige Costa para escuchar temas tranquilos, Pista para bailar o Archivo para recuperar los clásicos. La pausa conserva tu posición. Pulsa ■ para recuperar la música del escritorio.');
     html += p('<b>Buscaminas</b> · Abre una casilla y activa Marcar banderas para señalar minas. Desactívalo para volver a abrir casillas. La cara reinicia el nivel actual.');
     html += p('<b>Circuito Nova</b> · Prueba el mismo recorrido tras mejorar el PC. La gráfica cambia la resolución y los fotogramas por segundo, la CPU controla los rivales y la memoria y el disco determinan cuántos objetos ves y cuándo aparecen.');
     html += p('<b>NovaPinball</b> (Centro de software): usa los botones o ← → para mover los flippers. Mantén Lanzar o Espacio para cargar. Enciende las dos dianas para activar el rescate de bola. Ganas $1 por cada 50 puntos al terminar.');

@@ -55,6 +55,7 @@
       if (select) select.disabled = true;
       complete.disabled = true;
       feedback.textContent = tr('Fondo desbloqueado en Apariencia: ', 'Wallpaper unlocked in Appearance: ') + tr(quest.name, quest.en);
+      feedback.textContent += tr(' · Nuevo tema en NovaMedia: ', ' · New NovaMedia track: ') + NS.Score.bonus(quest.id).name;
     }
     if (rewards()[quest.id]) showReward();
     complete.addEventListener('click', function () {

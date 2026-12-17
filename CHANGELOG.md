@@ -2,6 +2,13 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.17.0 · Cuatro notas en el puerto
+
+- Quince temas originales recorren las cuatro épocas. El motivo del primer arranque vuelve en La última silla, la pieza del desenlace.
+- El escritorio, las investigaciones, la red táctica y los cuatro minijuegos tienen acompañamiento propio. Ajusta la música ambiental en Panel de control → Sonido.
+- NovaMedia reúne tres emisoras, cuatro álbumes ilustrados y los ocho clásicos. Instala juegos, completa investigaciones y ayuda en las webs de cada época para ampliar tu colección. La pausa conserva la posición y el silencio del sistema afecta a todo el audio.
+- Descarga NovaVista-OST.zip para escuchar los 15 temas en WAV estéreo con carátulas y créditos. Incluye la música del final.
+
 ## 0.16.1 · Del correo al primer informe
 
 - El inicio ofrece instalar tres aplicaciones gratis de una vez. NovaOps acepta las iniciales con o sin puntos y muestra los adjuntos. NovaFTP conserva el siguiente paso junto al teclado. Mis Archivos destaca la investigación activa y sus fuentes pendientes. NovaLab añade ajuste fino de radio y una vista de lectura. El panel de época enlaza al correo del siguiente caso.
