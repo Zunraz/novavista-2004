@@ -35,7 +35,7 @@
       if (full) return {
         app: browser ? 'browser' : 'net',
         title: local('Firma el informe', 'Sign the report'),
-        text: local('Comprueba los adjuntos. Vuelve a NovaOps y escribe las iniciales de quien autorizó la copia.', 'Check your attachments. Return to NovaOps and enter the initials of the person who authorized the copy.'),
+        text: browser ? local('Comprueba los adjuntos y vuelve a NovaOps para entregar el informe.', 'Check your attachments and return to NovaOps to submit your report.') : local('Escribe las iniciales de quien autorizó la copia, con o sin puntos.', 'Enter the initials of the person who authorized the copy, with or without periods.'),
         target: browser ? '.dossier-return' : '.ctf-answer',
         action: openContracts, hideAction: true
       };
@@ -66,7 +66,7 @@
     }
     if (current.inspectOpen) return {
       app: U.$('#win-net.focused') ? 'net' : 'browser', title: local('Entrega la evidencia', 'Submit your evidence'),
-      text: local('Copia solo el código que sigue a «FLAG:», incluidos los guiones. Pégalo en NovaOps y pulsa Entregar.', 'Copy only the code after “FLAG:”, including the hyphens. Paste it in NovaOps and submit.'),
+      text: local('Desplázate por el código hasta encontrar «FLAG:». Copia el valor con sus guiones y entrégalo en NovaOps.', 'Scroll through the source until you find “FLAG:”. Copy the value including hyphens and submit it in NovaOps.'),
       target: U.$('#win-net.focused') ? '.ctf-answer' : '.coach-action',
       action: function () { openContracts(); var input = U.$('#win-net .ctf-answer'); if (input) input.focus(); },
       label: local('Volver a NovaOps', 'Return to NovaOps')

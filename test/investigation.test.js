@@ -127,7 +127,7 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     ok(await page.locator('.case-clue').isVisible() && await page.evaluate(() => NovaOS.State.get().ctf.active.hints === 1), 'the unlocked clue survives reopening');
     await send('NOVA-ROOT-01');
     ok(await page.inputValue('.ctf-answer') === '' && !(await page.locator('.case-guide').evaluate(el => el.open)), 'the next stage starts with a fresh answer and guide');
-    await dossier('A.R.', [['Calendario','turnos.txt'],['Actas','acta-041.txt']], ['Actas','acta-018.txt']);
+    await dossier('AR', [['Calendario','turnos.txt'],['Actas','acta-041.txt']], ['Actas','acta-018.txt']);
     ok(await page.evaluate(() => NovaOS.CTF.isCompleted('main-source')), 'source inspection and signed records finish the first case');
     await start('main-ftp');
     await focus('net'); await page.click('.ctf-open-evidence');
@@ -332,13 +332,14 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     await mobile.fill('#login-box input','Operadora');
     await mobile.tap('#login-box .primary');
     await mobile.tap('.modal-overlay .primary');
-    await mobile.tap('.modal-overlay .primary');
+    ok(await mobile.evaluate(() => {
+      const state = NovaOS.State.get();
+      return Object.keys(state.licenses).sort().join(',') === 'browser,email,net' && state.currencies.cash === 50;
+    }), 'starter kit installs only three free apps');
     await mobile.tap('.case-open-brief');
-    await mobile.tap('.modal-overlay .primary');
     await mobile.tap('.ctf-start');
     await mobile.screenshot({path:path.join(shots,'first-case-mobile.png')});
     await mobile.tap('.ctf-target-link');
-    await mobile.tap('.modal-overlay .primary');
     await mobile.waitForSelector('.case-main-source');
     await mobile.locator('#win-browser button[title="Opciones de página"]').tap();
     await mobile.locator('.ctx-menu button').first().tap();

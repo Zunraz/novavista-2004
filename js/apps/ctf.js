@@ -244,6 +244,7 @@
   }
 
   function answerMatches(stage, value) {
+    if (stage.kind === 'dossier' && stage.dossier === 'portada') return /^A\.?\s*R\.?$/i.test(String(value).trim());
     var answers = Array.isArray(stage.answer) ? stage.answer : [stage.answer];
     var v = normalize(value);
     return answers.some(function (a) { return normalize(a) === v; });
@@ -271,7 +272,9 @@
     active.attempts++;
     if (!answerMatches(stage, value)) {
       active.stageErrors = (active.stageErrors || 0) + 1;
-      flash = { good: false, text: 'La respuesta no coincide. Puedes corregirla sin coste.' };
+      flash = { good: false, text: stage.kind === 'radio' && String(value).includes('/')
+        ? 'Entrega solo la frase que aparece a la derecha de la barra. Conserva los espacios.'
+        : 'La respuesta no coincide. Puedes corregirla sin coste.' };
       NS.Audio.error(); refresh(); return;
     }
     if (stage.kind === 'choice') {
@@ -476,7 +479,8 @@
       if (job.type === 'main') box.appendChild(Util.el('p', { class: 'dossier-summary', text: 'Puedes usar solo documentos o citar a Rita desde Testimonios. Si la citas, recibirá una copia con su nombre.' }));
       var count = active.dossierEvidence && active.dossierEvidence[stage.dossier] || [];
       box.appendChild(Util.el('p', { class: 'dossier-summary', text: t('Adjunta solo las fuentes que justifiquen tu respuesta. Archivos adjuntos:') + ' ' + count.length + '/' + NS.Dossiers.limit(stage.dossier) }));
-      inputRow(box, t('Referencia o nombre del responsable'), submit);
+      if (count.length) box.appendChild(Util.el('p', { class: 'dossier-summary', text: count.join(' · ') }));
+      inputRow(box, stage.dossier === 'portada' ? 'Iniciales de quien autorizó la copia' : t('Referencia o nombre del responsable'), submit);
     }
     else if (stage.kind === 'choice') renderChoice(box, stage);
     else {

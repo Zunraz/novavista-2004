@@ -6,6 +6,11 @@
   try { lang = localStorage.getItem('novavista.language') === 'en' ? 'en' : 'es'; } catch (e) {}
 
   var D = {
+    'El paquete inicial incluye':'The starter kit includes',
+    'NovaMail, NovaOps y NovaNet':'NovaMail, NovaOps and NovaNet',
+    'Instala las tres gratis y abre el mensaje de N0VA_SYS.':'Install free investigation tools and open the message from N0VA_SYS.',
+    'También puedes elegir cada programa en el Centro de software.':'You can also choose individual apps in Software Center.',
+    'Instalar gratis y leer el correo':'Install for free and read mail',
     'Marcar banderas':'Flag mode',
     'Abre una casilla para empezar. Activa Marcar banderas o usa el clic derecho. Con las banderas colocadas, haz doble clic en el número para abrir las casillas vecinas.':'Open a cell to begin. Use Flag mode or right-click to mark mines. Once the flags match, double-click a number to open its neighbors.',
     '¿Abandonar el encargo?':'Leave this case?',

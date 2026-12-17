@@ -210,7 +210,7 @@
     var id = caseDossiers[jobId], item = subject(id);
     if (!item) return null;
     return {
-      kind: 'dossier', dossier: id, title: 'Consulta el archivo de ' + item.label,
+      kind: 'dossier', dossier: id, title: item.label,
       prompt: item.objective, hint: item.hint, answer: item.answer,
       evidenceRoute: directory(id)
     };

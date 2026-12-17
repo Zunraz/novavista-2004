@@ -2,6 +2,10 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.16.1 · Del correo al primer informe
+
+- El inicio ofrece instalar tres aplicaciones gratis de una vez. NovaOps acepta las iniciales con o sin puntos y muestra los adjuntos. NovaFTP conserva el siguiente paso junto al teclado. Mis Archivos destaca la investigación activa y sus fuentes pendientes. NovaLab añade ajuste fino de radio y una vista de lectura. El panel de época enlaza al correo del siguiente caso.
+
 ## 0.16.0 · La última plaza
 
 - Tras el final, Carlos y Rita te escriben para resolver El negativo del puerto y Una silla vacía. Investiga el origen de la foto en NovaLab y en dos archivos nuevos. Repite expedientes sin pedir pistas para ganar el sello de investigación independiente.

@@ -157,9 +157,23 @@
     outEl = Util.el('div', { class: 'term-out' });
     var inputRow = Util.el('div', { class: 'term-inrow' });
     var prompt = Util.el('span', { class: 'term-prompt', text: 'C:\\>' });
-    inputEl = Util.el('input', { class: 'term-in', type: 'text', autocomplete: 'off', spellcheck: 'false' });
+    inputEl = Util.el('input', { class: 'term-in', type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-label': 'Terminal' });
     inputRow.appendChild(prompt);
     inputRow.appendChild(inputEl);
+    var send = Util.el('button', { class: 'xp-btn term-send', text: NS.I18n.get() === 'en' ? 'Run' : 'Ejecutar' });
+    function submitCommand() {
+      var v = inputEl.value;
+      if (v.trim()) {
+        line('C:\\>' + v, 'cmd');
+        exec(v);
+        history.push(v);
+        histIdx = history.length;
+      }
+      inputEl.value = '';
+      inputEl.focus();
+    }
+    send.addEventListener('click', submitCommand);
+    inputRow.appendChild(send);
     body.appendChild(outEl);
     body.appendChild(inputRow);
 
@@ -168,11 +182,7 @@
 
     inputEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
-        var v = inputEl.value;
-        line('C:\\>' + v, 'cmd');
-        exec(v);
-        if (v.trim()) { history.push(v); histIdx = history.length; }
-        inputEl.value = '';
+        submitCommand();
         e.preventDefault();
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();

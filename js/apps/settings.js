@@ -243,6 +243,14 @@
       });
       eraSec.appendChild(timeline);
       eraSec.appendChild(Util.el('div', { class: 'era-current', html: '<b>' + Util.esc(currentEra.name) + '</b><br>' + Util.esc(currentEra.desc) }));
+      var pendingCase = NS.CTF.jobs.find(function (job) {
+        return job.type === 'main' && job.era === eraIndex && !NS.CTF.isCompleted(job.id) && (!job.prereq || NS.CTF.isCompleted(job.prereq));
+      });
+      if (pendingCase) {
+        var letter = Util.el('button', { class: 'xp-btn era-letter', text: (english ? 'Read mail · ' : 'Leer correo · ') + pendingCase.title });
+        letter.addEventListener('click', function () { NS.CaseMail.open(pendingCase.id); });
+        eraSec.appendChild(letter);
+      }
       if (nextEra) {
         var upgrade = NS.State.eraUpgradeStatus();
         var english = NS.I18n.get() === 'en';

@@ -93,3 +93,34 @@
 .arcade-pass { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:7px; padding:12px; margin:12px 0; border:1px dashed currentColor; }
 .arcade-pass b,.arcade-pass p { grid-column:1/-1; }
 .arcade-pass button { white-space:normal; min-height:32px; }
+body:has(.welcome-card) :is(.first-case-coach,.mission-guide) { visibility:hidden; }
+.web-devtools pre { user-select:text; -webkit-user-select:text; }
+@media (pointer:coarse) {
+  .web-devtools pre { font-size:13px; }
+  .window :is(.case-open-brief,.dossier-file,.dossier-folder,.dossier-attach,.dossier-return,.ctf-start,.ctf-open-evidence,.ctf-submit-row .xp-btn,.coach-action,.dialog-btns button) { min-height:36px; }
+  .window :is(.term-in,.ctf-answer) { min-height:36px; font-size:16px; }
+}
+.ftp-step { color:#b8e4ff; background:#142236; border-top:1px solid #335470; padding:9px 10px; font:13px/1.45 Tahoma,sans-serif; }
+.term-inrow .term-in { min-width:0; }
+.term-send { min-height:32px; }
+.case-files { display:flex; flex-direction:column; }
+.case-files .panel-title { order:-2; }
+.case-files .case-file-current { order:-1; background:#e4f2ff; border-left:3px solid #2362af; font-weight:bold; color:#164b82; }
+.case-files .case-file { overflow-wrap:anywhere; }
+.lab-reading { margin:8px 0; line-height:1.5; }
+.lab-output[readonly] { user-select:text; -webkit-user-select:text; }
+@media(max-width:600px) {
+  #win-files .files-col:has(.case-files) { order:-1; }
+  #win-files .files-cols { flex-direction:column; }
+  #win-files .files-col { min-width:0; width:100%; }
+  .window :is(.lab-controls button,.lab-return,.lab-channel,.case-back) { min-height:36px; }
+}
+.case-back { margin-top:12px; }
+.era-letter { white-space:normal; margin:6px 0; min-height:32px; }
+.shop-required { display:block; font-size:12px; margin:6px 0; }
+.case-files .case-file { box-sizing:border-box; max-width:100%; }
+@media (max-width:600px) {
+  .lab-controls .xp-btn.small, .window .lab-return { min-height:36px; }
+  .lab-controls .lab-tuner { flex-basis:100%; }
+}
+.case-files .case-missing { order:-1; min-height:34px; white-space:normal; margin:4px; }

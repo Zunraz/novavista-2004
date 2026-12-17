@@ -107,11 +107,19 @@
         message: '<div class="welcome-card"><div class="welcome-kicker">CUENTA ACTIVADA</div>' +
           '<div class="welcome-name">Hola, ' + Util.esc(S.profile.name) + '.</div>' +
           '<p>NovaNet conserva páginas que nadie recuerda haber publicado. Tu primer cliente espera una respuesta.</p>' +
-          '<div class="welcome-goals"><span>Instala gratis las herramientas de investigación desde el <b>Centro de software</b>.</span><span>Instala <b>NovaMail</b> para leer el primer encargo.</span><span>Los programas instalados aparecerán en tu escritorio.</span></div>' +
+          '<div class="welcome-goals"><span>El paquete inicial incluye <b>NovaMail, NovaOps y NovaNet</b>.</span><span>Instala las tres gratis y abre el mensaje de N0VA_SYS.</span><span>También puedes elegir cada programa en el Centro de software.</span></div>' +
           '</div>',
-        buttons: [{ label: 'Leer el correo', value: 'case', primary: true }, { label: 'Centro de software', value: 'software' }, { label: 'Explorar el escritorio', value: 'desktop' }]
+        buttons: [{ label: 'Instalar gratis y leer el correo', value: 'case', primary: true }, { label: 'Centro de software', value: 'software' }, { label: 'Explorar el escritorio', value: 'desktop' }]
       }).then(function (action) {
-        if (action === 'case') NS.CaseMail.open('main-source');
+        if (action === 'case') {
+          ['email', 'net', 'browser'].forEach(function (id) {
+            if (NS.Catalog.SOFTWARE[id] === 0) NS.State.installApp(id);
+          });
+          NS.State.saveNow();
+          NS.Desktop.buildIcons();
+          NS.Taskbar.buildStartMenu();
+          NS.CaseMail.open('main-source');
+        }
         if (action === 'software') NS.WM.open('software');
       });
     }

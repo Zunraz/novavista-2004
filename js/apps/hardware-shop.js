@@ -56,6 +56,8 @@
           + NS.AeroCard.photo(part).outerHTML + '<small>' + U.esc(target.id.charAt(0).toUpperCase() + target.id.slice(1)) + ' · ' + target.year
           + ' · ' + tr(kinds[part.kind][0], kinds[part.kind][1]) + '</small>'
           + '<h3>' + U.esc(part.name) + '</h3></div><p>' + U.esc(effect(part)) + '</p>'
+          + (part.milestone && part.era === state.meta.era && NS.Catalog.ERAS[part.era + 1]
+            ? '<strong class="shop-required">' + tr('Necesario para ', 'Required for ') + U.esc(NS.Catalog.ERAS[part.era + 1].name) + '</strong>' : '')
           + '<button class="xp-btn hardware-order" data-part="' + part.id + '"'
           + (status || state.currencies.cash < part.price ? ' disabled' : '') + '>' + U.esc(label) + '</button>'
           + '<small class="hardware-shortfall" hidden></small></article>';

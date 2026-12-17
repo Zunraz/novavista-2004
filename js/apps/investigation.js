@@ -33,22 +33,27 @@
   function openEvidence() {
     var t = target(); if (!t) return;
     if (t.stage.kind === 'ftp') {
-      NS.WM.open('terminal', function () {
-        NS.UI.toast('NovaFTP', tr('Escribe: ftp ', 'Type: ftp ') + t.job.id + '.ftp', '', 'ic-terminal');
-      });
+      NS.WM.open('terminal', function () { showFtpStep(); });
     } else {
       store(attachment(t, t.active.stage));
-      NS.WM.open('files');
-      NS.UI.toast(tr('Adjunto guardado', 'Attachment saved'), tr('Abre el expediente en Mis Archivos.', 'Open the evidence in My Files.'), 'good', 'ic-doc');
+      NS.WM.open('files', function () {
+        var activeFile = U.$('.case-file-current');
+        if (activeFile) activeFile.focus();
+      });
     }
   }
   function renderFiles(host) {
     var docs = (NS.State.get().docs || []).filter(function (d) { return d.ctf; });
     if (!docs.length) return;
+    var current = target();
     var box = U.el('div', { class: 'panel case-files' });
     box.appendChild(U.el('div', { class: 'panel-title', text: tr('Expedientes descargados · NovaLab', 'Downloaded evidence · NovaLab') }));
     docs.forEach(function (d) {
       var b = U.el('button', { class: 'case-file', text: d.title });
+      if (current && d.ctf.jobId === current.job.id && d.ctf.stage === current.active.stage &&
+        (d.ctf.kind === current.stage.kind || d.id === 'aero-template-index')) {
+        b.classList.add('case-file-current');
+      }
       b.prepend(U.svgIcon('ic-doc'));
       b.addEventListener('click', function () {
         selected = d.id;
@@ -56,9 +61,59 @@
       });
       box.appendChild(b);
     });
-    host.appendChild(box);
+    if (current && current.stage.kind === 'record') {
+      var missingReport = !docs.some(function (d) { return d.id === 'case-main-fingerprint-0'; });
+      var missingIndex = !docs.some(function (d) { return d.id === 'aero-template-index'; });
+      if (missingReport || missingIndex) {
+        var link = U.el('button', { class: 'xp-btn case-missing', text: missingReport
+          ? tr('Guardar la ficha de instalación', 'Save the installation report')
+          : tr('Buscar wordlist.txt en el catálogo', 'Find wordlist.txt in the catalogue') });
+        link.addEventListener('click', function () {
+          if (target() && target().stage.kind === 'record') {
+            if (missingReport) openEvidence();
+            else NS.Browser.open(current.stage.evidenceRoute);
+          } else NS.Tutorial.openContracts();
+        });
+        box.insertBefore(link, box.querySelector('.case-file'));
+      }
+    }
+    host.prepend(box);
+  }
+  function showFtpStep(download) {
+    var row = U.$('#win-terminal .term-inrow');
+    if (!row) return;
+    var guide = U.$('.ftp-step', row.parentNode);
+    if (guide) guide.remove();
+    var t = target();
+    if (!download && (!t || t.stage.kind !== 'ftp')) return;
+    guide = U.el('div', { class: 'ftp-step', role: 'status' });
+    row.before(guide);
+    if (download) {
+      var files = U.el('button', { class: 'xp-btn', text: tr('Ver en Mis Archivos · ', 'Show in My Files · ') + download });
+      files.addEventListener('click', function () {
+        NS.WM.open('files', function () {
+          NS.WM.rerender('files');
+          var activeFile = U.$('.case-file-current');
+          if (activeFile) activeFile.focus();
+        });
+      });
+      guide.appendChild(files);
+      return;
+    }
+    var connected = ftp && ftp.key === t.job.id + ':' + t.active.stage;
+    var help = tr('Escribe ', 'Type ') + 'ftp ' + t.job.id + '.ftp' + tr(' y pulsa Intro.', ' and press Enter.');
+    if (connected && !ftp.user) help = tr('Escribe USER seguido de un espacio y el nombre del usuario que aparece arriba.', 'Type USER, a space and the username shown above.');
+    if (connected && ftp.user) help = tr('Escribe PASS seguido de un espacio y la clave. ', 'Type PASS, a space and the password. ') +
+      (t.job.id === 'main-ftp' ? tr('Une PROJECT en minúsculas y YEAR con dos cifras.', 'Join lowercase PROJECT and two-digit YEAR.') : t.stage.prompt);
+    if (connected && ftp.authenticated) help = ftp.listed ? tr('Descarga el informe con GET seguido del nombre del archivo.', 'Download the report with GET followed by the filename.') : tr('Escribe LS para ver los archivos.', 'Type LS to list files.');
+    guide.textContent = help;
   }
   function command(cmd, print) {
+    var handled = runCommand(cmd, print);
+    if (handled && target() && target().stage.kind === 'ftp') showFtpStep();
+    return handled;
+  }
+  function runCommand(cmd, print) {
     var parts = cmd.trim().split(/\s+/), head = parts.shift().toLowerCase(), arg = parts.join(' ');
     if (head === 'ftp') {
       var t = target();
@@ -77,7 +132,16 @@
       ftp = null; print(tr('Primero conecta con FTP <host>.', 'Connect with FTP <host> first.'), 'err'); return true;
     }
     if (head === 'bye') { ftp = null; print('221 Goodbye.', 'dim'); return true; }
-    if (head === 'user') { ftp.user = arg; ftp.authenticated = false; print('331 Password required.'); return true; }
+    if (head === 'user') {
+      ftp.user = arg;
+      ftp.authenticated = false;
+      ftp.listed = false;
+      if (arg.toLowerCase() !== current.stage.user) {
+        ftp.user = '';
+        print(tr('Revisa el nombre que figura junto a USER.', 'Check the name shown next to USER.'), 'err');
+      } else print(tr('331 Usuario reconocido. Falta la clave.', '331 Password required.'));
+      return true;
+    }
     if (head === 'wordlist') {
       var inventory = NS.State.get().inventory.tools;
       if ((NS.State.get().upg['ctf-wordlist'] || 0) < 2 && !(inventory.wordlist > 0 && NS.State.useTool('wordlist'))) { print(tr('Requiere wordlist consumible o mejora de wordlist nivel 2.', 'Requires a wordlist consumable or wordlist upgrade level 2.'), 'err'); return true; }
@@ -91,12 +155,13 @@
     var next = current.job.stages[current.active.stage + 1];
     if (next && next.kind === 'dossier') next = null;
     var filename = next ? next.filename || 'memory.txt' : 'access.txt';
-    if (head === 'ls') { print('-r--r--r--  1 backup  ' + filename); print('226 Directory complete.', 'ok'); return true; }
+    if (head === 'ls') { ftp.listed = true; print('-r--r--r--  1 backup  ' + filename); print('226 Directory complete.', 'ok'); return true; }
     if (arg !== filename && arg !== '/incremental/' + filename) { print('550 File not found. LS lists available files.', 'err'); return true; }
     var doc = next ? attachment(current, current.active.stage + 1) : { id: 'case-' + current.job.id, title: filename, text: 'ACCESS VERIFIED', at: Date.now(), ctf: { jobId: current.job.id, stage: current.active.stage, kind: 'terminal' } };
     store(doc); print('150 ' + filename + '\n226 Transfer complete. ' + tr('Guardado en Mis Archivos.', 'Saved to My Files.'), 'ok');
     ftp = null;
     NS.CTF.submit(current.stage.user + ':' + current.stage.pass);
+    showFtpStep(filename);
     return true;
   }
   function render(body) {
@@ -120,6 +185,7 @@
     function button(text, fn) { var b = U.el('button', { class: 'xp-btn small', text: text }); b.addEventListener('click', fn); controls.appendChild(b); }
     if (kind === 'radio') {
       var recordings = stage.recordings;
+      body.insertBefore(U.el('p', { class: 'lab-reading', text: tr('Elige la hora del parte. Ajusta el dial hasta reconocer el indicativo y entrega solo la frase tras la barra.', 'Choose the time from the log. Tune the dial until the call sign matches and submit only the words after the slash.') }), controls);
       var channel = U.el('select', { class: 'xp-select lab-channel', 'aria-label': tr('Hora de grabación', 'Recording time') });
       recordings.forEach(function (entry, i) {
         channel.appendChild(U.el('option', { value: String(i), text: entry[0] }));
@@ -135,6 +201,13 @@
         output.value = NS.CTF.caesar(recordings[Number(channel.value)][1], Number(dial.value));
       }
       channel.addEventListener('change', tune);
+      [-1, 1].forEach(function (delta) {
+        button(delta < 0 ? '−1' : '+1', function () {
+          dial.value = String((Number(dial.value) + delta + 26) % 26);
+          tune();
+          NS.Audio.tick();
+        });
+      });
       dial.addEventListener('input', tune);
       dial.addEventListener('change', function () { NS.Audio.tick(); });
       tune();
@@ -208,6 +281,18 @@
       if (!stage.blocks && (NS.State.get().upg['ctf-decoder'] || 0) >= 4) button(tr('Decodificar automáticamente', 'Auto decode'), function () { output.value = stage.recipe.reduce(function (v, op) { return NS.CTF.transform(v,op); },payload); });
     } else output.value = payload;
     if (kind === 'caesar' || kind === 'hash' || kind === 'packets') output.value = tr('Elige los parámetros de análisis.', 'Choose your analysis parameters.');
+    if (kind === 'terminal' || kind === 'reference') {
+      original.remove();
+      controls.remove();
+      output.readOnly = true;
+      output.rows = Math.max(6, Math.min(12, doc.text.split('\n').length + 1));
+      var investigation = target();
+      if (investigation && investigation.job.id === doc.ctf.jobId && investigation.active.stage === doc.ctf.stage) {
+        body.appendChild(U.el('p', { class: 'lab-reading', text: kind === 'terminal'
+          ? tr('Copia solo el valor que sigue a FLAG= y entrégalo en NovaOps.', 'Copy only the value after FLAG= and submit it in NovaOps.')
+          : investigation.stage.prompt }));
+      }
+    }
     body.appendChild(output);
     var back = U.el('button', { class: 'xp-btn lab-return', text: tr('Volver a NovaOps para entregar la evidencia', 'Return to NovaOps to submit evidence') });
     back.addEventListener('click', function () { NS.Tutorial.openContracts(); }); body.appendChild(back);

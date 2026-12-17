@@ -109,6 +109,12 @@
     return null;
   }
   function wire(host, url) {
+    var task = NS.Investigation.target();
+    if (task && task.stage.kind !== 'dossier' && task.stage.evidenceRoute === url) {
+      var back = U.el('button', { class: 'xp-btn case-back', text: tr('Volver al encargo en NovaOps', 'Back to the case in NovaOps') });
+      back.addEventListener('click', function () { NS.Tutorial.openContracts(); });
+      (U.$('.world-page', host) || host).appendChild(back);
+    }
     var button = U.$('.world-download-index', host);
     if (!button || url !== 'nova://archivo/moldes') return;
     button.addEventListener('click', function () {
