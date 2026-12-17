@@ -2,6 +2,15 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.9.3 · Investigar a tu ritmo
+
+- Cada decisión final deja un epílogo distinto en NovaMail. El informe de cierre incluye la reputación recibida.
+
+- NovaOps conserva tu borrador y ofrece orientación gratuita por etapa. Se abre tras dos errores. Cada pista muestra su coste y puedes releerla gratis.
+- El manual y la guía acompañan el primer encargo desde NovaMail hasta la entrega de los documentos. Abandonar pide confirmación.
+- Buscaminas incorpora un modo de banderas táctil y corrige el reinicio, los contadores y los récords por dificultad.
+- NovaPool pausa la simulación y el turno de la CPU al cambiar de ventana dentro del juego.
+
 ## 0.9.2 · Iconos por época
 
 - Los 74 motivos del catálogo se sirven como PNG transparentes a 16, 32 y 64 píxeles. Comparten la silueta entre épocas, con volumen en Classic, vidrio en Aero, color plano en Metro y facetas de cristal en Nova.

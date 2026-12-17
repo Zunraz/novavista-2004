@@ -120,7 +120,13 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     ok(await page.locator('#win-browser').evaluate(el => el.querySelector('.web-status').getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom),'browser status and developer tools remain inside the window frame');
     await page.screenshot({path:path.join(shots,'investigation-inspector.png')});
     await send('wrong'); ok(!(await page.evaluate(() => NovaOS.CTF.isCompleted('main-source'))),'wrong evidence does not complete the case');
+    await send('second try');
+    ok(await page.locator('.case-guide').evaluate(el => el.open) && await page.inputValue('.ctf-answer') === 'second try', 'two misses reveal free help and preserve the draft');
+    await page.click('.ctf-hint-btn');
+    await page.evaluate(() => NovaOS.CTF.refresh());
+    ok(await page.locator('.case-clue').isVisible() && await page.evaluate(() => NovaOS.State.get().ctf.active.hints === 1), 'the unlocked clue survives reopening');
     await send('NOVA-ROOT-01');
+    ok(await page.inputValue('.ctf-answer') === '' && !(await page.locator('.case-guide').evaluate(el => el.open)), 'the next stage starts with a fresh answer and guide');
     await dossier('A.R.', [['Calendario','turnos.txt'],['Actas','acta-041.txt']], ['Actas','acta-018.txt']);
     ok(await page.evaluate(() => NovaOS.CTF.isCompleted('main-source')), 'source inspection and signed records finish the first case');
     await start('main-ftp');

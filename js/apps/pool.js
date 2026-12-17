@@ -61,6 +61,7 @@
   }
 
   function newGame() {
+    dragActive = false;
     makeBalls();
     turn = 'player'; groupPlayer = null; groupCpu = null;
     phase = 'aim'; again = false; result = null;
@@ -143,7 +144,7 @@
       phase = turn === 'player' ? 'aim' : 'cpu';
       setStatus(turn === 'player' ? 'Tu turno.' : 'Turno de la CPU...');
     }
-    if (phase === 'cpu') scheduleCpu();
+    if (phase === 'cpu') cpuDelay = 1.1;
   }
 
   function allStill() {
@@ -172,20 +173,20 @@
   }
 
   /* -------- CPU -------- */
-  function scheduleCpu() {
-    setTimeout(function () {
-      if (!running || phase !== 'cpu') return;
-      var shot = cpuPick();
-      if (!shot) { setStatus('La CPU no tiene tiro claro...'); endMove(); return; }
-      // `power` es un porcentaje (0..1), no una velocidad. Antes la CPU
-      // impulsaba la blanca a menos de 1 px/s y su turno parecía colgado.
-      var launch = cpuLaunchVector(shot);
-      cue.vx = launch.vx;
-      cue.vy = launch.vy;
-      phase = 'move';
-      lastHitAt = performance.now();
-      NS.Audio.hack();
-    }, 1100);
+  var cpuDelay = 0;
+  function updateCpu(dt) {
+    cpuDelay -= dt;
+    if (cpuDelay > 0) return;
+    var shot = cpuPick();
+    if (!shot) { setStatus('La CPU no tiene tiro claro...'); endMove(); return; }
+    // `power` es un porcentaje (0..1), no una velocidad. Antes la CPU
+    // impulsaba la blanca a menos de 1 px/s y su turno parecía colgado.
+    var launch = cpuLaunchVector(shot);
+    cue.vx = launch.vx;
+    cue.vy = launch.vy;
+    phase = 'move';
+    lastHitAt = performance.now();
+    NS.Audio.hack();
   }
 
   function cpuLaunchVector(shot) {
@@ -357,6 +358,7 @@
         ctx.strokeRect(8, H - 22, 120, 10);
         ctx.fillStyle = '#fff';
         ctx.font = '10px Tahoma';
+        ctx.textAlign = 'left';
         ctx.fillText((NS.I18n && NS.I18n.get() === 'en' ? 'POWER ' : 'POTENCIA ') + Math.round(power * 100) + ' %', 8, H - 28);
       }
     }
@@ -375,6 +377,12 @@
     if (!running) return;
     var dt = Math.min(0.033, (ts - lastTime) / 1000 || 0.016);
     lastTime = ts;
+    if (!cv.closest('.window.focused') || document.hidden || Util.$('.modal-overlay, dialog[open]')) {
+      dragActive = false;
+      raf = requestAnimationFrame(loop);
+      return;
+    }
+    if (phase === 'cpu') updateCpu(dt);
     // varios sub-pasos para estabilidad
     step(dt / 2);
     step(dt / 2);

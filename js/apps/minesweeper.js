@@ -166,6 +166,7 @@
           }
           b.addEventListener('click', function () {
             if (state.over) return;
+            if (state.marking) { toggleFlag(); return; }
             if (state.first) {
               state.grid = genGrid(lvl.w, lvl.h, lvl.mines, xx, yy);
               grid = state.grid;
@@ -173,7 +174,7 @@
               state.started = true;
               state.t0 = Date.now();
               reveal(state.grid, xx, yy);
-            } else if (grid[yy][xx].flag) {
+            } else if (grid[yy][xx].flag || grid[yy][xx].open) {
               return;
             } else {
               var r = reveal(grid, xx, yy);
@@ -182,14 +183,14 @@
             if (checkWin(state.grid, lvl.mines)) { win(); return; }
             renderBoard();
           });
-          b.addEventListener('contextmenu', function (e) {
-            e.preventDefault();
+          function toggleFlag() {
             if (state.over || !state.grid || state.grid[yy][xx].open) return;
             state.grid[yy][xx].flag = !state.grid[yy][xx].flag;
             if (!state.started) { state.started = true; state.t0 = Date.now(); }
             if (checkWin(state.grid, lvl.mines)) { win(); return; }
             renderBoard();
-          });
+          }
+          b.addEventListener('contextmenu', function (e) { e.preventDefault(); toggleFlag(); });
           b.addEventListener('dblclick', function () {
             if (state.over || !state.grid) return;
             var r = chord(state.grid, xx, yy);
@@ -202,6 +203,8 @@
       }
     }
     host.appendChild(table);
+    updateHud();
+    openTick();
   }
 
   function lose() {
@@ -219,8 +222,10 @@
     NS.State.addCash(pay);
     S.games.minesweeper = S.games.minesweeper || { best: { b: 0, i: 0, e: 0 } };
     var best = S.games.minesweeper.best;
-    var secs = Math.floor(state.time);
-    if (!best[state.lvl] || secs < best[state.lvl]) best[state.lvl] = secs;
+    state.time = (Date.now() - state.t0) / 1000;
+    var secs = Math.max(1, Math.ceil(state.time));
+    if (!best[state.levelId] || secs < best[state.levelId]) best[state.levelId] = secs;
+    NS.State.saveNow();
     NS.Audio.cash();
     NS.UI.toast('Buscaminas', '¡Misión cumplida! +' + Util.fmtMoney(pay) + ' (' + Util.fmtDuration(secs * 1000) + ').', 'good', 'ic-mines');
     renderBoard();
@@ -234,10 +239,17 @@
     Object.keys(LEVELS).forEach(function (id) {
       var lvl = LEVELS[id];
       var b = Util.el('button', { class: 'xp-btn small' + ((state && state.levelId === id) || (!state && id === 'b') ? ' on' : ''), text: lvl.name });
+      b.dataset.level = id;
       b.addEventListener('click', function () { startGame(id); });
       bar.appendChild(b);
     });
     var bestLbl = Util.el('span', { class: 'cfg-sub', id: 'ms-best', text: '' });
+    var flag = Util.el('button', { id: 'ms-flag', class: 'xp-btn small', text: 'Marcar banderas' });
+    flag.addEventListener('click', function () {
+      state.marking = !state.marking;
+      updateHud();
+    });
+    bar.appendChild(flag);
     bar.appendChild(bestLbl);
     body.appendChild(bar);
 
@@ -245,26 +257,37 @@
     var minesLbl = Util.el('span', { class: 'ms-hud', id: 'ms-mines', text: '' });
     var timeLbl = Util.el('span', { class: 'ms-hud', id: 'ms-time', text: '' });
     var smile = Util.el('button', { class: 'ms-smile', id: 'ms-smile', text: '☺' });
-    smile.addEventListener('click', function () { startGame(state ? state.lvl : 'b'); });
+    smile.addEventListener('click', function () { startGame(state ? state.levelId : 'b'); });
     info.appendChild(minesLbl);
     info.appendChild(smile);
     info.appendChild(timeLbl);
     body.appendChild(info);
 
     body.appendChild(Util.el('div', { id: 'ms-host' }));
-    body.appendChild(Util.el('div', { class: 'cfg-sub', style: { marginTop: '8px' }, text: 'Clic: abrir · Clic derecho: bandera · Doble clic sobre un número: revelar alrededor (si las banderas coinciden).' }));
+    body.appendChild(Util.el('div', { class: 'cfg-sub', style: { marginTop: '8px' }, text: 'Abre una casilla para empezar. Activa Marcar banderas o usa el clic derecho. Con las banderas colocadas, haz doble clic en el número para abrir las casillas vecinas.' }));
 
     if (!state) startGame('b');
     else renderBoard();
   }
 
   function tick() {
-    if (!state || !state.started || state.over) return;
+    if (!state || !state.started || state.over || !Util.$('#ms-host')) return;
     state.time = (Date.now() - state.t0) / 1000;
+    updateHud();
+  }
+
+  function updateHud() {
+    var flag = Util.$('#ms-flag');
+    flag.disabled = state.first || state.over;
+    flag.setAttribute('aria-pressed', String(!!state.marking));
+    flag.classList.toggle('on', !!state.marking);
+    Util.$$('#win-minesweeper [data-level]').forEach(function (button) {
+      button.classList.toggle('on', button.dataset.level === state.levelId);
+    });
     var tLbl = Util.$('#ms-time');
     if (tLbl) tLbl.textContent = 'Tiempo: ' + Util.fmtDuration(state.time * 1000);
     var mLbl = Util.$('#ms-mines');
-    if (mLbl && state.grid) mLbl.textContent = 'Minas: ' + (state.mines - countFlags(state.grid));
+    if (mLbl) mLbl.textContent = 'Minas: ' + (state.mines - (state.grid ? countFlags(state.grid) : 0));
     var sLbl = Util.$('#ms-smile');
     if (sLbl) sLbl.textContent = state.over ? (state.won ? '☻' : '☹') : '☺';
   }

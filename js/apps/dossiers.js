@@ -288,6 +288,7 @@
     viewer.appendChild(back);
     content.appendChild(viewer);
     host.replaceChildren(content);
+    NS.Tutorial.refresh();
   }
   function wire(root, url) {
     var route = matchRoute(url), host = U.$('.dossier-explorer', root);

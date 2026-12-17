@@ -19,10 +19,10 @@
       body.innerHTML = '<div class="manual-title">NovaVista 2004 Manual</div>' +
         '<div class="manual-sub">Your PC is your investigation desk. This guide covers investigations, progression, eras, and every optional activity. · User: ' + Util.esc(s.profile.name) + '</div>' +
         '<div class="manual-h2">1 · Your first five actions</div><ol class="manual-steps">' +
-        '<li>Open <b>NovaOps</b>, accept “The page that does not exist,” and read its exact objective.</li>' +
-        '<li>Follow the contract link into <b>NovaNet Explorer</b>. Right-click the page, inspect its source, and return to NovaOps with your evidence.</li>' +
-        '<li>Read the recovered evidence in the <b>RED-NOVA case file</b> and NovaMessenger.</li>' +
-        '<li>Complete side cases for cash, XP, fame, and reputation.</li><li>Check <b>NovaMail</b>, claim missions, and follow the pinned desktop objective.</li></ol>' +
+        '<li>Install <b>NovaMail</b> for free and read the message from N0VA_SYS.</li>' +
+        '<li>Follow the link to NovaOps and accept the case.</li>' +
+        '<li>Open the address in NovaNet. Use View or right-click to inspect the source.</li>' +
+        '<li>Submit the code following FLAG: in NovaOps.</li><li>Visit the registry, compare the records and attach the documents supporting your answer.</li></ol>' +
         '<div class="manual-h2">2 · Accounts and saving</div><div class="manual-p">Each local or online account keeps separate progress and competes in the rankings. The game saves every 15 seconds and when you shut down. You can export a signed save from Control Panel.</div>' +
         '<div class="manual-h2">3 · Income and progression</div><div class="manual-p"><b>Investigations:</b> cash, XP, fame, NovaCoins, and reputation. <b>Bank:</b> compound interest. <b>MyNova:</b> followers and trends. <b>Tactical Network:</b> optional cash and data raids. <b>NovaClick, Botnet, and Market:</b> alternative income.</div>' +
         '<div class="manual-tip"><b>TIP:</b> The next main case is always shown on the desktop. Side jobs never block the story, so use them whenever you need money or practice.</div>' +
@@ -43,20 +43,20 @@
     html += '<div class="manual-title">Manual de NovaVista 2004</div>';
     html += '<div class="manual-sub">Tu PC es tu mesa de investigación. Esta guía explica los expedientes, la progresión, las épocas y todas las actividades opcionales. · Usuario: ' + Util.esc(s.profile.name) + '</div>';
 
-    html += h2('1 · Empieza aquí: tus primeras 5 acciones');
+    html += h2('1 · Tu primer caso');
     html += '<ol class="manual-steps">' +
-      '<li>Abre <b>NovaOps</b> y acepta «La página que no existe»: el objetivo exacto aparece antes de empezar.</li>' +
-      '<li>Abre el enlace del contrato en <b>NovaNet Explorer</b>. Haz clic derecho en la web, investiga su código y vuelve a NovaOps con la evidencia.</li>' +
-      '<li>Lee la evidencia recuperada en el <b>Expediente RED-NOVA</b> y en NovaMessenger.</li>' +
-      '<li>Completa encargos secundarios para ganar dinero, XP, fama y reputación.</li>' +
-      '<li>Revisa <b>NovaMail</b>, reclama misiones y sigue el objetivo anclado del escritorio.</li>' +
+      '<li>Instala <b>NovaMail</b> gratis y lee el correo de N0VA_SYS.</li>' +
+      '<li>Desde el mensaje, abre <b>NovaOps</b> y acepta «La página que no existe».</li>' +
+      '<li>Sigue la dirección del encargo. En NovaNet, usa el menú <b>Ver</b> o haz clic derecho en la página para inspeccionar el código.</li>' +
+      '<li>Entrega en NovaOps el código que sigue a <b>FLAG:</b>. Conserva los guiones.</li>' +
+      '<li>Abre el registro de RED-NOVA. Compara los documentos, adjunta los que justifican tu conclusión y vuelve a NovaOps para firmar el informe.</li>' +
       '</ol>';
 
     html += h2('2 · Arranque y cuentas');
     html += p('Al encender el equipo verás la pantalla de inicio de sesión. Crea una <b>cuenta</b> con nombre y avatar: cada cuenta guarda su progreso por separado y compite en los <b>rankings locales</b>.');
     html += p('Desde el menú Inicio puedes <b>cerrar sesión</b> para volver a la pantalla de cuentas. La partida se guarda sola cada 15 segundos y al apagar.');
 
-    html += h2('3 · Las 6 fuentes de ingresos');
+    html += h2('3 · Cómo financiar tu equipo');
     html += p('<b>Banco:</b> intereses compuestos sobre el saldo. Guarda dinero y sube <i>Mejora de intereses</i> (+0,04 %/s por nivel) y <i>Certificado de depósito</i>.');
     html += p('<b>MyNova:</b> seguidores = publicidad. La <i>Chapa verificada</i> añade crecimiento orgánico (seguidores por segundo).');
     html += p('<b>Investigaciones:</b> la actividad principal. La campaña paga dinero, XP, fama, NovaCoins y reputación; los encargos secundarios sirven para practicar y financiar mejoras sin bloquear la historia.');
@@ -66,10 +66,11 @@
     html += p('<b>Mercado:</b> compra NovaCoins barato y véndelas caras. El precio fluctúa entre 6 $ y 60 $.');
     html += tip('El siguiente contrato principal siempre aparece en el widget del escritorio. Los secundarios nunca bloquean la historia: hazlos cuando quieras practicar o necesites recursos.');
 
-    html += h2('4 · El gameplay principal: investigaciones');
+    html += h2('4 · Investigar en NovaOps');
     html += p('<b>NovaOps</b> separa la campaña principal, los encargos secundarios con lore propio y el <b>Archivo ∞</b> de endgame. Antes de aceptar una tarjeta puedes leer cliente, contexto, objetivo exacto, dificultad y recompensa.');
     html += p('Los retos introducen una idea cada vez: <b>inspeccionar HTML</b> local, auditar credenciales FTP débiles, descifrar César, reconocer hashes de diccionario, desmontar capas de codificación y reconstruir paquetes. Todo ocurre dentro de la ficción local del juego; no se ataca ningún servicio real.');
-    html += p('Cada etapa conserva el progreso. Las pistas no consumen dinero ni impiden avanzar, aunque reducen la <b>reputación</b> obtenida. La respuesta se entrega en el propio banco de trabajo y la evidencia pasa al expediente al cerrar un caso principal.');
+    html += p('Abre <b>Cómo avanzar</b> para orientarte gratis. Tras dos fallos se abre automáticamente. Si necesitas otra pista, verás su coste antes de pedirla. Puedes releerla gratis durante esa etapa.');
+    html += tip('Cierra NovaOps para continuar luego con tu borrador. Abandonar el encargo reinicia sus etapas.');
     html += p('En <b>Laboratorio</b> puedes mejorar el mapeador de fuentes, la wordlist, el descifrador y el rig de hashes. Los consumibles —wordlists filtradas, tablas arcoíris y capturadores— resuelven trabajo repetitivo o aíslan tráfico útil.');
     html += tip('La campaña atraviesa Classic, Aero, Metro y Nova. Si el siguiente caso pertenece a otra época, el widget te manda directamente a Panel de control → Sistema y muestra qué debes instalar.');
 
@@ -99,6 +100,8 @@
     html += p('<b>¿Guardado?</b> Se guarda solo cada 15 s y al cerrar, en la clave de tu cuenta. Exporta un código firmado en Panel de control → Sistema.');
 
     html += h2('9 · Juegos y tiempo libre');
+    html += p('<b>Buscaminas</b> · Abre una casilla y activa Marcar banderas para señalar minas. Desactívalo para volver a abrir casillas. La cara reinicia el nivel actual.');
+    html += p('<b>Circuito Nova</b> · Prueba el mismo recorrido tras mejorar el PC. La gráfica cambia la resolución y los fotogramas por segundo, la CPU controla los rivales y la memoria y el disco determinan cuántos objetos ves y cuándo aparecen.');
     html += p('<b>NovaPinball</b> (Centro de software): usa los botones o ← → para mover los flippers. Mantén Lanzar o Espacio para cargar. Enciende las dos dianas para activar el rescate de bola. Ganas $1 por cada 50 puntos al terminar.');
     html += p('<b>NovaPool 8-Ball</b> (Centro de software): arrastra con el ratón o con el dedo para apuntar. Cuanto más lejos de la blanca, más fuerza. Suelta para tirar. Ganas $25 por cada victoria contra la CPU.');
     html += p('<b>NovaMessenger</b> (escritorio): chatea con tus contactos. Algunos dan consejos... y de vez en cuando, algún dólar.');

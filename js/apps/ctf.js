@@ -86,7 +86,7 @@
       id: 'main-final', type: 'main', era: 3, order: 7, prereq: 'main-packets', client: 'NullPointer', title: 'El último usuario', difficulty: 7,
       brief: 'Nova expone el espejo raíz. Completa una cadena web → FTP → hash → cifrado y decide qué hacer con las copias.',
       lore: 'Todas las pruebas anteriores eran piezas de una llave distribuida entre épocas.',
-      reveal: 'PLOT TWIST — El Arquitecto nunca fue el fundador de NovaCorp: es el nombre que recibe cada jugador que llega hasta aquí. NullPointer fue tu iteración anterior. Los puntos de legado son recuerdos que atraviesan los formateos y N0VA_SYS es el coro de todas las cuentas que el sistema descartó buscando una versión “definitiva” de ti. Cada expediente recuperaba una parte de esas identidades. Ahora puedes decidir qué hacer con ellas. Las marcas de A.R., la huella duplicada, las épocas apiladas y el tráfico de perfiles borrados eran partes del mismo mecanismo, no coincidencias.',
+      reveal: 'El Arquitecto es el cargo que acabas de heredar. NullPointer fue tu iteración anterior. Los puntos de legado son recuerdos que atraviesan los formateos y N0VA_SYS es el coro de todas las cuentas que el sistema descartó buscando una versión “definitiva” de ti. Cada expediente recuperaba una parte de esas identidades. Ahora puedes decidir qué hacer con ellas. Las marcas de A.R., la huella duplicada, las épocas apiladas y el tráfico de perfiles borrados eran partes del mismo mecanismo, no coincidencias.',
       reward: { cash: 20000, xp: 350, fame: 1000, coins: 20, rep: 15 }, evidence: 'El jugador hereda el rol de Arquitecto y rompe el ciclo de selección.',
       stages: [
         { kind: 'inspect', title: '1 · Encuentra el espejo', prompt: 'Inspecciona la consola web y entrega el endpoint oculto.', answer: '/mirror', hint: 'Busca data-fallback en el botón desactivado.', pageTitle: 'Nova Recovery', source: '<main id="recovery">\n <button disabled data-fallback="/mirror">Reconnect</button>\n <!-- previous operator: NULL -->\n</main>' },
@@ -180,6 +180,7 @@
     if (r.xp) a.push(r.xp + ' XP');
     if (r.fame) a.push(r.fame + ' fama');
     if (r.coins) a.push(r.coins + ' NC');
+    if (r.rep) a.push(r.rep + ' rep.');
     return a.join(' · ');
   }
   function normalize(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toUpperCase(); }
@@ -204,7 +205,20 @@
       NS.UI.dialog({ title: 'Cambiar de contrato', icon: 'ic-warning', message: 'Hay un encargo en curso. ¿Quieres abandonar su progreso y abrir «' + Util.esc(job.title) + '»?', buttons: [{ label: 'Conservar actual', value: false }, { label: 'Abandonar y abrir', value: true, primary: true }] }).then(function (ok) { if (ok) begin(); });
     } else begin();
   }
-  function abandon() { state().ctf.active = null; flash = null; NS.State.saveNow(); refresh(); }
+  function abandon() {
+    var active = state().ctf.active;
+    NS.UI.dialog({
+      title: '¿Abandonar el encargo?', icon: 'ic-warning',
+      message: 'Perderás las etapas y los adjuntos de este intento. Puedes cerrar NovaOps y continuar más tarde.',
+      buttons: [{ label: 'Seguir investigando', value: false, primary: true }, { label: 'Abandonar', value: true }]
+    }).then(function (ok) {
+      if (!ok || state().ctf.active !== active) return;
+      state().ctf.active = null;
+      flash = null;
+      NS.State.saveNow();
+      refresh();
+    });
+  }
 
   function answerMatches(stage, value) {
     var answers = Array.isArray(stage.answer) ? stage.answer : [stage.answer];
@@ -233,7 +247,8 @@
     }
     active.attempts++;
     if (!answerMatches(stage, value)) {
-      flash = { good: false, text: 'Respuesta incorrecta. Revisa la evidencia; el intento no consume recursos.' };
+      active.stageErrors = (active.stageErrors || 0) + 1;
+      flash = { good: false, text: 'La respuesta no coincide. Puedes corregirla sin coste.' };
       NS.Audio.error(); refresh(); return;
     }
     if (stage.kind === 'choice') {
@@ -241,6 +256,9 @@
       if (!active.replay) S.ctf.ending = value;
     }
     active.stage++;
+    active.draft = '';
+    active.stageErrors = 0;
+    active.hintOpen = false;
     active.inspectOpen = false; active.packetSel = []; active.buffer = null;
     if (active.stage >= job.stages.length) completeJob(job, active);
     else {
@@ -249,6 +267,15 @@
       NS.Audio.ok(); NS.State.saveNow(); refresh();
     }
   }
+  function epilogue(choice) {
+    if (choice === 'free') {
+      return '<br><br><b>03:18 · Primer mensaje independiente</b><br>«Soy la copia 041. Me he puesto de nombre Alba. ¿Me llega el correo aquí?»<br><br>En la libreta de direcciones, una a una, las demás copias empiezan a firmar con sus propios nombres.';
+    } else if (choice === 'merge') {
+      return '<br><br><b>03:18 · Última sincronización</b><br>Recuerdas la primera vez que abriste NovaMail. También recuerdas haber escrito el mensaje que encontraste allí. El contador de candidatos se detiene. Por primera vez, el equipo arranca en silencio.';
+    }
+    return '';
+  }
+
   function completeJob(job, active) {
     var S = state(), r = job.reward;
     if (active.replay) {
@@ -261,14 +288,17 @@
       return;
     }
     S.ctf.completed[active.key] = { at: Date.now(), ms: Date.now() - active.startedAt, attempts: active.attempts, hints: active.hints, choice: active.choice || null };
-    S.ctf.reputation += Math.max(1, (r.rep || 1) - active.hints);
+    r = Object.assign({}, r, { rep: Math.max(1, (r.rep || 1) - active.hints) });
+    S.ctf.reputation += r.rep;
     if (job.type === 'main' && job.evidence && S.ctf.evidence.indexOf(job.evidence) === -1) S.ctf.evidence.push(job.evidence);
     NS.State.addCash(r.cash || 0); NS.State.addXP(r.xp || 0); NS.State.addFollowers(r.fame || 0); NS.State.addCoins(r.coins || 0);
     S.ctf.active = null;
     if (job.id === 'main-source') S.meta.tutorialDone = true;
     flash = { good: true, text: 'CONTRATO COMPLETADO · ' + rewardText(r) };
     NS.State.saveNow(); NS.Audio.startup();
-    if (NS.Mail && NS.Mail.notify) NS.Mail.notify((job.type === 'main' ? 'Evidencia RED-NOVA: ' : 'Contrato completado: ') + job.title, Util.esc(job.reveal) + '<br><b>Recompensa:</b> ' + rewardText(r), job.type === 'main' ? 'ic-hacker' : 'ic-key');
+    var report = Util.esc(job.reveal);
+    report += epilogue(active.choice);
+    if (NS.Mail && NS.Mail.notify) NS.Mail.notify((job.type === 'main' ? 'Evidencia RED-NOVA: ' : 'Contrato completado: ') + job.title, report + '<br><b>Recompensa:</b> ' + rewardText(r), job.type === 'main' ? 'ic-hacker' : 'ic-key');
     var nextJob = JOBS.find(function (item) { return item.prereq === job.id && item.type === 'main' && !completed(item); });
     var needsUpgrade = nextJob && S.meta.era < nextJob.era;
     var buttons = [{ label: 'Cerrar', value: 'close', primary: !nextJob }];
@@ -276,7 +306,7 @@
     NS.UI.dialog({
       title: job.type === 'main' ? 'Expediente actualizado' : 'Trabajo entregado',
       icon: job.type === 'main' ? 'ic-hacker' : 'ic-coin',
-      message: '<b>' + Util.esc(job.title) + '</b><br><br>' + Util.esc(job.reveal) + '<br><br><b>Recompensa:</b> ' + rewardText(r),
+      message: '<b>' + Util.esc(job.title) + '</b><br><br>' + report + '<br><br><b>Recompensa:</b> ' + rewardText(r),
       buttons: buttons
     }).then(function (action) {
       if (action === 'next' && needsUpgrade) {
@@ -307,7 +337,15 @@
     var row = Util.el('div', { class: 'ctf-submit-row' });
     var input = Util.el('input', { class: 'xp-input ctf-answer', placeholder: placeholder || 'FLAG o respuesta' });
     var btn = Util.el('button', { class: 'xp-btn primary', text: 'Entregar' });
-    function go() { onSubmit(input.value); }
+    var active = state().ctf.active;
+    input.maxLength = 256;
+    input.value = active.draft || '';
+    input.setAttribute('aria-label', placeholder);
+    input.addEventListener('input', function () { active.draft = input.value; });
+    function go() {
+      if (!input.value.trim()) { input.focus(); return; }
+      onSubmit(input.value);
+    }
     btn.addEventListener('click', go); input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     row.appendChild(input); row.appendChild(btn); parent.appendChild(row); return input;
   }
@@ -327,11 +365,51 @@
     stage.options.forEach(function (o) { var b = Util.el('button', { class: 'ctf-ending-card', html: '<b>' + Util.esc(o.title) + '</b><span>' + Util.esc(o.text) + '</span>' }); b.addEventListener('click', function () { submit(o.value); }); choices.appendChild(b); }); box.appendChild(choices);
   }
 
+  function guidance(stage) {
+    switch (stage.kind) {
+      case 'inspect': return 'Abre la dirección. En NovaNet, usa Ver o el menú contextual para comparar la página con su código fuente.';
+      case 'ftp': return 'Abre la terminal y escribe HELP. Lee el mensaje de bienvenida antes de iniciar sesión. Recupera el archivo que pide el cliente.';
+      case 'terminal': return 'Busca el archivo descargado en Mis Archivos. Entrega solo el valor del campo que pide el cliente.';
+      case 'radio': return 'Anota la hora y el canal del parte de cabina. En NovaLab mueve el dial y compara las emisiones de esa franja.';
+      case 'record': return 'Guarda la ficha y descarga wordlist.txt desde el catálogo. Compara los datos de las dos instalaciones con cada entrada.';
+      case 'hash': return 'Abre la ficha en NovaLab y comprueba las palabras candidatas. Entrega la palabra cuya huella coincide.';
+      case 'caesar': return 'Ajusta el desplazamiento en NovaLab hasta que el mensaje completo tenga sentido.';
+      case 'layers': return stage.blocks ? 'Cruza la hoja de custodia con los códigos de los sobres. En NovaLab comprueba el resultado de cada transformación.' : 'En NovaLab prueba una transformación cada vez. Si el resultado pierde sentido, restaura el original.';
+      case 'packets': return stage.periods ? 'Anota el horario y el canal del parte. Filtra por ambos en NovaLab antes de reconstruir el mensaje.' : 'Busca paquetes con el mismo destino y reconstruye su contenido en NovaLab.';
+      case 'dossier': return 'Abre el registro y entra en el archivo. Compara fechas y firmas. Adjunta los documentos que respaldan tu conclusión y vuelve a NovaOps.';
+    }
+  }
+
+  function renderHelp(work, job, stage, active) {
+    var foot = Util.el('div', { class: 'ctf-stage-foot' });
+    var guide = Util.el('details', { class: 'case-guide' });
+    guide.open = active.stageErrors >= 2 || !!active.hintOpen;
+    guide.appendChild(Util.el('summary', { text: 'Cómo avanzar · ayuda gratuita' }));
+    guide.appendChild(Util.el('p', { text: guidance(stage) }));
+    if (active.hintOpen) {
+      guide.appendChild(Util.el('p', { class: 'case-clue', text: 'Pista · ' + stage.hint }));
+    } else if (stage.hint) {
+      var costsRep = !active.replay && job.reward.rep - active.hints > 1;
+      var hint = Util.el('button', { class: 'xp-btn small ctf-hint-btn', text: costsRep ? 'Ver pista (−1 de reputación al cobrar)' : 'Ver pista gratis' });
+      hint.addEventListener('click', function () {
+        if (active.hintOpen) return;
+        active.hintOpen = true;
+        active.hints++;
+        NS.State.saveNow();
+        refresh();
+      });
+      guide.appendChild(hint);
+    }
+    foot.appendChild(guide);
+    foot.appendChild(Util.el('span', { text: 'Intentos: ' + active.attempts + ' · Pistas: ' + active.hints }));
+    work.appendChild(foot);
+  }
+
   function renderWorkbench(parent, job, active) {
     var work = Util.el('div', { class: 'ctf-workbench' });
     var stage = job.stages[active.stage];
     work.innerHTML = '<div class="ctf-work-head"><div><small>' + (job.type === 'main' ? 'CAMPAÑA RED-NOVA' : job.type === 'endgame' ? 'ENDGAME' : 'ENCARGO SECUNDARIO') + ' · ETAPA ' + (active.stage + 1) + '/' + job.stages.length + '</small><b>' + Util.esc(job.title) + '</b></div><button class="ctf-abandon">Abandonar</button></div>' +
-      '<div class="ctf-stage-title"><span>' + (active.stage + 1) + '</span><div><b>' + Util.esc(stage.title) + '</b><p>' + Util.esc(stage.prompt) + '</p></div></div>';
+      '<div class="ctf-stage-title"><span>' + (active.stage + 1) + '</span><div><b>' + Util.esc(stage.title.replace(/^\d+ · /, '')) + '</b><p>' + Util.esc(stage.prompt) + '</p></div></div>';
     Util.$('.ctf-abandon', work).addEventListener('click', abandon);
     var links = Util.el('div', { class: 'case-links' });
     if (NS.CaseMail) {
@@ -349,7 +427,7 @@
       links.appendChild(source);
     }
     work.appendChild(links);
-    if (flash) { work.appendChild(Util.el('div', { class: 'ctf-flash ' + (flash.good ? 'good' : 'bad'), text: flash.text })); flash = null; }
+    if (flash) { work.appendChild(Util.el('div', { role: 'status', class: 'ctf-flash ' + (flash.good ? 'good' : 'bad'), text: flash.text })); flash = null; }
     var box = Util.el('div', { class: 'ctf-stage-box kind-' + stage.kind }); work.appendChild(box);
     if (stage.kind === 'inspect') renderInspect(box, stage, active);
     else if (stage.kind === 'dossier') {
@@ -373,11 +451,7 @@
       box.appendChild(evidence);
       if (stage.kind !== 'ftp') inputRow(box, 'Respuesta de la investigación', submit);
     }
-    if (stage.kind !== 'choice') {
-      var foot = Util.el('div', { class: 'ctf-stage-foot' });
-      var hint = Util.el('button', { class: 'ctf-hint-btn', text: '¿Necesitas una pista?' }); hint.addEventListener('click', function () { active.hints++; flash = { good: true, text: 'PISTA: ' + stage.hint + ' · Las pistas reducen la reputación obtenida.' }; NS.State.saveNow(); refresh(); }); foot.appendChild(hint);
-      foot.appendChild(Util.el('span', { text: active.attempts + ' intentos · ' + active.hints + ' pistas' })); work.appendChild(foot);
-    }
+    if (stage.kind !== 'choice') renderHelp(work, job, stage, active);
     parent.appendChild(work);
   }
 
@@ -439,7 +513,7 @@
     });
     if (S.ctf.ending) {
       var ending = S.ctf.ending === 'free' ? 'LIBERACIÓN — Ninguna copia es menos real que otra. RED-NOVA queda abierta.' : 'FUSIÓN — Las memorias se integran y el proceso de selección queda apagado.';
-      wrap.appendChild(Util.el('div', { class: 'ctf-ending', html: '<b>FINAL: ' + ending + '</b><p>El Archivo ∞ permanece como endgame y espacio para futuros expedientes creados por el equipo.</p>' }));
+      wrap.appendChild(Util.el('div', { class: 'ctf-ending', html: '<b>FINAL: ' + ending + '</b>' + epilogue(S.ctf.ending) + '<p>En Contratos, el Archivo ∞ recibe un encargo nuevo cada día.</p>' }));
     }
     host.appendChild(wrap);
   }

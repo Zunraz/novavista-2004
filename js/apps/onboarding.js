@@ -29,11 +29,21 @@
     var dossier = current && current.jobId === 'main-source' && current.stage > 0;
     if (dossier) {
       var browser = U.$('#win-browser.focused .dossier-world');
+      var stage = NS.Investigation.target().stage;
+      var attached = current.dossierEvidence && current.dossierEvidence[stage.dossier] || [];
+      var full = attached.length === NS.Dossiers.limit(stage.dossier);
+      if (full) return {
+        app: browser ? 'browser' : 'net',
+        title: local('Firma el informe', 'Sign the report'),
+        text: local('Comprueba los adjuntos. Vuelve a NovaOps y escribe las iniciales de quien autorizó la copia.', 'Check your attachments. Return to NovaOps and enter the initials of the person who authorized the copy.'),
+        target: browser ? '.dossier-return' : '.ctf-answer',
+        action: openContracts, hideAction: true
+      };
       return {
         app: browser ? 'browser' : 'net',
         title: local('Justifica tu respuesta', 'Support your findings'),
         text: local('Consulta el registro y adjunta los documentos que demuestran tu conclusión.', 'Read the directory and attach the records that support your conclusion.'),
-        target: browser ? '.dossier-service, .dossier-attach:not([disabled]), .dossier-folders' : '.dossier-directory-link',
+        target: browser ? (U.$('.dossier-attach:not(.dossier-detach)', browser) ? '.dossier-attach' : '.dossier-service, .dossier-folders') : '.dossier-directory-link',
         action: openContracts, hideAction: true
       };
     }
@@ -56,7 +66,7 @@
     }
     if (current.inspectOpen) return {
       app: U.$('#win-net.focused') ? 'net' : 'browser', title: local('Entrega la evidencia', 'Submit your evidence'),
-      text: local('Copia el valor de la bandera del código fuente. En NovaOps, pégalo en el campo de respuesta.', 'Copy the flag value from the source. In NovaOps, paste it into the answer field.'),
+      text: local('Copia solo el código que sigue a «FLAG:», incluidos los guiones. Pégalo en NovaOps y pulsa Entregar.', 'Copy only the code after “FLAG:”, including the hyphens. Paste it in NovaOps and submit.'),
       target: U.$('#win-net.focused') ? '.ctf-answer' : '.coach-action',
       action: function () { openContracts(); var input = U.$('#win-net .ctf-answer'); if (input) input.focus(); },
       label: local('Volver a NovaOps', 'Return to NovaOps')
@@ -120,7 +130,7 @@
         refresh();
       });
       panel.replaceChildren(U.svgIcon('ic-net', 'icon icon-24'), copy, action, close);
-      action.classList.toggle('hidden', !!next.hideAction || !!app && (next.app === 'net' || !current.inspectOpen));
+      action.classList.toggle('hidden', !!next.hideAction || !!app && (next.app === 'net' || !current || !current.inspectOpen));
     }
     if (panel.parentNode !== host) {
       if (app) app.insertBefore(panel, app.children[1]);

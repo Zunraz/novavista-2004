@@ -270,6 +270,15 @@ function ok(cond, name, extra) {
   ok(canvases.pinball && canvases.pinball.w === 360 && canvases.pinball.h === 560, 'pinball con canvas de 360x560');
   ok(canvases.pool && canvases.pool.w === 640 && canvases.pool.h === 360, 'pool con canvas de 640x360');
 
+  await page.evaluate(() => NovaOS.WM.open('minesweeper'));
+  await page.click('#win-minesweeper [data-level="i"]');
+  var boardSize = await page.locator('.ms-cell').count();
+  await page.locator('.ms-cell').first().click();
+  await page.click('#ms-flag');
+  await page.locator('.ms-cell:not(.open)').first().click();
+  ok(await page.locator('.ms-cell.flag').count() === 1, 'banderas sin clic derecho');
+  await page.click('#ms-smile');
+  ok(boardSize > 0 && await page.locator('.ms-cell').count() === boardSize && await page.locator('.ms-cell.flag').count() === 0, 'reiniciar conserva la dificultad');
   ok(consoleErrors.length === 0, 'sin errores de consola', consoleErrors.slice(0, 5));
 
   await browser.close();

@@ -79,3 +79,10 @@
   .ctf-flash, .web-devtools:not(.hidden), .first-case-coach, #start-menu:not(.hidden) { animation: none; }
   .tb-btn, .start-btn, .xp-btn, .desktop-icon { transition: none; }
 }
+.ctf-workbench .ctf-stage-foot { align-items: baseline; flex-wrap: wrap; font-size: 11px; }
+.case-guide { flex: 1 1 210px; font-size: 12px; line-height: 1.5; color: #b7dcf8; }
+.era-classic .case-guide { color: #214f80; }
+.case-guide summary { cursor: pointer; font-weight: bold; padding: 6px 0; }
+.case-guide p { margin: 0 0 7px; }
+.case-guide .case-clue { border-left: 3px solid #de9e36; padding-left: 9px; }
+.ctf-workbench .case-guide .ctf-hint-btn { color: inherit; font-size: 11px; background: transparent; padding: 5px 0; white-space: normal; }

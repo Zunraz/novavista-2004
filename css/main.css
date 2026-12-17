@@ -248,7 +248,10 @@ button{font-family:var(--font);}
 .xp-progress.xp-blue>div{background:linear-gradient(90deg,#9ec5f5,#1a4fa8);}
 
 /* ---------------- Diálogos / toasts / menús contextuales ---------------- */
-.dialog-msg{display:flex;gap:12px;padding:14px;align-items:flex-start;font-size:12px;line-height:1.4;}
+.modal-overlay > .window { max-height: calc(100% - 24px); max-width: calc(100% - 24px); }
+.modal-overlay > .window > .win-body { display: flex; flex-direction: column; min-height: 0; }
+.modal-overlay .dialog-btns { flex: none; flex-wrap: wrap; }
+.dialog-msg { min-height: 0; overflow: auto; overflow-wrap: anywhere; padding: 14px; font-size: 13px; line-height: 1.45; }
 .dialog-msg svg{flex:0 0 auto;}
 .dialog-btns{display:flex;justify-content:center;gap:8px;padding:0 14px 14px;}
 .dialog-input{padding:0 14px 12px;}

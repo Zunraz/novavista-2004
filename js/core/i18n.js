@@ -6,6 +6,15 @@
   try { lang = localStorage.getItem('novavista.language') === 'en' ? 'en' : 'es'; } catch (e) {}
 
   var D = {
+    'Marcar banderas':'Flag mode',
+    'Abre una casilla para empezar. Activa Marcar banderas o usa el clic derecho. Con las banderas colocadas, haz doble clic en el número para abrir las casillas vecinas.':'Open a cell to begin. Use Flag mode or right-click to mark mines. Once the flags match, double-click a number to open its neighbors.',
+    '¿Abandonar el encargo?':'Leave this case?',
+    'Perderás las etapas y los adjuntos de este intento. Puedes cerrar NovaOps y continuar más tarde.':'This will discard your stages and attachments. Close NovaOps instead to resume later.',
+    'Seguir investigando':'Keep investigating',
+    'Cómo avanzar · ayuda gratuita':'How to proceed · free help',
+    'Ver pista (−1 de reputación al cobrar)':'Reveal hint (−1 reputation from reward)',
+    'Ver pista gratis':'Reveal free hint',
+    'La respuesta no coincide. Puedes corregirla sin coste.':'That answer does not match. Try again for free.',
     'Omitir arranque':'Skip startup',
     'Cuentas':'Accounts',
     'Elige una cuenta para entrar.':'Choose an account to sign in.',
