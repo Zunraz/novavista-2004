@@ -255,6 +255,9 @@
       active.choice = value;
       if (!active.replay) S.ctf.ending = value;
     }
+    if (stage.kind === 'dossier' && job.type === 'main') {
+      active.witness = active.dossierEvidence[stage.dossier].includes('rita.txt');
+    }
     active.stage++;
     active.draft = '';
     active.stageErrors = 0;
@@ -288,6 +291,7 @@
       return;
     }
     S.ctf.completed[active.key] = { at: Date.now(), ms: Date.now() - active.startedAt, attempts: active.attempts, hints: active.hints, choice: active.choice || null };
+    S.ctf.completed[active.key].witness = !!active.witness;
     r = Object.assign({}, r, { rep: Math.max(1, (r.rep || 1) - active.hints) });
     S.ctf.reputation += r.rep;
     if (job.type === 'main' && job.evidence && S.ctf.evidence.indexOf(job.evidence) === -1) S.ctf.evidence.push(job.evidence);
@@ -297,6 +301,10 @@
     flash = { good: true, text: 'CONTRATO COMPLETADO · ' + rewardText(r) };
     NS.State.saveNow(); NS.Audio.startup();
     var report = Util.esc(job.reveal);
+    if (job.type === 'main') {
+      report += active.witness ? '<br><br>Rita figura en el informe. «Me acaba de llegar una copia firmada. Ahora también tengo pruebas».'
+        : '<br><br>El informe se sostiene con documentos del archivo. La identidad de las fuentes personales queda protegida.';
+    }
     report += epilogue(active.choice);
     if (NS.Mail && NS.Mail.notify) NS.Mail.notify((job.type === 'main' ? 'Evidencia RED-NOVA: ' : 'Contrato completado: ') + job.title, report + '<br><b>Recompensa:</b> ' + rewardText(r), job.type === 'main' ? 'ic-hacker' : 'ic-key');
     var nextJob = JOBS.find(function (item) { return item.prereq === job.id && item.type === 'main' && !completed(item); });
@@ -438,6 +446,7 @@
         NS.Browser.open(stage.evidenceRoute);
       });
       box.appendChild(portal);
+      if (job.type === 'main') box.appendChild(Util.el('p', { class: 'dossier-summary', text: 'Puedes usar solo documentos o citar a Rita desde Testimonios. Si la citas, recibirá una copia con su nombre.' }));
       var count = active.dossierEvidence && active.dossierEvidence[stage.dossier] || [];
       box.appendChild(Util.el('p', { class: 'dossier-summary', text: t('Adjunta solo las fuentes que justifiquen tu respuesta. Archivos adjuntos:') + ' ' + count.length + '/' + NS.Dossiers.limit(stage.dossier) }));
       inputRow(box, t('Referencia o nombre del responsable'), submit);

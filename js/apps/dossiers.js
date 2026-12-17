@@ -190,6 +190,21 @@
       evidenceRoute: directory(id)
     };
   }
+  var witnesses = {
+    portada: 'Rita · Cerraba el ciber a medianoche. Quince minutos antes saltó el aviso de réplica 041. Mira quién firmó el permiso, yo solo vi la solicitud.',
+    custodia: 'Rita · Soporte se quedó con la mesa. El puesto de Arquitecto pasó al buzón doce de la serie RELEVO. Comprueba qué sobrevivió a la baja.',
+    emisiones: 'Rita · Grabé la emisión de las 03:17. Dos minutos después se cortó la corriente. Solo sirve una copia terminada antes del corte.',
+    lotes: 'Rita · Conservé los dos precintos. RI y MAREA venían juntos en la tirada 516. La fábrica aún tenía que dar el visto bueno.',
+    cristal: 'Rita · La carátula de mi entrada de estreno coincide con el calendario. Adjunto una transcripción de la fecha certificada.',
+    voces: 'Rita · Trabajé en el turno de bajas. A las 03:17 nos prestaban el canal 4444. El resto de la noche lo usaban otros departamentos.',
+    copias: 'Rita · La orden original solo reconocía al titular. Para cambiarla nos exigieron firmas tras la última reinstalación. Busca el acuerdo definitivo.'
+  };
+  Object.keys(witnesses).forEach(function (id) {
+    var item = dossiers[id];
+    var account = witnesses[id];
+    if (id === 'cristal') account += '\n' + item.files.find(function (entry) { return entry.name === 'estreno.txt'; }).text;
+    item.files.push(file('Testimonios', 'rita.txt', account + '\n\nPuedes citarme en lugar del documento «' + item.required[0] + '». Mi nombre quedará en el informe.'));
+  });
   function markKey(active, id) { return active.key + ':' + id; }
   function attachments(active, id) {
     return active.dossierEvidence && active.dossierEvidence[id] || [];
@@ -197,7 +212,9 @@
   function hasEvidence(active, id) {
     var found = attachments(active, id);
     var required = subject(id).required;
-    return found.length === required.length && required.every(function (name) { return found.indexOf(name) !== -1; });
+    return found.length === required.length && required.every(function (name, index) {
+      return found.includes(name) || (index === 0 && witnesses[id] && found.includes('rita.txt'));
+    });
   }
   function limit(id) { return subject(id).required.length; }
   function tr(es, en) { return NS.I18n.get() === 'en' ? en : es; }

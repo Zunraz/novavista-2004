@@ -2,6 +2,10 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.11.0 · Fuentes y testigos
+
+- Los siete casos principales admiten una segunda vía de investigación. Abre Testimonios y decide si citas a Rita o proteges su identidad con pruebas de archivo. Tu elección queda guardada en cada informe.
+
 ## 0.10.0 · Tu forma de investigar
 
 - Elige Paso a paso, Al atascarme o Solo si la pido desde el manual o cualquier investigación. La guía inicial arranca desde el correo del cliente y recuerda tu preferencia.

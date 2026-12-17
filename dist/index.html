@@ -1,4 +1,4 @@
-<!-- NovaVista 2004 Edition · Build de producción 2026-12-17T13:46:28.160Z · autocontenido, sin red -->
+<!-- NovaVista 2004 Edition · Build de producción 2026-12-17T13:47:45.626Z · autocontenido, sin red -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5561,6 +5561,9 @@ if(stage.kind==='choice'){
 active.choice=value;
 if(!active.replay)S.ctf.ending=value;
 }
+if(stage.kind==='dossier'&&job.type==='main'){
+active.witness=active.dossierEvidence[stage.dossier].includes('rita.txt');
+}
 active.stage++;
 active.draft='';
 active.stageErrors=0;
@@ -5593,6 +5596,7 @@ refresh();
 return;
 }
 S.ctf.completed[active.key]={at:Date.now(),ms:Date.now()-active.startedAt,attempts:active.attempts,hints:active.hints,choice:active.choice||null};
+S.ctf.completed[active.key].witness=!!active.witness;
 r=Object.assign({},r,{rep:Math.max(1,(r.rep||1)-active.hints)});
 S.ctf.reputation+=r.rep;
 if(job.type==='main'&&job.evidence&&S.ctf.evidence.indexOf(job.evidence)===-1)S.ctf.evidence.push(job.evidence);
@@ -5602,6 +5606,10 @@ if(job.id==='main-source')S.meta.tutorialDone=true;
 flash={good:true,text:'CONTRATO COMPLETADO · '+rewardText(r)};
 NS.State.saveNow();NS.Audio.startup();
 var report=Util.esc(job.reveal);
+if(job.type==='main'){
+report+=active.witness?'<br><br>Rita figura en el informe. «Me acaba de llegar una copia firmada. Ahora también tengo pruebas».'
+:'<br><br>El informe se sostiene con documentos del archivo. La identidad de las fuentes personales queda protegida.';
+}
 report+=epilogue(active.choice);
 if(NS.Mail&&NS.Mail.notify)NS.Mail.notify((job.type==='main'?'Evidencia RED-NOVA: ':'Contrato completado: ')+job.title,report+'<br><b>Recompensa:</b> '+rewardText(r),job.type==='main'?'ic-hacker':'ic-key');
 var nextJob=JOBS.find(function(item){return item.prereq===job.id&&item.type==='main'&&!completed(item);});
@@ -5738,6 +5746,7 @@ portal.addEventListener('click',function(){
 NS.Browser.open(stage.evidenceRoute);
 });
 box.appendChild(portal);
+if(job.type==='main')box.appendChild(Util.el('p',{class:'dossier-summary',text:'Puedes usar solo documentos o citar a Rita desde Testimonios. Si la citas, recibirá una copia con su nombre.'}));
 var count=active.dossierEvidence&&active.dossierEvidence[stage.dossier]||[];
 box.appendChild(Util.el('p',{class:'dossier-summary',text:t('Adjunta solo las fuentes que justifiquen tu respuesta. Archivos adjuntos:')+' '+count.length+'/'+NS.Dossiers.limit(stage.dossier)}));
 inputRow(box,t('Referencia o nombre del responsable'),submit);
@@ -6395,6 +6404,21 @@ prompt:item.objective,hint:item.hint,answer:item.answer,
 evidenceRoute:directory(id)
 };
 }
+var witnesses={
+portada:'Rita · Cerraba el ciber a medianoche. Quince minutos antes saltó el aviso de réplica 041. Mira quién firmó el permiso, yo solo vi la solicitud.',
+custodia:'Rita · Soporte se quedó con la mesa. El puesto de Arquitecto pasó al buzón doce de la serie RELEVO. Comprueba qué sobrevivió a la baja.',
+emisiones:'Rita · Grabé la emisión de las 03:17. Dos minutos después se cortó la corriente. Solo sirve una copia terminada antes del corte.',
+lotes:'Rita · Conservé los dos precintos. RI y MAREA venían juntos en la tirada 516. La fábrica aún tenía que dar el visto bueno.',
+cristal:'Rita · La carátula de mi entrada de estreno coincide con el calendario. Adjunto una transcripción de la fecha certificada.',
+voces:'Rita · Trabajé en el turno de bajas. A las 03:17 nos prestaban el canal 4444. El resto de la noche lo usaban otros departamentos.',
+copias:'Rita · La orden original solo reconocía al titular. Para cambiarla nos exigieron firmas tras la última reinstalación. Busca el acuerdo definitivo.'
+};
+Object.keys(witnesses).forEach(function(id){
+var item=dossiers[id];
+var account=witnesses[id];
+if(id==='cristal')account+='\n'+item.files.find(function(entry){return entry.name==='estreno.txt';}).text;
+item.files.push(file('Testimonios','rita.txt',account+'\n\nPuedes citarme en lugar del documento «'+item.required[0]+'». Mi nombre quedará en el informe.'));
+});
 function markKey(active,id){return active.key+':'+id;}
 function attachments(active,id){
 return active.dossierEvidence&&active.dossierEvidence[id]||[];
@@ -6402,7 +6426,9 @@ return active.dossierEvidence&&active.dossierEvidence[id]||[];
 function hasEvidence(active,id){
 var found=attachments(active,id);
 var required=subject(id).required;
-return found.length===required.length&&required.every(function(name){return found.indexOf(name)!==-1;});
+return found.length===required.length&&required.every(function(name,index){
+return found.includes(name)||(index===0&&witnesses[id]&&found.includes('rita.txt'));
+});
 }
 function limit(id){return subject(id).required.length;}
 function tr(es,en){return NS.I18n.get()==='en'?en:es;}
