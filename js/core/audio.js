@@ -46,7 +46,13 @@
       metro: { base: 349.23, wave: 'triangle', gain: .1, interval: .10 },
       nova: { base: 493.88, wave: 'sine', gain: .13, interval: .19 }
     }[era] || { base: 392, wave: 'triangle', gain: .11, interval: .13 };
-    var motif = reverse ? [2, 1.5, 1] : [1, 1.5, 2];
+    var motif = {
+      classic: [1, 1.5, 2],
+      aero: [1, 1.25, 1.5, 1.875, 2],
+      metro: [1, .75, 1.5, 1.125],
+      nova: [1, 1.5, 1.125, 1.6875, 2.25]
+    }[era] || [1, 1.5, 2];
+    if (reverse) motif.reverse();
     motif.forEach(function (ratio, index) {
       tone(voice.base * ratio, index === motif.length - 1 ? .45 : .16, voice.wave, voice.gain, index * voice.interval);
     });
@@ -70,7 +76,13 @@
     hack: function () { tone(220, 0.05, 'sawtooth', 0.09); tone(330, 0.05, 'sawtooth', 0.09, 0.05); tone(495, 0.05, 'sawtooth', 0.09, 0.1); tone(660, 0.09, 'square', 0.1, 0.15); },
     trace: function () { tone(700, 0.1, 'triangle', 0.12, 0, 1200); tone(700, 0.1, 'triangle', 0.12, 0.16, 1400); },
     popup: function () { tone(600, 0.08, 'sine', 0.1); tone(900, 0.1, 'sine', 0.08, 0.07); },
-    notify: function () { tone(1250, 0.09, 'sine', 0.09); tone(1250, 0.09, 'sine', 0.09, 0.13); },
+    notify: function () {
+      var state = NS.State && NS.State.get();
+      var era = state && state.meta.era;
+      var pair = [[1250, 1250, 'sine'], [784, 1175, 'sine'], [660, 495, 'triangle'], [988, 1480, 'sine']][era || 0];
+      tone(pair[0], .09, pair[2], .09);
+      tone(pair[1], era === 3 ? .28 : .09, pair[2], .09, .13);
+    },
     startup: function () {
       var era = NS.EraIcons.era();
       if (era !== 'classic') { harbourChime(era, false); return; }

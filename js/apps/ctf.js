@@ -517,7 +517,19 @@
   function renderCase(host) {
     var S = state();
     var wrap = Util.el('div', { class: 'ctf-casefile' });
-    wrap.innerHTML = '<div class="ctf-case-head"><small>EXPEDIENTE PERSISTENTE</small><h2>PROYECTO INCREMENTAL / RED-NOVA</h2><p>La campaña continúa entre épocas. Los trabajos secundarios nunca bloquean esta línea.</p></div>';
+    var era = NS.Catalog.ERAS[S.meta.era];
+    var memories = [
+      'Ciber del puerto · Quedan cinco minutos de conexión. Guarda una copia en el disquete.',
+      'Álbum compartido · El ciber cerró. Alguien acaba de subir una foto de tu antiguo puesto.',
+      'Registro de actividad · Han etiquetado tu cara en una foto tomada antes de abrir tu cuenta.',
+      'Memoria restaurada · Dos perfiles reclaman la misma silla en aquella foto del ciber.'
+    ];
+    var cover = Util.el('header', { class: 'ctf-case-head' });
+    cover.appendChild(Util.svgIcon(['ic-folder', 'ic-mail', 'ic-net', 'ic-doc'][S.meta.era], 'icon icon-32'));
+    cover.appendChild(Util.el('small', { text: era.year + ' · ' + era.name }));
+    cover.appendChild(Util.el('h2', { text: 'Archivo RED-NOVA' }));
+    cover.appendChild(Util.el('p', { text: memories[S.meta.era] }));
+    wrap.appendChild(cover);
     JOBS.filter(function (j) { return j.type === 'main'; }).forEach(function (job, i) {
       var done = completed(job); var row = Util.el('div', { class: 'ctf-evidence-row ' + (done ? 'unlocked' : 'locked') });
       row.innerHTML = '<span>' + (i + 1) + '</span><div><small>' + (NS.Catalog.ERAS[job.era] ? NS.Catalog.ERAS[job.era].name : '') + '</small><b>' + (done ? Util.esc(job.title) : 'EVIDENCIA CIFRADA') + '</b><p>' + (done ? Util.esc(job.evidence) : 'Completa la etapa correspondiente de la campaña.') + '</p></div>'; wrap.appendChild(row);

@@ -205,3 +205,20 @@ body.era-nova .cash-widget-heading { color: #4a3b62; background: #e4d8f1; }
 @media (prefers-reduced-motion: reduce) {
   #boot-bar, .era-boot-content { transition: none; animation: none; }
 }
+.ctf-casefile .ctf-case-head { padding:16px; color:white; line-height:1.45; }
+.ctf-casefile .ctf-case-head img { float:right; margin:4px 0 8px 12px; }
+.ctf-casefile .ctf-case-head :is(small,h2,p) { color:inherit; }
+.ctf-casefile .ctf-case-head p { font-size:13px; max-width:52ch; }
+.era-classic .ctf-case-head { background:linear-gradient(#3176d2,#154b99); border:2px outset #96beef; border-radius:5px 5px 0 0; font-family:Tahoma,sans-serif; }
+.era-aero .ctf-case-head, .era-boot-aero .era-boot-content {
+  border:1px solid #bcfff6; border-radius:22px; box-shadow:inset 0 2px 6px #ffffff70,0 6px 16px #023c4b35;
+  background:radial-gradient(ellipse at 80% 130%,#63e1ba80,transparent 58%),linear-gradient(165deg,#297897 0%,#18647c 48%,#06425c 49%,#035e64);
+}
+.era-metro .ctf-case-head, .era-boot-metro .era-boot-content { background:#073d50; border:0; border-left:9px solid #ff9547; border-radius:0; text-align:left; box-shadow:none; }
+.era-nova .ctf-case-head, .era-boot-nova .era-boot-content {
+  border:1px solid #bca4ee; border-radius:18px;
+  background:linear-gradient(119deg,transparent 65%,#eedaff18 65% 76%,transparent 76%),linear-gradient(32deg,#202043 50%,#423170 50%,#5a427e);
+  box-shadow:inset 0 1px 2px #ffffff70,0 7px 26px #20114344;
+}
+.era-boot { overflow:auto; }
+.era-boot .era-boot-content { padding:clamp(16px,4vw,36px); }

@@ -2,6 +2,10 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.14.0 · La foto del puerto
+
+- El expediente RED-NOVA cuenta una historia en cuatro portadas. Los nuevos arranques de Aero, Metro y Nova tienen melodías y materiales propios. Las notificaciones cambian de timbre al actualizar el equipo.
+
 ## 0.13.0 · Plan de renovación
 
 - MontaPC indica qué pieza necesitas para avanzar y cuánto dinero quedaría tras comprarla. Una pieza anterior instalada de la misma familia descuenta el 25 % de su precio original, hasta un 20 % del nuevo componente. Se aplica el mayor descuento individual.
