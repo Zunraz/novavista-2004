@@ -115,6 +115,7 @@
 
   function addGuideButton(body) {
     NS.Tutorial.preferences(body);
+    body.appendChild(passport());
     var english = NS.I18n.get() === 'en';
     var completed = NS.CTF.isCompleted('main-source');
     var label = completed ? (english ? 'Open NovaOps' : 'Abrir NovaOps') : (english ? 'Open first case guide' : 'Abrir guía del primer caso');
@@ -123,9 +124,41 @@
     body.insertBefore(tourBtn, body.firstChild);
   }
 
+  function stampKey(games) {
+    return [games.circuitBest, games.pinCircuits, games.poolWins, Object.values(games.minesweeper.best).some(Boolean)].map(Boolean).join();
+  }
+
+  function passport() {
+    var games = NS.State.get().games;
+    var en = NS.I18n.get() === 'en';
+    var stamps = [
+      ['circuit', games.circuitBest, en ? 'Finish a race' : 'Cruza la meta en Circuito Nova'],
+      ['pinball', games.pinCircuits, en ? 'Light all five bumpers' : 'Enciende los cinco rebotes en NovaPinball'],
+      ['pool', games.poolWins, en ? 'Win a pool game' : 'Gana al billar'],
+      ['minesweeper', Object.values(games.minesweeper.best).some(Boolean), en ? 'Clear a minefield' : 'Despeja un tablero del Buscaminas']
+    ];
+    var album = Util.el('section', { class: 'arcade-pass' });
+    album.appendChild(Util.el('b', { text: en ? 'Arcade passport' : 'Pasaporte del recreativo' }));
+    stamps.forEach(function (stamp) {
+      var button = Util.el('button', { class: 'xp-btn small', text: (stamp[1] ? '✓ ' : '○ ') + stamp[2] });
+      button.addEventListener('click', function () { NS.WM.open(stamp[0]); });
+      album.appendChild(button);
+    });
+    var complete = stamps.every(function (stamp) { return !!stamp[1]; });
+    album.appendChild(Util.el('p', { text: complete
+      ? (en ? 'CarlosGT · Behind the scoreboard I found our photograph. Someone wrote “See you in 2026” on the back. We took it in 2004.' : 'CarlosGT · Detrás del marcador encontré nuestra foto. Alguien escribió «Nos vemos en 2026» al dorso. La hicimos en 2004.')
+      : (en ? 'Collect four stamps to read the note behind the scoreboard.' : 'Consigue los cuatro sellos para leer la nota oculta detrás del marcador.') }));
+    album.dataset.stamps = stampKey(games);
+    return album;
+  }
+
   NS.Apps.register({
     id: 'manual', title: 'Manual de NovaVista', icon: 'ic-book',
     desktop: true, w: 660, h: 540, minW: 480, minH: 380,
-    render: render
+    render: render,
+    tick: function () {
+      var album = Util.$('.arcade-pass');
+      if (album && album.dataset.stamps !== stampKey(NS.State.get().games)) album.replaceWith(passport());
+    }
   });
 })();

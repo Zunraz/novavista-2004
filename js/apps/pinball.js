@@ -27,6 +27,8 @@
   var chargeDisplay, statusDisplay, fieldBackground, fieldMaterial;
   var leftAngle, rightAngle, ballSave, saverUsed, combo, comboTime, targetsHit;
   var bumperFlash = [];
+  var lamps = new Set();
+  var circuits = 0;
   var prize = 0;
   function tr(es, en) { return NS.I18n.get() === 'en' ? en : es; }
 
@@ -68,6 +70,8 @@
   var TUNNEL = { in: { x: 60, y: 92, r: 15 }, out: { x: W - 46, y: 320, r: 14 } };
 
   function newGame() {
+    lamps.clear();
+    circuits = 0;
     score = 0; ballsLeft = 3; gameOver = false; launcher = 0; charging = false;
     prize = 0;
     combo = 0; comboTime = 0; targetsHit = 0; targetFlash = 0; bumperFlash = [];
@@ -205,6 +209,14 @@
         ball.vx += bnx * 340; ball.vy += bny * 340;
         bumperFlash[i] = 0.18;
         addScore(25);
+        lamps.add(i);
+        if (lamps.size === BUMPERS.length) {
+          lamps.clear();
+          circuits++;
+          score += 500;
+          NS.Audio.ding();
+          NS.UI.toast('NovaPinball', tr('¡Cinco luces! +500 puntos', 'Five lights! +500 points'), 'good', 'ic-pinball');
+        }
         NS.Audio.bump();
       }
     }
@@ -371,8 +383,15 @@
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffe08a';
+      ctx.fillStyle = lamps.has(i) ? '#91ffca' : '#ffe08a';
       ctx.fill();
+      if (lamps.has(i)) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = '#91ffca';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
     });
 
     // slingshots
@@ -506,6 +525,7 @@
       NS.Taskbar.updateMoney();
     }
     games.pinball = Math.max(games.pinball || 0, Math.floor(score));
+    games.pinCircuits = Math.max(games.pinCircuits || 0, circuits);
     NS.State.saveNow();
     return cash;
   }
@@ -578,6 +598,7 @@
     side.append(
       Util.el('div', { class: 'pin-controls' }, [bL, launch, bR]),
       chargeDisplay, statusDisplay,
+      Util.el('div', { class: 'cfg-sub', id: 'pin-lamps' }),
       Util.el('div', { class: 'cfg-sub', id: 'pin-best' }),
       Util.el('p', { class: 'cfg-sub', text: tr('← y → mueven los flippers. Mantén Espacio o Lanzar para cargar. Dos dianas otorgan 150 puntos y rescate de bola. Cada 50 puntos ganas $1.', '← and → move the flippers. Hold Space or Launch to charge. Light both targets for 150 points and ball save. Earn $1 per 50 points.') })
     );
@@ -594,6 +615,8 @@
   }
 
   function tick() {
+    var lights = Util.$('#pin-lamps');
+    if (lights) lights.textContent = tr('Enciende los cinco rebotes · ', 'Light all five bumpers · ') + lamps.size + '/5 · +500';
     var best = Util.$('#pin-best');
     if (best) best.textContent = tr('Récord: ', 'Best: ') + (NS.State.get().games.pinball || 0) + tr(' puntos', ' points');
   }

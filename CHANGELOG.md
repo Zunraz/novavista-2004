@@ -2,6 +2,10 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## 0.15.0 · El recreativo del puerto
+
+- Enciende los cinco rebotes distintos de NovaPinball para sumar 500 puntos por ronda. Busca el pasaporte al final del manual. Carrera, billar, pinball y Buscaminas dejan un sello cada uno y juntos descubren una nota de Carlos.
+
 ## 0.14.0 · La foto del puerto
 
 - El expediente RED-NOVA cuenta una historia en cuatro portadas. Los nuevos arranques de Aero, Metro y Nova tienen melodías y materiales propios. Las notificaciones cambian de timbre al actualizar el equipo.

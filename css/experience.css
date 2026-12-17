@@ -90,3 +90,6 @@
 .guide-preferences select { max-width:100%; min-height:28px; }
 .msn-letter-options { display:flex; flex-wrap:wrap; gap:5px; padding:6px; }
 .msn-letter-options button { flex:1 1 125px; white-space:normal; min-height:32px; }
+.arcade-pass { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:7px; padding:12px; margin:12px 0; border:1px dashed currentColor; }
+.arcade-pass b,.arcade-pass p { grid-column:1/-1; }
+.arcade-pass button { white-space:normal; min-height:32px; }
