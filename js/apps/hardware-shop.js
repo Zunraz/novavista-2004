@@ -38,6 +38,7 @@
     return '<article class="web-page world-page hardware-store era-store-' + era.id + '">'
       + '<header><h2>MontaPC</h2><p>' + tr('Componentes para tu NovaVista · Entrega al taller del sistema', 'Parts for NovaVista · Delivery to your system workbench') + '</p></header>'
       + '<p class="hardware-wallet"></p>'
+      + '<p class="hardware-budget"></p>'
       + '<div class="hardware-tools"><label>' + tr('Componentes', 'Components') + ' <select class="xp-input hardware-kind">'
       + '<option value="">' + tr('Todos', 'All') + '</option>'
       + Object.keys(kinds).filter(function (kind) { return available.some(function (part) { return part.kind === kind; }); }).map(function (kind) {
@@ -48,7 +49,7 @@
         var status = state.hardware[part.id];
         var label = status === 'installed' ? tr('Montado', 'Installed')
           : status === 'delivered' ? tr('En el taller', 'At the workbench')
-          : tr('Pedir por ', 'Order for ') + U.fmtMoney(part.price, true);
+          : tr('Pedir por ', 'Order for ') + U.fmtMoney(NS.State.hardwarePrice(part), true);
         var gpu = part.id === NS.AeroCard.partId;
         var target = NS.Catalog.ERAS[part.era];
         return '<article class="hardware-product' + (gpu ? ' aero-product' : '') + '" data-product="' + part.id + '" data-kind="' + part.kind + '"><div>'
@@ -82,12 +83,26 @@
     var wallet = U.$('.hardware-wallet', shop);
     var amount = tr('Efectivo disponible · ', 'Available cash · ') + U.fmtMoney(balance, true);
     if (wallet.textContent !== amount) wallet.textContent = amount;
+    var goal = NS.State.hardwareForEra(state.meta.era);
+    var budget = U.$('.hardware-budget', shop);
+    var saving = goal && !state.hardware[goal.id] && NS.Catalog.ERAS[state.meta.era + 1];
+    var plan = saving ? tr('Para avanzar · ', 'Next era · ') + goal.name + ' · ' + U.fmtMoney(NS.State.hardwarePrice(goal), true)
+      + tr(' · Libre tras reservar su coste: ', ' · Available after setting aside its price: ') + U.fmtMoney(Math.max(0, balance - NS.State.hardwarePrice(goal)), true) : '';
+    if (budget.textContent !== plan) budget.textContent = plan;
+    budget.hidden = !saving;
     NS.State.availableHardware().forEach(function (part) {
       var product = U.$('[data-product="' + part.id + '"]', shop);
       if (!product) return;
       var unavailable = state.hardware[part.id];
-      var difference = Math.ceil(part.price - balance);
-      U.$('.hardware-order', product).disabled = !!unavailable || difference > 0;
+      var price = NS.State.hardwarePrice(part);
+      var difference = Math.ceil(price - balance);
+      var order = U.$('.hardware-order', product);
+      order.disabled = !!unavailable || difference > 0;
+      if (!unavailable) {
+        var offer = tr('Pedir por ', 'Order for ') + U.fmtMoney(price, true);
+        if (price < part.price) offer += tr(' · Ahorro ', ' · Save ') + U.fmtMoney(part.price - price, true);
+        if (order.textContent !== offer) order.textContent = offer;
+      }
       var message = U.$('.hardware-shortfall', product);
       message.hidden = !!unavailable || difference <= 0;
       var label = tr('Te faltan ', 'Still needed: ') + U.fmtMoney(difference, true);
@@ -106,7 +121,7 @@
           NS.State.saveNow();
           NS.Taskbar.updateMoney();
           NS.Audio.cash();
-          NS.UI.toast('MontaPC', tr('Pedido entregado · ', 'Order delivered · ') + U.fmtMoney(part.price, true) +
+          NS.UI.toast('MontaPC', tr('Pedido entregado · ', 'Order delivered · ') + U.fmtMoney(NS.State.hardwarePrice(part), true) +
             '<br>' + tr('Efectivo restante: ', 'Cash remaining: ') + U.fmtMoney(NS.State.get().currencies.cash, true), 'good', 'ic-montapc');
         } else {
           NS.UI.toast('MontaPC', tr('El pedido no se ha realizado. Revisa el saldo y la disponibilidad.', 'The order was not placed. Check your cash and the part availability.'), 'important', 'ic-montapc');

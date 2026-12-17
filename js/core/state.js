@@ -197,10 +197,18 @@
     return true;
   }
 
+  function hardwarePrice(part) {
+    var previous = Cat.HARDWARE.filter(function (candidate) {
+      return candidate.kind === part.kind && candidate.era < part.era && S.hardware[candidate.id] === 'installed';
+    });
+    var credit = previous.reduce(function (best, item) { return Math.max(best, Math.floor(item.price / 4)); }, 0);
+    return part.price - Math.min(credit, Math.floor(part.price / 5));
+  }
+
   function orderHardware(id) {
     var part = availableHardware().find(function (item) { return item.id === id; });
     if (!part || S.hardware[id]) return false;
-    if (!spendCash(part.price)) return false;
+    if (!spendCash(hardwarePrice(part))) return false;
     S.hardware[id] = 'delivered';
     return true;
   }
@@ -667,7 +675,7 @@
     addFollowers: addFollowers, addDataMB: addDataMB, sellDataMB: sellDataMB,
     buyUpgrade: buyUpgrade, buyImplant: buyImplant, buyTool: buyTool, useTool: useTool, claimAchievement: claimAchievement,
     upgradeEra: upgradeEra, eraUpgradeStatus: eraUpgradeStatus, markLoreRead: markLoreRead,
-    orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra, availableHardware: availableHardware, hardwareTier: hardwareTier,
+    hardwarePrice: hardwarePrice, orderHardware: orderHardware, installHardware: installHardware, hardwareForEra: hardwareForEra, availableHardware: availableHardware, hardwareTier: hardwareTier,
     hasApp: hasApp, installApp: installApp,
     browserDelay: function () { return 225 - hardwareBonus('speed', S); },
     pinObjective: pinObjective, unpinObjective: unpinObjective,
