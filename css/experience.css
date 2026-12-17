@@ -88,3 +88,5 @@
 .ctf-workbench .case-guide .ctf-hint-btn { color: inherit; font-size: 11px; background: transparent; padding: 5px 0; white-space: normal; }
 .guide-preferences { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0; font-size:12px; }
 .guide-preferences select { max-width:100%; min-height:28px; }
+.msn-letter-options { display:flex; flex-wrap:wrap; gap:5px; padding:6px; }
+.msn-letter-options button { flex:1 1 125px; white-space:normal; min-height:32px; }

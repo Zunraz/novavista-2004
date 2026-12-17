@@ -443,6 +443,61 @@
   }
 
   /* ================= render principal ================= */
+  var letters = {
+    Rita_04: [
+      ['Van a cerrar el ciber. ¿Qué guardamos del PC del fondo?', 'La libreta de contactos', 'La foto de la pandilla', 'Te apunté el primero. Si cambia tu dirección, te busco.', 'Salimos movidos. La he puesto de fondo.'],
+      ['El álbum ahora se puede compartir con un clic. ¿A quién invito?', 'Solo al grupo', 'A todo el barrio', 'He pedido permiso uno por uno. Carlos ha vuelto.', '¡Hasta el dueño del ciber ha comentado!'],
+      ['La red reconoce mi cara en fotos de desconocidos. ¿Qué harías?', 'Pedir que las retiren', 'Buscar al fotógrafo', 'Ya no salgo en las búsquedas. Hoy dormí bien.', 'Era Luna. Lleva años intentando localizarnos.'],
+      ['Una copia mía recuerda el ciber. ¿La invito a la reunión?', 'Resérvale una silla', 'Pregúntale qué quiere', 'Ahora somos dos las que llegamos tarde.', 'Prefiere escribir. Te ha mandado una postal.']
+    ],
+    CarlosGT: [
+      ['Me queda una moneda. ¿Qué jugamos?', 'Pinball', 'Billar', 'Te guardo el turno de la última bola.', 'Rompes tú. La mesa se inclina a la izquierda.'],
+      ['He montado un PC con piezas usadas. ¿Qué pruebo?', 'Una carrera', 'El salvapantallas', 'El puerto aparece antes de la curva. ¡Por fin!', 'Mi padre se ha quedado viendo las burbujas.'],
+      ['Me piden el nombre real para conservar mi récord.', 'Conserva el alias', 'Reúne al equipo', 'He vuelto a empezar. Esta vez corro por gusto.', 'Hicimos una liga local. Trae tu teclado.'],
+      ['Un piloto automático ha igualado mi mejor vuelta.', 'Corred juntos', 'Enséñale el camino largo', 'Por primera vez alguien me espera en la meta.', 'Se ha parado en el mirador. Creo que le gusta.']
+    ]
+  };
+
+  function renderLetters(host, contact) {
+    var story = letters[contact.name];
+    if (!story) return;
+    var state = NS.State.get();
+    var history = state.meta.correspondence || {};
+    var answers = history[contact.name] || [];
+    var era = state.meta.era;
+    if (contact.name === 'Rita_04') {
+      var reports = Object.values(state.ctf.completed).filter(function (entry) { return entry.witness; });
+      if (reports.length) addMsg(contact.name, 'Tengo guardados los informes donde me citaste. Van ' + reports.length + '.', 'them');
+    }
+    story.slice(0, era + 1).forEach(function (letter, index) {
+      var choice = answers[index];
+      if (!choice && index !== era) return;
+      addMsg(contact.name, NS.Catalog.ERAS[index].year + ' · ' + letter[0], 'them');
+      if (choice) {
+        addMsg(state.profile.name, letter[choice], 'me');
+        addMsg(contact.name, letter[choice + 2], 'them');
+        return;
+      }
+      var options = Util.el('div', { class: 'msn-letter-options' });
+      [1, 2].forEach(function (option) {
+        var button = Util.el('button', { class: 'xp-btn small', text: letter[option] });
+        button.addEventListener('click', function () {
+          if (answers[index] || NS.State.get() !== state) return;
+          answers[index] = option;
+          history[contact.name] = answers;
+          state.meta.correspondence = history;
+          NS.State.saveNow();
+          options.remove();
+          addMsg(state.profile.name, letter[option], 'me');
+          addMsg(contact.name, letter[option + 2], 'them');
+          NS.Audio.notify();
+        });
+        options.appendChild(button);
+      });
+      host.appendChild(options);
+    });
+  }
+
   function renderChat(body) {
     var cols = Util.el('div', { class: 'msn-cols' });
     var left = Util.el('div', { class: 'msn-left' });
@@ -474,7 +529,7 @@
         selected = c;
         render(body);
         chatLogEl = Util.$('.msn-chatlog');
-        addMsg('Sistema', 'Conversación iniciada con ' + c.name + '. Escribe algo y responde (con suerte te da dinero).', 'dim');
+        if (!letters[c.name]) addMsg('Sistema', 'Conversación iniciada con ' + c.name + '.', 'dim');
       });
       list.appendChild(row);
     });
@@ -491,6 +546,7 @@
       right.appendChild(head);
       chatLogEl = Util.el('div', { class: 'msn-chatlog' });
       right.appendChild(chatLogEl);
+      renderLetters(right, selected);
       if (selected.lore) {
         unlockedLore().forEach(function (l) { addMsg(l.from, '[' + l.chapter + '] ' + l.body, 'them lore-msg'); NS.State.markLoreRead(l.id); });
       }
