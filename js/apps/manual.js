@@ -114,6 +114,7 @@
   }
 
   function addGuideButton(body) {
+    NS.Tutorial.preferences(body);
     var english = NS.I18n.get() === 'en';
     var completed = NS.CTF.isCompleted('main-source');
     var label = completed ? (english ? 'Open NovaOps' : 'Abrir NovaOps') : (english ? 'Open first case guide' : 'Abrir guía del primer caso');

@@ -383,7 +383,8 @@
   function renderHelp(work, job, stage, active) {
     var foot = Util.el('div', { class: 'ctf-stage-foot' });
     var guide = Util.el('details', { class: 'case-guide' });
-    guide.open = active.stageErrors >= 2 || !!active.hintOpen;
+    var mode = state().meta.guideMode || 'adaptive';
+    guide.open = mode === 'guided' || (mode === 'adaptive' && active.stageErrors >= 2) || !!active.hintOpen;
     guide.appendChild(Util.el('summary', { text: 'Cómo avanzar · ayuda gratuita' }));
     guide.appendChild(Util.el('p', { text: guidance(stage) }));
     if (active.hintOpen) {
@@ -403,6 +404,7 @@
     foot.appendChild(guide);
     foot.appendChild(Util.el('span', { text: 'Intentos: ' + active.attempts + ' · Pistas: ' + active.hints }));
     work.appendChild(foot);
+    NS.Tutorial.preferences(work);
   }
 
   function renderWorkbench(parent, job, active) {

@@ -141,6 +141,23 @@
     highlight(app ? U.$(next.target, app) : (!panel.hidden ? U.$('.coach-action', panel) : null));
   }
 
+  function preferences(host) {
+    var meta = NS.State.get().meta;
+    var label = U.el('label', { class: 'guide-preferences', text: local('Ayuda en las investigaciones', 'Investigation guidance') });
+    var select = U.el('select', { class: 'xp-input' });
+    [['guided', local('Paso a paso', 'Step by step')], ['adaptive', local('Al atascarme', 'When stuck')], ['solo', local('Solo si la pido', 'On request')]].forEach(function (item) {
+      select.appendChild(U.el('option', { value: item[0], text: item[1] }));
+    });
+    select.value = meta.guideMode || (meta.tutorialDismissed ? 'solo' : 'adaptive');
+    select.addEventListener('change', function () {
+      meta.guideMode = select.value;
+      meta.tutorialDismissed = select.value === 'solo';
+      NS.State.saveNow();
+      NS.CTF.refresh();
+    });
+    label.appendChild(select);
+    host.appendChild(label);
+  }
   function begin() { ready = true; refresh(); }
   function start() {
     var state = NS.State.get();
@@ -152,7 +169,8 @@
     NS.State.saveNow();
     begin();
     var current = contract();
-    if (!current || current.jobId === 'main-source') openContracts();
+    if (!current) NS.CaseMail.open('main-source');
+    else openContracts(current.jobId);
   }
   function inspected() {
     var current = contract();
@@ -162,5 +180,5 @@
     }
     refresh();
   }
-  NS.Tutorial = { begin: begin, start: start, refresh: refresh, inspected: inspected, openContracts: openContracts };
+  NS.Tutorial = { preferences: preferences, begin: begin, start: start, refresh: refresh, inspected: inspected, openContracts: openContracts };
 })();
