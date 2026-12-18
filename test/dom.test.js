@@ -210,6 +210,20 @@ function ok(cond, name, extra) {
   ok(N.CTF.caesar('UBSS DHZ OLYL MPYZA', 7) === 'NULL WAS HERE FIRST', 'descifrador César produce la solución esperada');
   ok(N.CTF.transform('V0UtQVJFLU5PVkE=', 'base64') === 'WE-ARE-NOVA', 'decodificador Base64 produce la solución esperada');
   ok(doc.querySelectorAll('#win-net .ctf-job-card').length >= 10, 'banco de trabajos CTF renderizado');
+  var boardText = doc.querySelector('#win-net .ctf-board').textContent;
+  ok(doc.querySelectorAll('#win-net .ctf-job-card.sealed').length >= 10 && boardText.indexOf('El último usuario') === -1 && boardText.indexOf('La página que no existe') !== -1,
+    'los casos aún no alcanzados se muestran sellados y sin título');
+  ok(N.CaseMail.unread() === 1, 'al empezar solo llega el correo del primer caso: ' + N.CaseMail.unread());
+  ['side-exif', 'side-versions', 'side-assistant', 'side-home', 'side-deepfake'].forEach(function (id) {
+    var job = N.CTF.jobs.find(function (j) { return j.id === id; });
+    ok(!!job && job.era >= 2 && !!N.Dossiers.stageFor(id), 'caso nuevo de Metro o Nova con expediente: ' + id);
+  });
+  var echoA = N.CTF.dailyCase(20500), echoB = N.CTF.dailyCase(20500), echoC = N.CTF.dailyCase(20501);
+  var layer = echoA.stages[0], radio = echoA.stages[1];
+  ok(JSON.stringify(echoA) === JSON.stringify(echoB) && JSON.stringify(echoA) !== JSON.stringify(echoC), 'el eco diario es el mismo para todos un día y cambia al siguiente');
+  ok(layer.recipe.reduce(function (text, op) { return N.CTF.transform(text, op); }, layer.encoded) === layer.answer, 'la cinta del eco se descifra con su receta');
+  ok(N.CTF.caesar(radio.encoded, radio.shift) === radio.answer, 'la radio del eco se descifra con su desplazamiento');
+  ok(N.Catalog.QUESTS.every(function (q) { return !/nodes|boss|bank|bots|data|coins|lvl|malware/.test(q.id); }), 'las misiones ya no piden asaltos, banco ni bots');
   ok(!!doc.querySelector('#win-net .ctf-start'), 'primer contrato de campaña disponible');
   click(doc.querySelector('#win-net .ctf-start'));
   await wait(40);
@@ -357,7 +371,8 @@ function ok(cond, name, extra) {
   // wallpaper nuevo en el catálogo
   ok(N.Catalog.WALLPAPERS.some(function (w) { return w.id === 'bosque'; }), 'wallpaper Bosque nocturno en catálogo');
 
-  // badge de correo: tras drenar un nodo hay misiones reclamables
+  // badge de correo: una misión de investigación cumplida queda reclamable
+  N.State.get().ctf.reputation = 30;
   N.Mail.refreshBadge();
   var badge = doc.querySelector('.di-badge');
   ok(!!badge && !badge.classList.contains('hidden') && parseInt(badge.textContent, 10) >= 1, 'badge de correo muestra misiones reclamables: ' + (badge ? badge.textContent : '?'));

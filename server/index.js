@@ -44,6 +44,14 @@ db.exec(`
     data TEXT NOT NULL,
     updated_at INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS daily_echo (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    day TEXT NOT NULL,
+    ms INTEGER NOT NULL,
+    hints INTEGER NOT NULL,
+    attempts INTEGER NOT NULL,
+    PRIMARY KEY (user_id, day)
+  );
   CREATE TABLE IF NOT EXISTS friends (
     user_id INTEGER NOT NULL REFERENCES users(id),
     friend_id INTEGER NOT NULL REFERENCES users(id),
@@ -402,6 +410,34 @@ async function handleApi(req, res, url) {
     const prof = profileOf(u, session ? session.user_id : null);
     if (session && u.id === session.user_id) prof.me = true;
     return json(res, 200, { ok: true, profile: prof });
+  }
+
+  // ---- eco diario del Archivo ∞: menos pistas primero, después menos tiempo ----
+  if (p === '/api/daily' && method === 'POST') {
+    if (!session) return json(res, 401, { ok: false, error: 'Sesión no válida.' });
+    let body;
+    try { body = await readBody(req, 2000); } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const okInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+    if ((body.day !== today && body.day !== yesterday) || !okInt(body.ms, 15000, 86400000) || !okInt(body.hints, 0, 20) || !okInt(body.attempts, 1, 500)) {
+      return json(res, 400, { ok: false, error: 'Resultado no válido.' });
+    }
+    const prev = db.prepare('SELECT ms, hints FROM daily_echo WHERE user_id = ? AND day = ?').get(session.user_id, body.day);
+    if (!prev || body.hints < prev.hints || (body.hints === prev.hints && body.ms < prev.ms)) {
+      db.prepare(`INSERT INTO daily_echo (user_id, day, ms, hints, attempts) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(user_id, day) DO UPDATE SET ms = excluded.ms, hints = excluded.hints, attempts = excluded.attempts`)
+        .run(session.user_id, body.day, body.ms, body.hints, body.attempts);
+    }
+    return json(res, 200, { ok: true });
+  }
+  if (p === '/api/daily' && method === 'GET') {
+    if (!session) return json(res, 401, { ok: false, error: 'Sesión no válida.' });
+    const day = url.searchParams.get('day') || new Date().toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json(res, 400, { ok: false, error: 'Fecha no válida.' });
+    const list = db.prepare(`SELECT u.username AS name, d.ms, d.hints, d.attempts FROM daily_echo d JOIN users u ON u.id = d.user_id
+      WHERE d.day = ? ORDER BY d.hints ASC, d.ms ASC LIMIT 20`).all(day);
+    return json(res, 200, { ok: true, day, list });
   }
 
   // ---- rankings ----

@@ -845,6 +845,11 @@ function endRun(victoryRun) {
   }
 
   var loot = commitLoot(run);
+  // A clean raid during a case intercepts a document that can stand in for a clue.
+  if (drained && S.ctf && S.ctf.active && (S.ctf.intercepted || 0) < 3) {
+    S.ctf.intercepted = (S.ctf.intercepted || 0) + 1;
+    NS.UI.toast('Documento interceptado', 'Has capturado papeles útiles para tu caso. En NovaOps, úsalos para ver una pista sin perder reputación.', 'good', 'ic-doc');
+  }
 
   // objetivo secundario: bonus de NovaCoins
   var objBonus = 0;

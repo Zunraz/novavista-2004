@@ -126,6 +126,16 @@ function rankings(type) {
     .catch(function () { return null; });
 }
 
+/* -------- eco diario -------- */
+function submitDaily(result) {
+  if (!state.token) return Promise.resolve(false);
+  return api('/api/daily', { method: 'POST', body: result }).then(function () { return true; }).catch(function () { return false; });
+}
+function dailyRanking(day) {
+  if (!state.token) return Promise.resolve(null);
+  return api('/api/daily?day=' + encodeURIComponent(day)).then(function (j) { return j.list || null; }).catch(function () { return null; });
+}
+
 /* -------- amigos y perfiles -------- */
 function searchUsers(q) {
   if (!state.token) return Promise.resolve([]);
@@ -158,7 +168,7 @@ NS.Online = {
   init: init, register: register, login: login, logout: logout,
   isOnline: isOnline, user: user, token: token,
   fetchRemoteSave: fetchRemoteSave, pushSave: pushSave, syncNow: syncNow,
-  rankings: rankings,
+  rankings: rankings, submitDaily: submitDaily, dailyRanking: dailyRanking,
   searchUsers: searchUsers, myFriends: myFriends,
   sendFriendRequest: sendFriendRequest, acceptFriend: acceptFriend,
   removeFriend: removeFriend, getProfile: getProfile

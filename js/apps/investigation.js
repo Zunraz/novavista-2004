@@ -17,7 +17,7 @@ function target() {
 }
 function attachment(t, index) {
   var s = t.job.stages[index], text = '';
-  if (s.kind === 'hash') text = 'ACCOUNT=' + (t.job.id === 'main-fingerprint' ? 'NULL' : 'archive') + '\nALGORITHM=MD5\nHASH=' + s.hash + '\n\nWORDLIST\n' + s.candidates.join('\n');
+  if (s.kind === 'hash') text = 'ACCOUNT=' + (t.job.id === 'side-hash' ? 'quiosco' : 'archive') + '\nALGORITHM=MD5\nHASH=' + s.hash + '\n\nWORDLIST\n' + (s.wordlistRoute ? tr('No incluida. Diccionario del caso: ', 'Not included. Case dictionary: ') + s.wordlistRoute : (s.candidates || []).join('\n'));
   else if (s.kind === 'packets') text = 'TIME\tSOURCE\tDESTINATION\tPAYLOAD (BASE64)\n' + s.packets.map(function (p) { return [p.time,p.src,p.dst,p.data].join('\t'); }).join('\n');
   else if (s.kind === 'radio') text = s.recordings.map(function (entry) { return entry.join('   '); }).join('\n');
   else if (s.blocks) text = s.blocks.map(function (block) { return block.id + '   ' + block.payload; }).join('\n');
@@ -110,7 +110,7 @@ function showFtpStep(download) {
   var help = tr('Escribe ', 'Type ') + 'ftp ' + t.job.id + '.ftp' + tr(' y pulsa Intro.', ' and press Enter.');
   if (connected && !ftp.user) help = tr('Escribe USER seguido de un espacio y el nombre del usuario que aparece arriba.', 'Type USER, a space and the username shown above.');
   if (connected && ftp.user) help = tr('Escribe PASS seguido de un espacio y la clave. ', 'Type PASS, a space and the password. ') +
-    (t.job.id === 'main-ftp' ? tr('Une PROJECT en minúsculas y YEAR con dos cifras.', 'Join lowercase PROJECT and two-digit YEAR.') : t.stage.prompt);
+    tr('La clave se deduce del banner y de las fuentes que cita.', 'Work out the password from the banner and the sources it cites.');
   if (connected && ftp.authenticated) help = ftp.listed ? tr('Descarga el informe con GET seguido del nombre del archivo.', 'Download the report with GET followed by the filename.') : tr('Escribe LS para ver los archivos.', 'Type LS to list files.');
   guide.textContent = help;
 }
@@ -128,7 +128,7 @@ function runCommand(cmd, print) {
     }
     ftp = { key: t.job.id + ':' + t.active.stage, user: '', authenticated: false };
     print('220 NovaFTP / ' + arg, 'ok');
-    print('USER: ' + t.stage.user + ' | PROJECT: ' + (t.job.id === 'side-photos' ? 'vacaciones' : t.job.id === 'main-final' ? 'legacy' : 'incremental') + ' | YEAR: 04');
+    print(t.stage.banner || 'USER: ' + t.stage.user);
     print(tr('Acceso anónimo desactivado. USER <nombre>, PASS <clave>, LS, GET <archivo>, BYE.', 'Anonymous access disabled. USER <name>, PASS <password>, LS, GET <file>, BYE.'), 'dim');
     return true;
   }
@@ -226,6 +226,7 @@ function render(body) {
   } else if (kind === 'hash') {
     var word = U.el('input', { class: 'xp-input lab-candidate', placeholder: tr('Palabra candidata', 'Candidate word'), 'aria-label': tr('Palabra candidata', 'Candidate word') }); controls.appendChild(word);
     button(tr('Calcular MD5', 'Calculate MD5'), function () { output.value = Digest.md5(word.value) + '\n' + (Digest.md5(word.value) === stage.hash ? tr('COINCIDE: ', 'MATCH: ') : tr('SIN COINCIDENCIA: ', 'NO MATCH: ')) + word.value; });
+    if (stage.wordlistRoute) button(tr('Abrir diccionario del caso', 'Open case dictionary'), function () { Browser.open(stage.wordlistRoute); });
     var rainbow = State.get().inventory.tools.rainbow || 0, rig = (State.get().upg['ctf-hash'] || 0) >= 3;
     if (rainbow || rig) button(rig ? tr('Ejecutar rig optimizado', 'Run optimized rig') : tr('Consultar tabla arcoíris', 'Query rainbow table') + ' (' + rainbow + ')', function () {
       if (!rig && !State.useTool('rainbow')) return;

@@ -100,21 +100,27 @@ var MALWARE = [
 ];
 
 /* ---------- Misiones (se reclaman en el correo) ---------- */
+/* Missions follow the investigation: each one rewards a way of working a case. */
+function closedCases(s, filter) {
+  var done = s.ctf && s.ctf.completed || {};
+  var jobs = NS.CTF ? NS.CTF.jobs : [];
+  return Object.keys(done).filter(function (key) {
+    var job = jobs.find(function (j) { return j.id === key.split('@')[0]; });
+    return job && (!filter || filter(job, done[key], key));
+  });
+}
 var QUESTS = [
   { id: 'q-first',   title: 'Primer flag',       desc: 'Completa «La página que no existe» en NovaOps.',  check: function (s) { return s.ctf && s.ctf.completed && s.ctf.completed['main-source'] ? 1 : 0; }, target: 1, reward: 3, type: 'coins' },
-  { id: 'q-5nodes',  title: 'Cazador de nodos',  desc: 'Drena 5 nodos en total.',                          check: function (s) { return s.meta.nodesDrained; }, target: 5,  reward: 6,  type: 'coins' },
-  { id: 'q-boss',    title: 'Rey del servidor',  desc: 'Drena el MasterServer de un asalto.',              check: function (s) { return s.meta.bossesDrained; }, target: 1, reward: 10, type: 'coins' },
-  { id: 'q-500',     title: 'Fama incipiente',   desc: 'Alcanza 500 seguidores en MyNova.',                check: function (s) { return s.social.followers; }, target: 500, reward: 3, type: 'coins' },
-  { id: 'q-5k',      title: 'Estrella del foro', desc: 'Alcanza 5.000 seguidores.',                        check: function (s) { return s.social.followers; }, target: 5000, reward: 8, type: 'coins' },
-  { id: 'q-bank10k', title: 'Cuenta saneada',    desc: 'Ten 10.000 $ en el banco.',                        check: function (s) { return s.bank.balance; }, target: 10000, reward: 4, type: 'coins' },
-  { id: 'q-bank100k',title: 'Capitalista',       desc: 'Ten 100.000 $ en el banco.',                       check: function (s) { return s.bank.balance; }, target: 100000, reward: 10, type: 'coins' },
-  { id: 'q-data',    title: 'Traficante',        desc: 'Vende 1 GB de datos en total.',                    check: function (s) { return s.broker.dataSold; }, target: 1024, reward: 5, type: 'coins' },
-  { id: 'q-bots',    title: 'Dueño de botnet',   desc: 'Ten 5 bots minando NovaCoins.',                    check: function (s) { return s.bots.count; }, target: 5, reward: 5, type: 'coins' },
-  { id: 'q-coins',   title: 'Acumulador',        desc: 'Acumula 25 NovaCoins en tu cartera.',              check: function (s) { return s.currencies.novaCoins; }, target: 25, reward: 8, type: 'coins' },
-  { id: 'q-lvl10',   title: 'Veterano',          desc: 'Alcanza el nivel 10 de hacker.',                   check: function (s) { return s.currencies.level; }, target: 10, reward: 8, type: 'coins' },
-  { id: 'q-malware', title: 'Bombero digital',   desc: 'Detén 5 amenazas con NovaShield.',                 check: function (s) { return s.av.malwareStopped; }, target: 5, reward: 4, type: 'coins' }
-  ,{ id: 'q-pinball', title: 'Rey del recreativo', desc: 'Consigue 500 puntos en NovaPinball.',             check: function (s) { return s.games.pinball || 0; }, target: 500, reward: 3, type: 'coins' }
-  ,{ id: 'q-pool',    title: 'Tiburón del billar', desc: 'Gana una partida de NovaPool contra la CPU.',     check: function (s) { return s.games.poolWins || 0; }, target: 1, reward: 4, type: 'coins' }
+  { id: 'q-clean',    title: 'Sin red',              desc: 'Cierra 3 casos sin pedir pistas.',                           check: function (s) { return closedCases(s, function (j, r) { return r.independent; }).length; }, target: 3, reward: 4, type: 'coins' },
+  { id: 'q-sources',  title: 'Fuentes protegidas',   desc: 'Cierra 3 casos principales sin citar a Rita.',               check: function (s) { return closedCases(s, function (j, r) { return j.type === 'main' && j.id !== 'main-final' && !r.witness; }).length; }, target: 3, reward: 5, type: 'coins' },
+  { id: 'q-side',     title: 'Trabajos de barrio',   desc: 'Completa 5 encargos secundarios.',                           check: function (s) { return closedCases(s, function (j) { return j.type === 'side'; }).length; }, target: 5, reward: 6, type: 'coins' },
+  { id: 'q-eras',     title: 'Testigo de las épocas', desc: 'Cierra al menos un caso en cada una de las cuatro épocas.', check: function (s) { var eras = {}; closedCases(s).forEach(function (key) { var j = NS.CTF.jobs.find(function (x) { return x.id === key.split('@')[0]; }); eras[j.era] = 1; }); return Object.keys(eras).length; }, target: 4, reward: 6, type: 'coins' },
+  { id: 'q-rep',      title: 'Nombre en el foro',    desc: 'Alcanza 30 de reputación en NovaOps.',                       check: function (s) { return s.ctf ? s.ctf.reputation : 0; }, target: 30, reward: 5, type: 'coins' },
+  { id: 'q-board',    title: 'Hilo rojo',            desc: 'Une 3 pares de pistas en el tablero de NovaOps.',            check: function (s) { return s.ctf && s.ctf.board && s.ctf.board.links ? s.ctf.board.links.length : 0; }, target: 3, reward: 3, type: 'coins' },
+  { id: 'q-echo',     title: 'Turno de archivo',     desc: 'Resuelve 3 ecos diarios del Archivo ∞.',                     check: function (s) { return closedCases(s, function (j) { return j.repeat === 'daily'; }).length; }, target: 3, reward: 8, type: 'coins' },
+  { id: 'q-campaign', title: 'El último usuario',    desc: 'Completa la campaña RED-NOVA.',                              check: function (s) { return closedCases(s, function (j) { return j.type === 'main'; }).length; }, target: 7, reward: 15, type: 'coins' },
+  { id: 'q-pinball', title: 'Rey del recreativo', desc: 'Consigue 500 puntos en NovaPinball.',             check: function (s) { return s.games.pinball || 0; }, target: 500, reward: 3, type: 'coins' },
+  { id: 'q-pool',    title: 'Tiburón del billar', desc: 'Gana una partida de NovaPool contra la CPU.',     check: function (s) { return s.games.poolWins || 0; }, target: 1, reward: 4, type: 'coins' }
 ];
 
 /* ---------- Logros permanentes (Sala de Trofeos) ---------- */

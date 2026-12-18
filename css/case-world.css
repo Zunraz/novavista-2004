@@ -67,3 +67,38 @@
 .wallpaper-surface.wp-secret-gloss { background: radial-gradient(ellipse at 20% 5%, #ffcfe9, transparent 42%), linear-gradient(136deg, #5f377f, #a64786 48%, #315c99); }
 .wallpaper-surface.wp-secret-plus { background: linear-gradient(135deg, #152e34 0 48%, #31756d 48% 65%, #efbd43 65% 70%, #1d353e 70%); }
 .wallpaper-surface.wp-secret-oracle { background: radial-gradient(ellipse at 65% 64%, #375587, transparent 49%), linear-gradient(150deg, #181124, #373348 74%, #736182); }
+
+/* Sealed cases, paid clues and the daily echo record */
+.ctf-job-card.sealed { opacity: .62; font-style: italic; }
+.ctf-paid-hints { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.ctf-record, .ctf-daily-record { margin: 6px 0; font-size: 11px; opacity: .85; }
+.ctf-daily-ranking { margin: 2px 0 8px 18px; padding: 0; font-size: 11px; }
+.mail-claimed { margin-top: 6px; }
+
+/* NovaOps corkboard */
+.cork-wrap { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
+.cork-resume { padding: 8px 10px; border: 1px solid #c9b27a; border-radius: 4px; background: #fff8e3; color: #3c3116; }
+.cork-resume small { display: block; font-size: 9px; letter-spacing: 1.2px; color: #8a6d2c; }
+.cork-resume b { display: block; margin: 2px 0; }
+.cork-resume p { margin: 2px 0 6px; font-size: 11px; }
+.cork-main { display: flex; gap: 8px; flex: 1; min-height: 320px; }
+.cork-list { width: 180px; flex: none; overflow: auto; }
+.cork-list h3 { margin: 0 0 6px; font-size: 12px; }
+.cork-list p { font-size: 11px; }
+.cork-loose { display: block; width: 100%; margin-bottom: 4px; padding: 4px 6px; text-align: left; border: 1px solid #b9a77d; border-radius: 3px; background: #fffdf6; cursor: pointer; }
+.cork-loose small { display: block; font-size: 10px; color: #6d6450; }
+.cork-area { position: relative; flex: 1; min-height: 320px; overflow: hidden; border: 6px solid #7b5530; border-radius: 4px;
+  background: radial-gradient(circle at 20% 30%, #c79a62 0 1px, transparent 2px) 0 0 / 9px 9px, #b9864d; }
+.cork-area.threading { cursor: crosshair; }
+.cork-threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cork-threads line { stroke: #c4161c; stroke-width: 2.5; }
+.cork-card { position: absolute; width: 150px; min-height: 74px; padding: 14px 7px 6px; background: #fffef4; color: #2a2a2a; box-shadow: 1px 3px 6px #0006; cursor: grab; touch-action: none; font-size: 11px; }
+.cork-card::before { content: ''; position: absolute; top: 3px; left: 69px; width: 10px; height: 10px; border-radius: 50%; background: #d2232a; box-shadow: 0 1px 2px #0008; }
+.cork-card.from { outline: 2px solid #c4161c; }
+.cork-card b { display: block; overflow-wrap: anywhere; }
+.cork-card small { display: block; color: #6b6b6b; font-size: 10px; }
+.cork-card p { margin: 3px 0 0; font-size: 10px; color: #444; overflow-wrap: anywhere; }
+.cork-tools { position: absolute; top: 1px; right: 2px; display: flex; gap: 2px; }
+.cork-tools button { padding: 0 4px; font-size: 10px; border: 1px solid #aaa; background: #fff; cursor: pointer; }
+.cork-empty { position: absolute; inset: 40% 10% auto; text-align: center; color: #fff; text-shadow: 0 1px 2px #000; font-size: 12px; }
+.cork-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }

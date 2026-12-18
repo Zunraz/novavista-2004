@@ -1,8 +1,8 @@
-# NovaVista 2004 — Sistema Operativo Incremental Roguelite
+# NovaVista 2004 — Un sistema operativo para investigar
 
 [Jugar en el navegador](https://zunraz.github.io/novavista-2004/) · [Descargar la versión sin conexión](https://github.com/Zunraz/novavista-2004/releases/latest) · [Historial de versiones](CHANGELOG.md)
 
-Un **sistema operativo completo de los años 2000** totalmente funcional que esconde una aventura incremental de **contratos CTF**. Ventanas arrastrables, barra de tareas, navegador, banco, red social, correo, antivirus, terminal… y una campaña de hacking ficticio que atraviesa cuatro épocas, con encargos secundarios, herramientas mejorables, una Red táctica roguelite opcional y endgame ampliable.
+Un **sistema operativo completo de los años 2000** que esconde una **investigación**. Lees el código fuente de webs, entras en servidores FTP, descifras grabaciones y cruzas documentos de archivo usando las propias aplicaciones del sistema. La campaña atraviesa cuatro épocas, de Classic a Nova, con casos secundarios, un tablero de pistas y un eco diario igual para todos los jugadores. El dinero, la fama y la Red táctica sirven para investigar mejor.
 
 Sin CDN ni dependencias de runtime. La versión web carga el arte a medida que lo necesitas; la versión sin conexión es un solo archivo HTML que funciona con doble clic y sin red. Las cuentas en línea son opcionales y requieren el servidor incluido.
 
@@ -11,7 +11,7 @@ Sin CDN ni dependencias de runtime. La versión web carga el arte a medida que l
 ## ▶ Cómo jugar
 
 1. Entra en **[zunraz.github.io/novavista-2004](https://zunraz.github.io/novavista-2004/)** o descarga `NovaVista-2004-…-offline.html` desde la [última versión](https://github.com/Zunraz/novavista-2004/releases/latest) y ábrelo con doble clic.
-2. Espera el arranque estilo BIOS, ponle nombre a tu hacker y ¡a construir tu imperio digital!
+2. Espera el arranque estilo BIOS y ponle nombre a tu operador.
 3. Abre el **Centro de software** desde Inicio. Instala **NovaMail** gratis para leer tu primer encargo. Los enlaces de la campaña te ofrecen instalar las herramientas gratuitas que necesites. Los juegos y algunas aplicaciones opcionales se compran con efectivo del juego.
 
 El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bandeja**, a la derecha de la barra de tareas, o desde **Panel de control → Sonido → Idioma**. Español e inglés se aplican al instante y la preferencia queda guardada en la cuenta.
@@ -24,14 +24,17 @@ Para pasar tu partida a otro navegador o equipo, usa **Panel de control → Sist
 
 ### Flujo recomendado
 - **Primera sesión**: abre el correo de N0VA_SYS desde la bienvenida o la guía. NovaMail recibe los encargos al desbloquearse y conserva los mensajes de los clientes al cerrarlos. La guía resalta los controles del primer caso y puedes ocultarla cuando quieras.
-- **Sigue la campaña CTF**: abre **NovaOps**, acepta el siguiente caso y resuelve pruebas de inspección HTML, FTP, cifrado, hashes, capas y paquetes. El widget del escritorio siempre señala el objetivo concreto.
-- **Elige tus encargos**: los siete contratos principales conectan Classic, Aero, Metro y Nova; los secundarios tienen lore propio y pagan dinero, XP, fama y reputación sin bloquear la historia.
+- **Sigue la campaña CTF**: abre **NovaOps**, acepta el siguiente caso y resuelve pruebas de inspección HTML, FTP, cifrado, hashes, capas y paquetes. Las respuestas salen de cruzar fuentes del sistema: un banner y una norma de la intranet, un hash y el diccionario de una exposición, un registro y un archivo. Los casos que aún no has alcanzado aparecen sellados.
+- **Pistas**: la ayuda gratuita explica cómo avanzar. Una pista concreta cuesta reputación, dinero (un informante), fama (el foro de MyNova) o un documento interceptado en la Red táctica. Cualquier pista cuesta el sello de investigación independiente.
+- **Tablero**: en NovaOps, fija las pistas descargadas, únelas con hilo y genera un informe. Arriba verás dónde dejaste la investigación.
+- **Decisiones**: citar a Rita ayuda a cerrar un caso, pero ella lo recuerda. El final cambia según cómo hayas investigado: hay un tercer final para quien protege a sus fuentes y resuelve casi todo sin pistas.
+- **Elige tus encargos**: los siete contratos principales conectan Classic, Aero, Metro y Nova. Los secundarios llegan por correo de uno en uno al avanzar. Metro y Nova tienen casos propios de su tiempo: metadatos de fotos, historial de documentos en la nube, asistentes de voz, casas inteligentes y voces clonadas.
 - **Mejora tu equipo**: el Laboratorio acelera fuentes, wordlists, decodificación y hashes; las herramientas consumibles ayudan con tareas concretas sin sustituir el razonamiento.
-- **Alterna actividades**: publica en **MyNova**, usa el banco, vende datos, juega a NovaClick o entra en la **Red táctica**, un roguelite breve de pocos nodos que ya no condiciona la campaña.
+- **Alterna actividades**: publica en **MyNova** para ganar seguidores, juega a NovaClick o entra en la **Red táctica**: un asalto limpio durante un caso intercepta documentos que valen como pista.
 - **Progresión meta**: las **NovaCoins** se gastan en implantes permanentes y permiten acumular legado entre formateos.
 - **Prestige**: en *Panel de control → Sistema* puedes **Formatear C:** para convertir tus NovaCoins históricas en **puntos de legado** (+3 % de ingresos permanentes cada uno). La curva es de largo plazo: 1 punto a 20 NC, 2 a 80 y 5 a 500.
-- **Misiones**: revisa **NovaMail** para reclamar recompensas.
-- **Historia, épocas y final**: cada CTF principal añade evidencia al expediente y nuevos mensajes en **NovaMessenger**. Classic, Aero, Metro y Nova cambian la identidad visual y las aplicaciones. Tras la decisión final se abre el **Archivo ∞**, preparado para contratos diarios y futuros CTF.
+- **Misiones**: NovaMail propone formas de investigar (casos sin pistas, fuentes protegidas, hilos en el tablero, ecos diarios) y guarda las recompensas reclamables.
+- **Historia, épocas y final**: cada CTF principal añade evidencia al expediente y nuevos mensajes en **NovaMessenger**. Classic, Aero, Metro y Nova cambian la identidad visual y las aplicaciones. Tras la decisión final se abre el **Archivo ∞**: cada día genera un eco nuevo, igual para todos, con récord personal, racha y clasificación en línea.
 - **Actualizaciones**. MontaPC incorpora los componentes al llegar a su época. Cerrar el capítulo financia la próxima licencia, que también puedes pagar si reúnes los requisitos del panel. Para salir de Aero y Metro, monta primero en **Panel de control → Sistema** el componente que pide tu época actual. Las piezas instaladas modifican la energía, el disco o la velocidad de NovaNet.
 - **Bruma FX**. Examina la tarjeta gráfica en 3D en MontaPC. Cuando la montes en el taller, abre **Panel de control → Apariencia** para previsualizar **Marea de fósforo** o activarlo tras dos minutos de inactividad. El modo automático usa WebGPU cuando está disponible y recurre a Canvas 2D en los demás equipos.
 - **Circuito Nova**. Instala gratis la demo de carreras desde MontaPC o el Centro de software. Mantén ↑ o **Acelerar** y cambia de carril para adelantar. El equipo base muestra 4 FPS y un rival. Monta piezas para aumentar los FPS y la resolución, añadir decoración y rivales o cargar antes las zonas de la ciudad. Los controles usan el mismo ritmo de actualización con cualquier equipo.
@@ -45,7 +48,7 @@ Para pasar tu partida a otro navegador o equipo, usa **Panel de control → Sist
 | Mis Archivos | Almacén de datos (con límite de disco), venta de datos e inventario de herramientas |
 | NovaOps | **Núcleo del juego**: campaña y contratos CTF secundarios, expediente RED-NOVA, herramientas, reputación y endgame |
 | NovaLab | Mesa de análisis de adjuntos: César, MD5 real, Base64/ROT13, reconstrucción de tráfico y lectura de archivos recuperados |
-| Red táctica | Roguelite secundario de pocos nodos: ICE con intenciones anunciadas, protocolos, botín e implantes |
+| Red táctica | Asaltos breves de pocos nodos. Durante un caso, un asalto limpio intercepta documentos que sirven como pista |
 | NovaShield | Antivirus/cortafuegos: bloquea amenazas y gestiona la cuarentena |
 | NovaMail | Misiones (con badge de reclamables en el escritorio) y notificaciones |
 | Símbolo del sistema | Consola con comandos de época (prueba `explorer`, `manual`, `hack`, `gato`…) |

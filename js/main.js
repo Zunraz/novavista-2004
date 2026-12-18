@@ -35,6 +35,7 @@ import './apps/browser.js';
 import './apps/av.js';
 import './apps/ctf.js';
 import './apps/investigation.js';
+import './apps/corkboard.js';
 import './apps/case-world.js';
 import './apps/dossiers.js';
 import './apps/aero-card.js';

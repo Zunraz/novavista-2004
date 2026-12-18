@@ -102,7 +102,8 @@ function open(id, ready) {
   var availableHeight = layer().clientHeight || window.innerHeight - 48;
   var w = Math.min(def.w || 480, Math.max(1, availableWidth - 16));
   var h = Math.min(def.h || 360, Math.max(1, availableHeight - 16));
-  var x = def.x !== undefined ? def.x : 40 + (cascade % 8) * 26;
+  /* Start right of the desktop icon column so new windows do not cover it. */
+  var x = def.x !== undefined ? def.x : 104 + (cascade % 8) * 26;
   var y = def.y !== undefined ? def.y : 20 + (cascade % 8) * 22;
   cascade++;
   dom.style.width = w + 'px';

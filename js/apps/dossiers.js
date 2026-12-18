@@ -195,6 +195,66 @@ var dossiers = {
       file('Sellos', 'sello-15.txt', 'SELLO-15 · borrado de originales no catalogados.'),
       file('Guardia', 'inventario.txt', 'Faltan dos etiquetas de turno detrás del monitor.')
     ]
+  },
+  'exif': {
+    label: 'Copia de seguridad del móvil de Lucía', node: 'METRO-09.18', desk: 'carrete',
+    objective: 'Ya sabes cuándo se tomó la foto. Localiza en el carrete de Lucía el archivo original y entrega su nombre, para que el muro enlace la fuente.',
+    hint: 'Cruza la hora de los metadatos con el carrete de la cámara. El álbum público solo muestra lo que Lucía publicó.',
+    answer: ['IMG_0618.JPG', 'IMG_0618'], required: ['carrete.txt', 'album-2009.txt'],
+    files: [
+      file('Cámara', 'carrete.txt', 'NovaPhone 2 · 18/06/2009\nIMG_0617.JPG · 21:01 · vertical\nIMG_0618.JPG · 21:04 · horizontal\nIMG_0619.JPG · 21:09 · horizontal · desenfocada'),
+      file('Álbumes', 'album-2009.txt', 'Álbum «Último verano del ciber» · publicado por lucia_foto el 19/06/2009\nIMG_0618 · «El muelle siete antes del cierre»\nIMG_0619 · «Otra vez, sin pulso»'),
+      file('Álbumes', 'album-2011.txt', 'Álbum «Mudanza» · 2011 · ninguna foto del puerto.'),
+      file('Ajustes', 'nube.txt', 'Copia automática activada. Las fotos conservan sus metadatos al sincronizar.')
+    ]
+  },
+  'versiones': {
+    label: 'Carpeta compartida de la comunidad', node: 'METRO-14.08', desk: 'secretaria',
+    objective: 'Determina qué versión del acta firmaron los vecinos al terminar la junta. Entrega su número de versión (por ejemplo, V3).',
+    hint: 'La junta terminó antes de medianoche. Solo una versión anterior al cierre lleva firmas.',
+    answer: ['V6', 'VERSION 6', 'VERSIÓN 6'], required: ['asistencia.txt', 'versiones.txt'],
+    files: [
+      file('Junta', 'asistencia.txt', 'Junta ordinaria · 20:30 a 21:30 · 14 asistentes · las firmas se recogen al cerrar la sesión.'),
+      file('Documentos', 'versiones.txt', 'v5 · 21:12 · borrador sin firmas\nv6 · 21:28 · resultado «rechazada» · 14 firmas\nv7 · 02:14 · resultado «aprobada» · sin firmas'),
+      file('Documentos', 'plantilla.txt', 'Plantilla de acta. No modificar los campos de firma.'),
+      file('Avisos', 'ascensor.txt', 'El ascensor estará en revisión el jueves por la mañana.')
+    ]
+  },
+  'oraculo': {
+    label: 'Registro doméstico de Marta', node: 'NOVA-22.14', desk: 'hogar',
+    objective: 'La orden salió del televisor. Identifica qué anuncio emitía la frase en ese momento y entrega su código de emisión.',
+    hint: 'Cruza la hora y el canal del registro de casa con la parrilla de anuncios.',
+    answer: 'SPOT-22', required: ['registro-casa.txt', 'parrilla.txt'],
+    files: [
+      file('Casa', 'registro-casa.txt', '22:13 · televisor encendido · canal 4\n22:14:07 · orden «transfiere» recibida por el altavoz del salón\n22:14:09 · confirmación automática'),
+      file('Televisión', 'parrilla.txt', 'Canal 2 · 22:14 · SPOT-19 · NovaBank «Ahorra con Oráculo»\nCanal 4 · 22:14 · SPOT-22 · NovaBank «Oráculo, transfiere…»\nCanal 4 · 22:30 · SPOT-31 · Refrescos'),
+      file('Televisión', 'quejas.txt', 'Tres vecinos denuncian compras por voz durante anuncios de la semana pasada.'),
+      file('Banco', 'extracto.txt', '22:14 · transferencia de 900 NC · destino: cuenta promocional.')
+    ]
+  },
+  'cerradura': {
+    label: 'Panel de la casa del 3B', node: 'NOVA-03.17', desk: 'integraciones',
+    objective: 'La rutina abre la puerta a las 03:17. Averigua qué integración la instaló y entrega su identificador.',
+    hint: 'La rutina dice quién la creó. Comprueba en la lista qué integración tiene permiso sobre la cerradura.',
+    answer: 'INT-4', required: ['rutinas.txt', 'integraciones.txt'],
+    files: [
+      file('Rutinas', 'rutinas.txt', 'ABRIR SI 03:17 · creada el 2 de noviembre por la integración «Ahorro nocturno»\nAPAGAR LUCES 00:30 · creada por el usuario'),
+      file('Rutinas', 'integraciones.txt', 'INT-2 · Termostato oficial · permisos: calefacción\nINT-4 · Ahorro nocturno (tercero) · permisos: luces, cerradura\nINT-7 · Cámara del rellano · retirada'),
+      file('Facturas', 'luz.txt', 'Consumo nocturno: 3 % menos que el mes anterior.'),
+      file('Soporte', 'garantia.txt', 'El fabricante no da soporte a integraciones de terceros.')
+    ]
+  },
+  'clonacion': {
+    label: 'Archivo de prensa de la concejalía', node: 'NOVA-03.09', desk: 'comunicacion',
+    objective: 'La voz se generó con NovaVoice 3. Encuentra la grabación auténtica que se usó para clonarla y entrega su referencia.',
+    hint: 'El análisis explica qué rasgo técnico hereda un clon de su grabación de origen. Búscalo en el archivo.',
+    answer: 'CLIP-09', required: ['analisis.txt', 'archivo.txt'],
+    files: [
+      file('Análisis', 'analisis.txt', 'NovaVoice 3 conserva la frecuencia de muestreo de la grabación de origen. El vídeo viral suena a 22.050 Hz.'),
+      file('Prensa', 'archivo.txt', 'CLIP-03 · pleno del 3 de marzo · 48.000 Hz · original\nCLIP-09 · entrevista de radio del 9 de marzo · 22.050 Hz · original\nCLIP-12 · montaje para redes · 44.100 Hz'),
+      file('Agenda', 'agenda-vega.txt', 'Vega no tiene actos públicos previstos para el anuncio del puerto.'),
+      file('Prensa', 'acreditaciones.txt', 'Renovar las acreditaciones de los fotógrafos antes de abril.')
+    ]
   }
 };
 
@@ -204,7 +264,8 @@ var caseDossiers = {
   'main-fingerprint': 'lotes', 'main-stack': 'cristal', 'main-packets': 'voces',
   'main-final': 'copias', 'side-guestbook': 'banda', 'side-photos': 'fotos',
   'side-radio': 'radio-extra', 'side-hash': 'museo', 'side-archive': 'estudiantes',
-  'end-daily': 'eco'
+  'end-daily': 'eco', 'side-exif': 'exif', 'side-versions': 'versiones',
+  'side-assistant': 'oraculo', 'side-home': 'cerradura', 'side-deepfake': 'clonacion'
 };
 var selected = { key: '', folder: null, file: null };
 function directory(id) { return 'nova://registro/' + id; }
@@ -234,6 +295,22 @@ Object.keys(witnesses).forEach(function (id) {
   if (id === 'cristal') account += '\n' + item.files.find(function (entry) { return entry.name === 'estreno.txt'; }).text;
   item.files.push(file('Testimonios', 'rita.txt', account + '\n\nPuedes citarme en lugar del documento «' + item.required[0] + '». Mi nombre quedará en el informe.'));
 });
+/* Rita remembers being named. After two signed reports she stops helping in the
+   later eras; if she was always protected, she adds a note to the last archive. */
+function ritaCitations() {
+  var done = State.get().ctf.completed || {};
+  return Object.keys(done).filter(function (key) {
+    var job = CTF.jobs.find(function (j) { return j.id === key; });
+    return job && job.type === 'main' && done[key].witness;
+  }).length;
+}
+function ritaGone(id) { return (id === 'voces' || id === 'copias') && ritaCitations() >= 2; }
+function documentText(id, entry) {
+  if (entry.name !== 'rita.txt') return entry.text;
+  if (ritaGone(id)) return 'Rita · Mensaje automático: «Mi nombre ya sale en demasiados informes. A partir de aquí, busca los papeles tú solo».';
+  if (id === 'copias' && ritaCitations() === 0) return entry.text + '\n\nPosdata: nunca me nombraste. Te debo una: el acuerdo que buscas se firmó después del formateo y lleva el número siete.';
+  return entry.text;
+}
 function markKey(active, id) { return active.key + ':' + id; }
 function attachments(active, id) {
   return active.dossierEvidence && active.dossierEvidence[id] || [];
@@ -242,7 +319,7 @@ function hasEvidence(active, id) {
   var found = attachments(active, id);
   var required = subject(id).required;
   return found.length === required.length && required.every(function (name, index) {
-    return found.includes(name) || (index === 0 && witnesses[id] && found.includes('rita.txt'));
+    return found.includes(name) || (index === 0 && witnesses[id] && !ritaGone(id) && found.includes('rita.txt'));
   });
 }
 function limit(id) { return subject(id).required.length; }
@@ -300,7 +377,7 @@ function preview(host, route, target) {
   });
   var open = item.files.find(function (entry) { return entry.name === selected.file; });
   if (open) {
-    viewer.appendChild(U.el('pre', { text: open.text, 'data-original-text': '' }));
+    viewer.appendChild(U.el('pre', { text: documentText(route.id, open), 'data-original-text': '' }));
     var attached = attachments(target.active, route.id).indexOf(open.name) !== -1;
     var add = U.el('button', { type: 'button', class: 'xp-btn dossier-attach', text: attached ? tr('Retirar del expediente', 'Remove from case') : tr('Adjuntar al expediente', 'Attach to case') });
     add.classList.toggle('dossier-detach', attached);
@@ -319,7 +396,7 @@ function preview(host, route, target) {
         if (found.length >= limit(route.id)) return;
         current.active.dossierEvidence[route.id] = found.concat(open.name);
         Investigation.store({
-          id: 'dossier:' + key + ':' + open.name, title: open.name, text: open.text, at: Date.now(),
+          id: 'dossier:' + key + ':' + open.name, title: open.name, text: documentText(route.id, open), at: Date.now(),
           ctf: { jobId: current.job.id, stage: current.active.stage, kind: 'reference', revision: current.active.revision }
         });
       }
@@ -342,6 +419,6 @@ function wire(root, url) {
   var target = access(route);
   if (target) preview(host, route, target);
 }
-NS.Dossiers = { page: page, wire: wire, stageFor: stageFor, hasEvidence: hasEvidence, limit: limit };
+NS.Dossiers = { page: page, wire: wire, stageFor: stageFor, hasEvidence: hasEvidence, limit: limit, ritaCitations: ritaCitations, ritaGone: ritaGone };
 
 export const Dossiers = NS.Dossiers;

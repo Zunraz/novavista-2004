@@ -199,8 +199,9 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     await focus('files'); await page.click('.case-file:last-child'); await page.fill('.lab-candidate','memory'); await page.click('.lab-controls button');
     ok((await page.inputValue('.lab-output')).includes('cd69b4957f06cd818d7bf3d61980e291'),'the recovered final archive can be analyzed independently');
     await send('memory'); await download(); await page.click('.lab-controls button:first-child');
-    ok(await page.inputValue('.lab-output') === 'WE-ARE-NOVA','the final memory package decodes correctly');
-    await send('WE-ARE-NOVA');
+    await page.locator('.lab-controls button').nth(2).click();
+    ok(await page.inputValue('.lab-output') === 'WE-REMEMBER-YOU','the final memory package has its own answer');
+    await send('WE-REMEMBER-YOU');
     await dossier('PACTO-07', [['Política','politica.txt'],['Actas','pacto-07.txt']]);
     await focus('net'); await page.click('.ctf-ending-card:first-child'); await page.evaluate(() => NovaOS.UI.closeModals());
     ok(await page.evaluate(() => NovaOS.CTF.mainProgress() === 7 && NovaOS.State.get().ctf.ending === 'free'),'the entire campaign remains completable across the new application flow');
@@ -258,22 +259,35 @@ function ok(condition, text) { assert.ok(condition,text); checks++; console.log(
     await start('end-daily');
     const daily = await page.evaluate(() => {
       const active = NovaOS.State.get().ctf.active;
-      return { kind: NovaOS.CTF.activeDefinition(active).stages[0].kind, key: active.key };
+      const stages = NovaOS.CTF.activeDefinition(active).stages;
+      return { key: active.key, tape: stages[0], radio: stages[1] };
     });
+    await focus('net'); await page.click('.case-support-link'); await page.waitForSelector('.world-page');
+    ok((await page.locator('.world-page').innerText()).includes(daily.radio.shift + ' posiciones'),'the shift log publishes what the echo needs');
     await download();
-    let dailyAnswer = 'NOVA-ARCHIVE';
-    if (daily.kind === 'hash') {
-      dailyAnswer = 'nova2026';
-      await page.fill('.lab-candidate',dailyAnswer);
-    } else if (daily.kind === 'caesar') {
-      dailyAnswer = 'RESTORE THE ECHO';
-      await page.fill('.lab-shift','3');
-    }
-    await page.click('.lab-controls button:first-of-type');
-    ok((await page.inputValue('.lab-output')).includes(dailyAnswer),'today’s rotating Archive case is analyzable');
-    await send(dailyAnswer);
+    const opButton = { base64: 'Base64 → texto', hex: 'Hex → texto', reverse: 'Invertir', rot13: 'ROT13' };
+    for (const op of daily.tape.recipe) await page.getByRole('button', { name: opButton[op], exact: true }).click();
+    ok(await page.inputValue('.lab-output') === daily.tape.answer,'today’s generated tape decodes with the recipe from the log');
+    await send(daily.tape.answer);
+    await download(); await page.fill('.lab-shift', String(daily.radio.shift)); await page.click('.lab-controls button');
+    ok(await page.inputValue('.lab-output') === daily.radio.answer,'today’s generated radio message decodes with the logged shift');
+    await send(daily.radio.answer);
     await dossier('SELLO-09', [['Turnos','turno.txt'],['Sellos','sello-09.txt']]);
     ok(await page.evaluate(key => !!NovaOS.State.get().ctf.completed[key], daily.key),'the completed echo credits the acceptance date');
+    ok(await page.evaluate(() => NovaOS.State.get().ctf.daily.streak === 1 && !!NovaOS.State.get().ctf.daily.best),'the echo keeps a personal record and streak');
+    await start('side-exif'); await navigate('nova://case/side-exif/0');
+    await page.click('.case-side-exif section',{button:'right'}); await page.click('.ctx-menu button:first-child');
+    ok((await page.locator('.web-devtools').innerText()).includes('DateTimeOriginal=2009:06:18'),'the Metro photo case hides its date in the image metadata');
+    await send('2009-06-18');
+    await dossier('IMG_0618.JPG', [['Cámara','carrete.txt'],['Álbumes','album-2009.txt']]);
+    ok(await page.evaluate(() => NovaOS.CTF.isCompleted('side-exif')),'a new Metro case can be finished');
+    await focus('net'); await page.getByRole('button', { name: 'Tablero', exact: true }).click();
+    await page.locator('.cork-loose').first().click(); await page.locator('.cork-loose').first().click();
+    await page.locator('.cork-tie').nth(0).click(); await page.locator('.cork-tie').nth(1).click();
+    ok(await page.evaluate(() => NovaOS.State.get().ctf.board.links.length === 1),'two pinned clues can be tied with thread');
+    await page.waitForFunction(() => document.querySelectorAll('.cork-threads line').length === 1);
+    await page.click('.cork-report');
+    ok(await page.evaluate(() => NovaOS.State.get().docs.some(d => d.id === 'board-report' && d.text.includes('CONEXIONES'))),'the board files a report in My Files');
     const themed = [];
     for (let era=0;era<4;era++) {
       await page.evaluate(e => {NovaOS.State.get().meta.era=e;NovaOS.Desktop.refresh();},era);

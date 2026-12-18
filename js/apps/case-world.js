@@ -21,6 +21,11 @@ var letters = {
   'side-radio': ['Hace un mes despedimos a un técnico y ayer volvió a sonar su sintonía a mitad de mi programa. Antes de acusar a nadie quiero saber qué identificación se coló en antena.', 'We let a technician go last month. Yesterday I heard his theme halfway through my show. Before I accuse anyone, I need to know what station identification aired.'],
   'side-hash': ['Mañana abrimos la exposición de contraseñas imposibles de defender. La ironía es que nadie recuerda la del quiosco de la entrada. Te paso el registro que dejó la persona que montó la exposición.', 'Our exhibition of terrible passwords opens tomorrow. Naturally, nobody remembers the entrance kiosk password. Here is the log left by the person who built it.'],
   'side-archive': ['Encontré una cinta sin caja, detrás de la última balda. No es material de NovaCorp. Si el grupo que la grabó dejó firma, quiero catalogarla con su nombre.', 'I found an uncased tape behind the last shelf. It is not from NovaCorp. If its creators signed it, I want to put their name on the catalog entry.'],
+  'side-exif': ['Esa foto del muelle es mía. La hice la última semana del ciber y ahora la publican como si fuera de anoche. No quiero que me crean, quiero que se pueda comprobar.', 'That pier photo is mine. I took it during the café’s last week and now it is shared as if it were from last night. I do not want to be believed; I want it to be verifiable.'],
+  'side-versions': ['Votamos que no se vendía la azotea. Esta mañana el acta compartida dice lo contrario y nadie admite haberla tocado. El documento guarda su historial, pero ninguno de nosotros sabe leerlo.', 'We voted not to sell the roof. This morning the shared minutes say the opposite and nobody admits touching them. The document keeps a history, but none of us can read it.'],
+  'side-assistant': ['Mi asistente dice que le pedí una transferencia anoche. Yo estaba viendo la tele en el sofá y no le dije nada. Si se lo ha inventado, quiero saber por qué.', 'My assistant says I asked for a transfer last night. I was watching TV on the sofa and said nothing to it. If it made it up, I want to know why.'],
+  'side-home': ['Cada noche, a las 03:17, oigo el cerrojo de mi puerta. El fabricante dice que es imposible. Te paso el registro de la cerradura tal como lo exporta la aplicación.', 'Every night at 03:17 I hear my door bolt. The maker says it is impossible. Here is the lock log exactly as the app exports it.'],
+  'side-deepfake': ['Ese vídeo de la concejala Vega está en todas partes. Su equipo jura que no lo grabó y nosotros no publicamos nada sin pruebas. Necesitamos saber de dónde salió esa voz.', 'That video of councillor Vega is everywhere. Her team swears she never recorded it and we publish nothing without proof. We need to know where that voice came from.'],
   'end-daily': ['He dejado un eco en el archivo para los turnos tranquilos. Cada día probamos un soporte distinto. Abre el adjunto y registra lo que quede en él.', 'I left an echo in the archive for quiet shifts. We check a different medium each day. Open the attachment and record what remains.']
 };
 function seen() {
@@ -84,6 +89,42 @@ var catalog = [
   { code: 'MOLDE-41', series: 'BRUMA', revision: '3', batch: 'NORTE' }
 ];
 function renderPage(url) {
+  var era = State.get().meta.era;
+  if (url === 'nova://intranet/normas-de-acceso') {
+    return '<article class="web-page world-page"><h2>NovaCorp · ' + tr('Normas de acceso (rev. 2004)', 'Access rules (rev. 2004)') + '</h2><ol>'
+      + '<li>' + tr('Las cuentas personales eligen su clave al darse de alta. Mínimo seis caracteres.', 'Personal accounts choose their password on sign-up. Six characters minimum.') + '</li>'
+      + '<li>' + tr('Las cuentas de invitado caducan a las 24 horas.', 'Guest accounts expire after 24 hours.') + '</li>'
+      + '<li>' + tr('Las cuentas de respaldo usan como clave el nombre del proyecto en minúsculas seguido de las dos últimas cifras de su año de alta, sin espacios. Ejemplo: el proyecto Demo dado de alta en 2003 usa demo03.', 'Backup accounts use the project name in lowercase followed by the last two digits of their sign-up year, with no spaces. Example: project Demo, signed up in 2003, uses demo03.') + '</li>'
+      + '<li>' + tr('Nunca anotes la clave en el banner del servidor.', 'Never write the password in the server banner.') + '</li></ol>'
+      + '<p><small>' + tr('Revisado por A.R. «La norma 4 se cumple. La 3, por desgracia, también».', 'Reviewed by A.R. “Rule 4 is followed. Rule 3, sadly, too.”') + '</small></p></article>';
+  }
+  if (url === 'nova://archivo/eco-de-hoy') {
+    var active = State.get().ctf.active;
+    var echo = active && active.jobId === 'end-daily' && active.daily != null ? CTF.dailyCase(active.daily) : null;
+    if (!echo) return '<article class="web-page world-page"><h2>Archivo ∞</h2><p>' + tr('El parte del turno solo se abre con un eco en curso.', 'The shift log only opens while an echo is in progress.') + '</p></article>';
+    var names = { base64: 'Base64', hex: tr('hexadecimal', 'hexadecimal'), reverse: tr('texto invertido', 'reversed text'), rot13: 'ROT13' };
+    return '<article class="web-page world-page"><h2>Archivo ∞ · ' + tr('Parte del turno', 'Shift log') + '</h2><dl>'
+      + '<dt>' + tr('Cinta', 'Tape') + '</dt><dd>' + tr('Al archivarla se aplicó primero ', 'On filing it was first turned into ') + names[echo.inner] + tr(' y después se guardó en ', ' and then stored as ') + names[echo.outer] + '.</dd>'
+      + '<dt>Radio</dt><dd>' + tr('Emisión de control desplazada ', 'Control broadcast shifted ') + echo.shift + tr(' posiciones.', ' positions.') + '</dd>'
+      + '<dt>' + tr('Guardia', 'Guard') + '</dt><dd>' + tr('Sin incidencias. Café frío a las 03:17.', 'No incidents. Cold coffee at 03:17.') + '</dd></dl></article>';
+  }
+  if (url === 'nova://museo/exposicion' && era >= 1) {
+    return '<article class="web-page world-page"><h2>Museo Aero · «Password: la exposición»</h2>'
+      + '<p>' + tr('Un recorrido por las contraseñas que nadie debería usar.', 'A tour of the passwords nobody should use.') + '</p><dl>'
+      + '<dt>' + tr('Sala 1 · Números', 'Room 1 · Numbers') + '</dt><dd>123456 · 111111 · 2004</dd>'
+      + '<dt>' + tr('Sala 2 · Palabras', 'Room 2 · Words') + '</dt><dd>password · letmein · monkey · dragon</dd>'
+      + '<dt>' + tr('Sala 3 · Teclados', 'Room 3 · Keyboards') + '</dt><dd>qwerty · asdfgh · zxcvbn</dd></dl>'
+      + '<p>' + tr('Nota del montador: el quiosco de la entrada usa la palabra de la sala 2 que da nombre a la exposición.', 'Installer’s note: the entrance kiosk uses the room 2 word that names the exhibition.') + '</p></article>';
+  }
+  if (url === 'nova://espejo/inventario' && era >= 3) {
+    return '<article class="web-page world-page"><h2>Nova Recovery · ' + tr('Inventario del espejo', 'Mirror inventory') + '</h2><dl>'
+      + '<dt>/mirror</dt><dd>' + tr('Punto de montaje.', 'Mount point.') + '</dd>'
+      + '<dt>/legacy</dt><dd>' + tr('Puntos que sobreviven al formateo.', 'Points that survive formatting.') + '</dd>'
+      + '<dt>/memory</dt><dd>' + tr('Lo que cada copia conserva de sí misma.', 'What each copy keeps of itself.') + '</dd>'
+      + '<dt>/operator</dt><dd>' + tr('Perfil activo.', 'Active profile.') + '</dd>'
+      + '<dt>/incremental</dt><dd>' + tr('Respaldo del proyecto.', 'Project backup.') + '</dd></dl>'
+      + '<p>' + tr('Nota de NULL: «Cerré el paquete con el nombre de la carpeta donde guardamos lo que conservamos de nosotros».', 'NULL’s note: “I locked the package with the name of the folder where we keep what we keep of ourselves.”') + '</p></article>';
+  }
   if (url === 'nova://metro/partes-de-red' && State.get().meta.era >= 2) {
     return '<article class="web-page world-page"><h2>' + tr('Metro · Parte de mantenimiento', 'Metro · Maintenance log') + '</h2><dl>'
       + '<dt>03:12 · 4444</dt><dd>Radio Libre · ' + tr('Ensayo programado.', 'Scheduled test.') + '</dd>'

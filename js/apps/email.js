@@ -60,11 +60,13 @@ function render(body) {
 
   var box = Util.el('div', { class: 'panel' });
   box.appendChild(Util.el('div', { class: 'panel-title', text: 'Misiones' }));
+  var claimedCount = 0;
   Catalog.QUESTS.forEach(function (q) {
     var st = S.quests[q.id] || {};
     var prog = questProgress(S, q);
     var done = prog >= q.target;
     var claimed = !!st.claimed;
+    if (claimed) { claimedCount++; return; }
     var r = Util.el('div', { class: 'mail-row' + (done && !claimed ? ' mail-done' : '') });
     r.appendChild(Util.svgIcon(done ? 'ic-star' : 'ic-mail'));
     var info = Util.el('div', { style: { flex: '1' } });
@@ -78,6 +80,7 @@ function render(body) {
     info.appendChild(Util.el('div', { class: 'cfg-sub', text: Util.fmtInt(prog) + ' / ' + Util.fmtInt(q.target) + ' — Recompensa: ' + q.reward + ' NovaCoins' }));
     r.appendChild(info);
     var pinned = S.objectives && S.objectives.pinned && S.objectives.pinned.kind === 'quest' && S.objectives.pinned.id === q.id;
+    if (!done) {
     var pin = Util.el('button', { class: 'xp-btn small pin-btn' + (pinned ? ' on' : ''), text: pinned ? '📌 Anclada' : '📌 Anclar', title: 'Mostrar esta misión en el escritorio' });
     pin.addEventListener('click', function () {
       if (pinned) State.unpinObjective(); else State.pinObjective('quest', q.id);
@@ -85,6 +88,7 @@ function render(body) {
       State.saveNow(); WM.rerender('email');
     });
     r.appendChild(pin);
+    }
     if (done && !claimed) {
       var btn = Util.el('button', { class: 'xp-btn small primary', text: 'Reclamar' });
       btn.addEventListener('click', function () {
@@ -101,6 +105,7 @@ function render(body) {
     }
     box.appendChild(r);
   });
+  if (claimedCount) box.appendChild(Util.el('div', { class: 'cfg-sub mail-claimed', text: 'Misiones reclamadas: ' + claimedCount + ' de ' + Catalog.QUESTS.length }));
   body.appendChild(box);
 
   var box2 = Util.el('div', { class: 'panel' });

@@ -42,7 +42,7 @@ function fresh() {
     inventory: { tools: {} },
     av: { level: 0, firewall: 0, malwareStopped: 0, lastScanAt: 0 },
     run: null,
-    ctf: { completed: {}, active: null, reputation: 0, ending: null, evidence: [] },
+    ctf: { completed: {}, active: null, reputation: 0, ending: null, evidence: [], intercepted: 0, board: { pins: {}, links: [] } },
     quests: {},
     achievements: {},
     lore: { read: {} },

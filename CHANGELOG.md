@@ -4,6 +4,15 @@ Las versiones publicadas y sus notas están en [GitHub Releases](https://github.
 
 ## Sin publicar
 
+- Cinco casos nuevos para Metro y Nova: la foto que no era de ayer, el acta que cambió sola, el asistente que mentía, la puerta que abría sola y una voz que nunca habló.
+- Los casos que aún no has alcanzado aparecen sellados, sin título. Los encargos secundarios llegan por correo de uno en uno.
+- Los puzles dependen menos del enunciado: la clave del FTP sale de una norma de la intranet, y los hashes del museo y del espejo se rompen con palabras que hay que encontrar en NovaNet. El último caso tiene su propia respuesta.
+- Nuevo **Tablero** en NovaOps: fija pistas, únelas con hilo, genera un informe y consulta dónde dejaste el caso.
+- Las pistas se pueden pagar con reputación, dinero, fama en el foro o documentos interceptados en la Red táctica.
+- Rita recuerda si la citas: tras dos informes con su nombre deja de colaborar. Si siempre la proteges, te ayuda en el último archivo. Hay un tercer final para quien protege a sus fuentes y resuelve casi todo sin pistas.
+- El Archivo ∞ genera cada día un eco nuevo, igual para todos, con récord personal, racha y clasificación en línea.
+- Las misiones de NovaMail premian formas de investigar en lugar de asaltos, banco o bots. Solo las misiones pendientes se pueden anclar.
+- Las ventanas nuevas se abren a la derecha de los iconos del escritorio.
 - Tu código de guardado exportado y la copia en la nube se pueden importar en otro navegador o equipo. Al importar un código compartido, el juego neutraliza cualquier HTML que contenga.
 - La versión web carga los fondos y los modelos 3D cuando los necesitas: la primera descarga pasa de 7 MB a 2,6 MB. Cada Release incluye un HTML para jugar sin conexión con doble clic.
 - Si el navegador no puede reproducir la música, el escritorio arranca igualmente.

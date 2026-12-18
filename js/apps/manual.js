@@ -63,15 +63,18 @@ function render(body) {
   html += p('<b>Banco:</b> intereses compuestos sobre el saldo. Guarda dinero y sube <i>Mejora de intereses</i> (+0,04 %/s por nivel) y <i>Certificado de depósito</i>.');
   html += p('<b>MyNova:</b> seguidores = publicidad. La <i>Chapa verificada</i> añade crecimiento orgánico (seguidores por segundo).');
   html += p('<b>Investigaciones:</b> la actividad principal. La campaña paga dinero, XP, fama, NovaCoins y reputación; los encargos secundarios sirven para practicar y financiar mejoras sin bloquear la historia.');
-  html += p('<b>Red táctica:</b> una actividad roguelite opcional. Drena sus pocos nodos, cobra al desconectar y vende los datos cuando quieras variar.');
+  html += p('<b>Red táctica:</b> asaltos breves de pocos nodos. Si terminas uno limpio mientras tienes un caso abierto, interceptas un documento que vale como pista sin perder reputación.');
   html += p('<b>NovaClick:</b> en el navegador. Haz clic para ganar impresiones y cámbialas por dinero (autoclic y CPM mejorables).');
   html += p('<b>Botnet:</b> compra bots en el banco (pestaña Minería) para minar NovaCoins pasivamente.');
   html += p('<b>Mercado:</b> compra NovaCoins barato y véndelas caras. El precio fluctúa entre 6 $ y 60 $.');
-  html += tip('El siguiente contrato principal siempre aparece en el widget del escritorio. Los secundarios nunca bloquean la historia: hazlos cuando quieras practicar o necesites recursos.');
+  html += p('<b>Para qué sirve el dinero:</b> además del hardware y las herramientas del Laboratorio, puedes pagar a un informante para ver una pista. La fama de MyNova también compra pistas en el foro.');
+  html += tip('El siguiente contrato principal siempre aparece en el widget del escritorio. Los secundarios llegan por correo al avanzar y nunca bloquean la historia.');
 
   html += h2('4 · Investigar en NovaOps');
   html += p('<b>NovaOps</b> separa la campaña principal, los encargos secundarios con lore propio y el <b>Archivo ∞</b> de endgame. Antes de aceptar una tarjeta puedes leer cliente, contexto, objetivo exacto, dificultad y recompensa.');
   html += p('Los retos introducen una idea cada vez: <b>inspeccionar HTML</b> local, auditar credenciales FTP débiles, descifrar César, reconocer hashes de diccionario, desmontar capas de codificación y reconstruir paquetes. Todo ocurre dentro de la ficción local del juego; no se ataca ningún servicio real.');
+  html += p('<b>Tablero:</b> fija las pistas descargadas, únelas con hilo y genera un informe. Arriba verás en qué caso y etapa lo dejaste.');
+  html += p('<b>Fuentes:</b> citar a Rita en un informe sustituye a un documento, pero ella lo recuerda. Tras dos informes con su nombre deja de ayudarte. Proteger a tus fuentes y resolver sin pistas abre un final distinto.');
   html += p('Abre <b>Cómo avanzar</b> para orientarte gratis. Tras dos fallos se abre automáticamente. Si necesitas otra pista, verás su coste antes de pedirla. Puedes releerla gratis durante esa etapa.');
   html += tip('Cierra NovaOps para continuar luego con tu borrador. Abandonar el encargo reinicia sus etapas.');
   html += p('En <b>Laboratorio</b> puedes mejorar el mapeador de fuentes, la wordlist, el descifrador y el rig de hashes. Los consumibles —wordlists filtradas, tablas arcoíris y capturadores— resuelven trabajo repetitivo o aíslan tráfico útil.');
