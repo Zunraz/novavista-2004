@@ -1,18 +1,28 @@
 {
   "name": "novavista-2004",
   "version": "0.17.0",
-  "description": "NovaVista 2004 — juego incremental roguelite ambientado en un sistema operativo completo de los años 2000 (sin dependencias de runtime; solo devDeps de testeo).",
+  "description": "NovaVista 2004 — juego de investigación CTF e incremental ambientado en un sistema operativo de los años 2000 (sin dependencias de runtime; solo devDeps de build y testeo).",
   "private": true,
   "scripts": {
-    "test": "node test/core.test.js && node test/dom.test.js && node test/server.test.js",
+    "test": "node test/run-all.js",
+    "test:fast": "node test/run-all.js --fast",
+    "test:core": "node test/core.test.js",
     "test:dom": "node test/dom.test.js",
     "test:layout": "node test/layout.test.js",
     "test:investigation": "node test/investigation.test.js",
+    "test:web": "node test/web.test.js",
     "build": "node build/build.js",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "start:web": "node build/build.js && node -e \"process.env.NOVAVISTA_STATIC_DIR=require('path').resolve('dist/web');require('./server/index.js')\"",
+    "browsers": "playwright-core install chromium"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "jsdom": "^25.0.1",
     "playwright-core": "1.62.1"
+  },
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12"
   }
 }

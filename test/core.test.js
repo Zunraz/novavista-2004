@@ -248,6 +248,17 @@ var tamperedBox = JSON.parse(decodeURIComponent(escape(atob(code))));
 tamperedBox.d = tamperedBox.d.replace('"cash":', '"cash":9');
 ok(!Save.importSave(btoa(unescape(encodeURIComponent(JSON.stringify(tamperedBox))))).ok, 'importación portable sigue rechazando ediciones');
 localStorage.setItem('novavista.salt.v2', oldSalt);
+// un código compartido con HTML no puede inyectar marcado al importarse
+var evil = State.snapshot();
+evil.profile.name = '<img src=x onerror=alert(1)>';
+evil.social.totalPosts = '<script>alert(1)</script>';
+evil.docs = [{ id: 'd1', title: 'a"b', text: '<!-- bandera -->' }];
+var evilImp = Save.importSave(Save.exportSave(evil));
+ok(evilImp.ok && evilImp.state.profile.name.indexOf('<') === -1 && evilImp.state.docs[0].title === 'a”b', 'importación neutraliza < > " en las cadenas');
+eq(evilImp.state.docs[0].text, '<!-- bandera -->', 'el texto de los documentos se conserva tal cual');
+Save.save(evilImp.state);
+State.loadGame();
+eq(typeof State.get().social.totalPosts, 'number', 'un número guardado como texto vuelve a ser número al cargar');
 
 /* ================= net: generación procedural ================= */
 console.log('net — generación de asaltos');

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
-const target = pathToFileURL(path.join(__dirname, '..', process.argv[2] === 'dist' ? 'dist/index.html' : 'index.html')).href;
+const target = require('./helpers/target').offlineUrl();
 const shots = path.join(__dirname, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 
@@ -95,6 +95,7 @@ fs.mkdirSync(shots, { recursive: true });
     const models = await page.locator('.hardware-product').evaluateAll(cards => cards.map(card => card.dataset.product));
     for (const id of models) {
       await page.locator('[data-product="' + id + '"] .aero-examine').tap();
+      await page.locator('.aero-card-dialog canvas').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
       assert.equal(await page.locator('.aero-card-dialog canvas').isVisible(), true, id + ' opens its interactive 3D model');
       if (id === 'nova-gpu') await page.locator('.aero-card-dialog').screenshot({path: path.join(shots, 'montapc-nimbo.png')});
       await page.locator('.aero-card-dialog').getByRole('button', {name:'Cerrar', exact:true}).tap();

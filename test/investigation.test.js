@@ -5,7 +5,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
-const target = path.join(__dirname, '..', process.argv[2] === 'dist' ? 'dist/index.html' : 'index.html');
+const target = require('./helpers/target').offlinePath();
 const shots = path.join(__dirname,'shots'); fs.mkdirSync(shots,{recursive:true});
 let checks = 0;
 function ok(condition, text) { assert.ok(condition,text); checks++; console.log('  ✓ ' + text); }

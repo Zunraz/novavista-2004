@@ -1,11 +1,11 @@
-/* Run with node test/aero.test.js [dist]. Use --edge --require-webgpu to check WebGPU in Edge. */
+/* Run with node test/aero.test.js. Use --edge --require-webgpu to check WebGPU in Edge. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
-const pageUrl = pathToFileURL(path.join(__dirname, '..', process.argv.includes('dist') ? 'dist/index.html' : 'index.html')).href;
+const pageUrl = require('./helpers/target').offlineUrl();
 const shots = path.join(__dirname, 'shots');
 fs.mkdirSync(shots, { recursive: true });
 
@@ -37,6 +37,7 @@ async function verifyPurchase(page) {
   await product.locator('.aero-examine').click();
   const viewer = page.locator('.aero-card-dialog');
   await viewer.waitFor();
+  await viewer.locator('canvas').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   assert.ok(await viewer.locator('canvas').isVisible(), 'Interactive Blender mesh is available');
   await viewer.locator('canvas').focus();
   const front = await viewer.screenshot({ path: path.join(shots, 'bruma-fx-3d.png') });

@@ -2,7 +2,7 @@
    Verificador de maquetación con Chromium headless (playwright)
    Detecta desbordes horizontales, texto ilegible (tamaño 0),
    errores de consola y genera capturas en test/shots/.
-   Ejecutar: node test/layout.test.js [dist]
+   Ejecutar: node test/layout.test.js (prueba dist/novavista-offline.html)
    ============================================================ */
 'use strict';
 var path = require('path');
@@ -10,8 +10,7 @@ var fs = require('fs');
 var { chromium } = require('playwright-core');
 
 var root = path.join(__dirname, '..');
-var useDist = process.argv[2] === 'dist';
-var target = useDist ? path.join(root, 'dist', 'index.html') : path.join(root, 'index.html');
+var target = require('./helpers/target').offlinePath();
 var shotsDir = path.join(__dirname, 'shots');
 if (!fs.existsSync(shotsDir)) fs.mkdirSync(shotsDir, { recursive: true });
 

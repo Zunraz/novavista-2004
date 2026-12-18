@@ -3,7 +3,7 @@ const { chromium } = require('playwright-core');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
-const target = pathToFileURL(path.resolve(process.argv[2] === 'dist' ? 'dist/index.html' : 'index.html')).href;
+const target = require('./helpers/target').offlineUrl();
 
 async function session(browser, mobile) {
   const page = await browser.newPage({ viewport:mobile ? {width:390,height:844} : {width:1280,height:800}, hasTouch:mobile, isMobile:mobile });

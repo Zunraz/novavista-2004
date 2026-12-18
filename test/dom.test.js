@@ -8,7 +8,7 @@ var fs = require('fs');
 var { JSDOM } = require('jsdom');
 
 var root = path.join(__dirname, '..');
-var target = process.env.TARGET || path.join(root, 'index.html');
+var target = process.env.TARGET || require('./helpers/target').offlinePath();
 var html = fs.readFileSync(target, 'utf8');
 
 var dom = new JSDOM(html, {
@@ -191,8 +191,8 @@ function ok(cond, name, extra) {
   ok(doc.querySelector('.click-big') !== null, 'página NovaClick renderizada');
 
   // clic en el minijuego
-  var big = doc.querySelector('.click-big');
-  if (big) { click(big); click(big); }
+  // cada clic vuelve a cargar la página: se espera y se pulsa el botón nuevo
+  for (var ci = 0; ci < 2; ci++) { var big = doc.querySelector('.click-big'); if (big) click(big); await wait(700); }
   await wait(100);
   ok((N.State.get().browser.impressions || 0) >= 2, 'impresiones de NovaClick: ' + N.State.get().browser.impressions);
 

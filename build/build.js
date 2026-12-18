@@ -1,121 +1,115 @@
 /* ============================================================
    NovaVista 2004 — Build de producción
-   Genera dist/index.html autocontenido (CSS y JS inline,
-   comentarios y espacios eliminados).
+   Genera dos versiones a partir de index.html y js/main.js:
+     dist/web/                     web: HTML, app.js, app.css y los
+                                   fondos y modelos como archivos
+                                   (se descargan solo cuando hacen falta)
+     dist/novavista-offline.html   un solo archivo autocontenido que
+                                   funciona con doble clic y sin red
    Ejecutar: node build/build.js
    ============================================================ */
 'use strict';
-var fs = require('fs');
-var path = require('path');
+const fs = require('fs');
+const path = require('path');
+const esbuild = require('esbuild');
 
-var ROOT = path.join(__dirname, '..');
-var DIST = path.join(ROOT, 'dist');
+const ROOT = path.join(__dirname, '..');
+const DIST = path.join(ROOT, 'dist');
+const WEB = path.join(DIST, 'web');
+const MEDIA = path.join(ROOT, 'js', 'core', 'media.js');
+const MEDIA_PATH = /'(art\/[\w./-]+\.(webp|jpg|png|glb))'/g;
+const MIME = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', glb: 'model/gltf-binary' };
 
-/* ---------- mini-minificador JS (con conciencia de strings/regex) ---------- */
-function minifyJS(js) {
-  var out = '';
-  var i = 0, n = js.length;
-  var state = 'code'; // code | str | line | block | regex
-  var strCh = '';
-  var prev = '';      // último carácter significativo emitido
-  var lastWord = '';  // última palabra (para detectar keywords antes de regex)
-  var pendingSpace = false;
+const version = require(path.join(ROOT, 'package.json')).version;
+const stamp = '<!-- NovaVista 2004 ' + version + ' · build ' + new Date().toISOString() + ' -->\n';
 
-  function isIdent(c) { return /[A-Za-z0-9_$]/.test(c); }
+function readIndex() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">/g)].map(m => m[1]);
+  if (!/<script type="module" src="js\/main\.js"><\/script>/.test(html)) throw new Error('index.html debe cargar js/main.js como módulo');
+  return { html, css };
+}
 
-  while (i < n) {
-    var c = js[i], c2 = js[i + 1];
+function mediaFiles() {
+  const source = fs.readFileSync(MEDIA, 'utf8');
+  return [...new Set([...source.matchAll(MEDIA_PATH)].map(m => m[1]))];
+}
 
-    if (state === 'line') {
-      if (c === '\n') { state = 'code'; out += '\n'; }
-      i++; continue;
-    }
-    if (state === 'block') {
-      if (c === '*' && c2 === '/') { state = 'code'; i += 2; }
-      else i++;
-      continue;
-    }
-    if (state === 'str') {
-      out += c;
-      if (c === '\\' && i + 1 < n) { out += c2; i += 2; continue; }
-      if (c === strCh) state = 'code';
-      i++; continue;
-    }
-    if (state === 'regex') {
-      if (c === '\\' && i + 1 < n) { out += c; out += c2; i += 2; continue; }
-      out += c;
-      if (c === '[') {
-        i++;
-        while (i < n && js[i] !== ']') { out += js[i]; i++; }
-        if (i < n) { out += ']'; i++; }
-        continue;
-      }
-      if (c === '/') state = 'code';
-      i++; continue;
-    }
-
-    // estado 'code'
-    if (c === '/' && c2 === '/') { state = 'line'; i += 2; continue; }
-    if (c === '/' && c2 === '*') { state = 'block'; i += 2; continue; }
-    if (c === '/' && isRegexStart(prev, lastWord)) {
-      state = 'regex'; out += '/'; i++; continue;
-    }
-    if (c === '"' || c === "'" || c === '`') { state = 'str'; strCh = c; out += c; i++; continue; }
-    if (/\s/.test(c)) {
-      if (c === '\n' || c === '\r') {
-        if (out.length && out[out.length - 1] !== '\n') out += '\n';
-        while (i < n && /\s/.test(js[i])) i++;
-        continue;
-      }
-      pendingSpace = true;
-      i++; continue;
-    }
-    // carácter significativo
-    if (pendingSpace && out.length && isIdent(out[out.length - 1]) && isIdent(c)) out += ' ';
-    pendingSpace = false;
-    out += c;
-    prev = c;
-    lastWord = isIdent(c) ? lastWord + c : '';
-    i++;
+// En el build sin conexión las rutas de media.js se convierten en URL data:.
+const inlineMedia = {
+  name: 'inline-media',
+  setup(build) {
+    build.onLoad({ filter: /[\\/]js[\\/]core[\\/]media\.js$/ }, args => {
+      const source = fs.readFileSync(args.path, 'utf8').replace(MEDIA_PATH, (all, file, ext) => {
+        const bytes = fs.readFileSync(path.join(ROOT, file));
+        return JSON.stringify('data:' + MIME[ext] + ';base64,' + bytes.toString('base64'));
+      });
+      return { contents: source, loader: 'js' };
+    });
   }
-  return out;
-}
-function isRegexStart(prev, lastWord) {
-  if (prev === '' || prev === '(' || prev === '[' || prev === '{' || prev === '=' || prev === ':' ||
-      prev === ',' || prev === ';' || prev === '!' || prev === '&' || prev === '|' || prev === '?' ||
-      prev === '+' || prev === '-' || prev === '*' || prev === '%' || prev === '^' || prev === '~' ||
-      prev === '<' || prev === '>') return true;
-  if (/^(return|typeof|case|in|of|new|delete|void|do|else|instanceof|yield)$/.test(lastWord)) return true;
-  return false;
-}
+};
 
-/* ---------- mini-minificador CSS ---------- */
-function minifyCSS(css) {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([{}:;,>])\s*/g, '$1')
-    .replace(/;}/g, '}')
-    .trim();
+async function bundleJS(plugins) {
+  const result = await esbuild.build({
+    entryPoints: [path.join(ROOT, 'js', 'main.js')],
+    bundle: true,
+    format: 'iife',
+    target: ['es2020'],
+    minify: true,
+    legalComments: 'none',
+    charset: 'utf8',
+    write: false,
+    plugins
+  });
+  return result.outputFiles[0].text;
 }
 
-/* ---------- build ---------- */
-var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+async function bundleCSS(files) {
+  const joined = files.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  const result = await esbuild.transform(joined, { loader: 'css', minify: true, target: ['chrome90', 'firefox90', 'safari14'] });
+  return result.code;
+}
 
-// CSS inline
-html = html.replace(/<link rel="stylesheet" href="css\/([^"]+)">/g, function (m, f) {
-  var css = fs.readFileSync(path.join(ROOT, 'css', f), 'utf8');
-  return '<style>' + minifyCSS(css) + '</style>';
-});
+function pageWith(html, css, js) {
+  // Sustituye las hojas de estilo por una sola y el módulo por el bundle.
+  let out = html.replace(/(\s*<link rel="stylesheet" href="css\/[^"]+">)+/, '\n' + css);
+  out = out.replace('<script type="module" src="js/main.js"></script>', () => js);
+  return stamp + out;
+}
 
-// JS inline (en orden)
-html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, function (m, f) {
-  var js = fs.readFileSync(path.join(ROOT, f), 'utf8');
-  return '<script>' + minifyJS(js) + '</script>';
-});
+// El contenido de un <script> en línea no puede contener "</script".
+const inlineScript = code => '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>';
 
-html = '<!-- NovaVista 2004 Edition · Build de producción ' + new Date().toISOString() + ' · autocontenido, sin red -->\n' + html;
+async function build() {
+  const { html, css } = readIndex();
+  const styles = await bundleCSS(css);
 
-if (!fs.existsSync(DIST)) fs.mkdirSync(DIST, { recursive: true });
-fs.writeFileSync(path.join(DIST, 'index.html'), html);
-console.log('dist/index.html generado (' + (html.length / 1024).toFixed(1) + ' KB)');
+  // ---- web ----
+  fs.rmSync(WEB, { recursive: true, force: true });
+  fs.mkdirSync(WEB, { recursive: true });
+  const webJS = await bundleJS([]);
+  fs.writeFileSync(path.join(WEB, 'app.js'), webJS);
+  fs.writeFileSync(path.join(WEB, 'app.css'), styles);
+  fs.writeFileSync(path.join(WEB, 'index.html'),
+    pageWith(html, '<link rel="stylesheet" href="app.css">', '<script src="app.js"></script>'));
+  fs.writeFileSync(path.join(WEB, '.nojekyll'), '');
+  let mediaBytes = 0;
+  for (const file of mediaFiles()) {
+    const to = path.join(WEB, file);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, file), to);
+    mediaBytes += fs.statSync(to).size;
+  }
+
+  // ---- sin conexión ----
+  const offlineJS = await bundleJS([inlineMedia]);
+  const offline = pageWith(html, '<style>' + styles + '</style>', inlineScript(offlineJS));
+  fs.writeFileSync(path.join(DIST, 'novavista-offline.html'), offline);
+
+  const kb = n => (n / 1024).toFixed(0) + ' KB';
+  console.log('dist/web/                    app.js ' + kb(webJS.length) + ' · app.css ' + kb(styles.length) + ' · ' + mediaFiles().length + ' archivos de arte (' + kb(mediaBytes) + ')');
+  console.log('dist/novavista-offline.html  ' + kb(Buffer.byteLength(offline)));
+}
+
+module.exports = { build };
+if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

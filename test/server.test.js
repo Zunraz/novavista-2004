@@ -139,6 +139,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     r = await post('/api/save', { data: Buffer.from(JSON.stringify({ d: JSON.stringify({ currencies: { cash: -5 }, meta: {} }), h: 'x' })).toString('base64') }, tokC);
     ok(r.status === 400, 'guardado con dinero negativo rechazado');
 
+    // ---- perfil: el color solo admite #rrggbb ----
+    const styled = Buffer.from(JSON.stringify({
+      d: JSON.stringify({ social: { profile: { style: 'red; background-image: url(https://example.invalid/x)', mood: 'x'.repeat(500) } }, currencies: { level: 2, cash: 10, novaCoins: 0, xp: 0 }, meta: {}, bank: { balance: 0 }, upg: {}, bots: { count: 0 } }),
+      h: 'x'
+    })).toString('base64');
+    await post('/api/save', { data: styled }, tokB);
+    r = await get('/api/profile/brunohacker', tokA);
+    j = await r.json();
+    ok(j.profile.style === '' && j.profile.mood.length === 80, 'perfil: color no válido descartado y campos recortados');
+
     // ---- fuerza bruta ----
     let blocked = false;
     for (let i = 0; i < 12; i++) {

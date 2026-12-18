@@ -1,9 +1,10 @@
 /* ============================================================
    NovaVista 2004 — Generador de assets
    Convierte el sprite SVG en iconos PNG reales (base64) usando
-   Chromium headless, e incorpora los fondos de art/wallpapers.
+   Chromium headless y dibuja los tres fondos procedurales.
    Uso: node tools/gen-assets.js
-   Salida: js/core/assets.js (NS.Assets con iconos y wallpapers)
+   Salida: js/core/assets.js (iconos) y art/wallpapers/proc-*.jpg.
+   Los fondos se registran por ruta en js/core/media.js.
    ============================================================ */
 'use strict';
 const fs = require('fs');
@@ -14,7 +15,6 @@ const ROOT = path.join(__dirname, '..');
 const ICONS = path.join(ROOT, 'art', 'icons', 'objects.svg');
 const OUT = path.join(ROOT, 'js', 'core', 'assets.js');
 
-const WALL_NAMES = ['Colinas al atardecer', 'Desierto dorado', 'Bosque frondoso', 'Cordillera nevada', 'Playa paradisíaca', 'Noche estrellada', 'Río sereno', 'Ciudad al amanecer'];
 
 (async () => {
   const browser = await chromium.launch();
@@ -121,18 +121,6 @@ const WALL_NAMES = ['Colinas al atardecer', 'Desierto dorado', 'Bosque frondoso'
   }, fs.readFileSync(ICONS, 'utf8'));
   console.log('Símbolos PNG por época:', Object.keys(icons.classic).length);
 
-  // ---- fondos aprobados y versionados ----
-  const walls = Object.fromEntries(WALL_NAMES.map((name, i) => {
-    const id = 'foto' + (i + 1);
-    const bytes = fs.readFileSync(path.join(ROOT, 'art', 'wallpapers', id + '.webp'));
-    return [id, { name, src: 'data:image/webp;base64,' + bytes.toString('base64') }];
-  }));
-  for (const era of ['classic', 'aero', 'metro', 'nova']) {
-    const id = 'harbour-' + era;
-    const bytes = fs.readFileSync(path.join(ROOT, 'art', 'district', id + '.webp'));
-    walls[id] = { src: 'data:image/webp;base64,' + bytes.toString('base64') };
-  }
-
   // ---- fondos procedurales (estilo Bliss) como complemento ----
   const proc = await page.evaluate(async () => {
     const mk = (cfg) => new Promise((resolve) => {
@@ -205,23 +193,27 @@ const WALL_NAMES = ['Colinas al atardecer', 'Desierto dorado', 'Bosque frondoso'
     };
   });
 
-  console.log('Fondos integrados:', Object.keys(walls).length);
+  for (const [name, dataUrl] of Object.entries(proc)) {
+    const file = path.join(ROOT, 'art', 'wallpapers', 'proc-' + name + '.jpg');
+    fs.writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'));
+    console.log('Escrito', path.relative(ROOT, file));
+  }
 
   // ---- escribir js/core/assets.js ----
   const out = `/* ============================================================
-   NovaVista 2004 — Assets incrustados (generado por tools/gen-assets.js)
-   Iconos PNG (base64) rasterizados desde el sprite SVG y fondos
-   de la colección de NovaVista. NO EDITAR A MANO: regenera con
+   NovaVista 2004 — Iconos incrustados (generado por tools/gen-assets.js)
+   Iconos PNG (base64) rasterizados desde art/icons/objects.svg en
+   cuatro acabados de época. NO EDITAR A MANO: regenera con
    node tools/gen-assets.js
+   Los fondos y modelos 3D están en js/core/media.js.
    ============================================================ */
-(function () {
-  'use strict';
-  var NS = window.NovaOS = window.NovaOS || {};
-  NS.Assets = {
-    icons: ${JSON.stringify(icons)},
-    walls: ${JSON.stringify({ ...walls, procBliss: { name: 'Colinas clásicas', src: proc.bliss }, procDesert: { name: 'Desierto clásico', src: proc.desert }, procNight: { name: 'Noche clásica', src: proc.night } })}
-  };
-})();
+import { NS } from './ns.js';
+
+NS.Assets = {
+  icons: ${JSON.stringify(icons)}
+};
+
+export const Assets = NS.Assets;
 `;
   fs.writeFileSync(OUT, out);
   console.log('Escrito', OUT, '(' + Math.round(out.length / 1024) + ' KB)');

@@ -169,6 +169,9 @@ function scoreOf(state) {
   }
 }
 
+/* Campos de perfil que se envían a otros jugadores: siempre texto y con tope. */
+function field(value, max) { return typeof value === 'string' ? value.slice(0, max) : ''; }
+
 /* Comprobaciones del guardado que sube el cliente */
 function structurallyValid(o) {
   if (!o || typeof o !== 'object' || !o.currencies || !o.meta) return false;
@@ -268,9 +271,9 @@ async function handleApi(req, res, url) {
       username: userRow.username, avatar: userRow.avatar,
       level: sc.level, power: sc.power, elo: sc.elo,
       online: now() - (userRow.last_active || 0) < ONLINE_WINDOW,
-      mood: prof.mood || '', about: prof.about || '', music: prof.music || '',
-      movies: prof.movies || '', heroes: prof.heroes || '', looking: prof.looking || '',
-      style: prof.style || '',
+      mood: field(prof.mood, 80), about: field(prof.about, 400), music: field(prof.music, 120),
+      movies: field(prof.movies, 120), heroes: field(prof.heroes, 120), looking: field(prof.looking, 120),
+      style: /^#[0-9a-f]{6}$/i.test(String(prof.style || '')) ? prof.style : '',
       friendCount: (fc && fc.n) || 0,
       rel: rel
     };
@@ -439,7 +442,7 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8'
 };
 // Solo se sirve lo que el juego necesita. Nunca server/, .git/, tests ni la base de datos.
-const PUBLIC_FILES = new Set(['/index.html', '/favicon.ico']);
+const PUBLIC_FILES = new Set(['/index.html', '/favicon.ico', '/app.js', '/app.css']);
 const PUBLIC_DIRS = ['/css/', '/js/', '/art/', '/assets/'];
 function isPublic(rel) {
   if (PUBLIC_FILES.has(rel)) return true;
