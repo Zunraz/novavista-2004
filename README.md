@@ -1,16 +1,16 @@
 # NovaVista 2004 — Sistema Operativo Incremental Roguelite
 
-[Jugar en el navegador](https://zunraz.github.io/novavista-2004/) · [Actualizaciones y suscripción](https://github.com/Zunraz/novavista-2004/releases) · [Historial de versiones](CHANGELOG.md)
+[Jugar en el navegador](https://zunraz.github.io/novavista-2004/) · [Descargar la versión sin conexión](https://github.com/Zunraz/novavista-2004/releases/latest) · [Historial de versiones](CHANGELOG.md)
 
 Un **sistema operativo completo de los años 2000** totalmente funcional que esconde una aventura incremental de **contratos CTF**. Ventanas arrastrables, barra de tareas, navegador, banco, red social, correo, antivirus, terminal… y una campaña de hacking ficticio que atraviesa cuatro épocas, con encargos secundarios, herramientas mejorables, una Red táctica roguelite opcional y endgame ampliable.
 
-100 % **autocontenido en modo local**: sin CDN ni dependencias de runtime. Funciona abriendo `index.html` (o `dist/index.html`, la versión de producción) en un navegador moderno, incluso sin conexión. Las cuentas en línea son opcionales y requieren el servidor incluido y Node 22.5 o superior.
+Sin CDN ni dependencias de runtime. La versión web carga el arte a medida que lo necesitas; la versión sin conexión es un solo archivo HTML que funciona con doble clic y sin red. Las cuentas en línea son opcionales y requieren el servidor incluido.
 
 ---
 
 ## ▶ Cómo jugar
 
-1. Abre **`index.html`** (desarrollo) o **`dist/index.html`** (producción, un solo archivo).
+1. Entra en **[zunraz.github.io/novavista-2004](https://zunraz.github.io/novavista-2004/)** o descarga `NovaVista-2004-…-offline.html` desde la [última versión](https://github.com/Zunraz/novavista-2004/releases/latest) y ábrelo con doble clic.
 2. Espera el arranque estilo BIOS, ponle nombre a tu hacker y ¡a construir tu imperio digital!
 3. Abre el **Centro de software** desde Inicio. Instala **NovaMail** gratis para leer tu primer encargo. Los enlaces de la campaña te ofrecen instalar las herramientas gratuitas que necesites. Los juegos y algunas aplicaciones opcionales se compran con efectivo del juego.
 
@@ -19,6 +19,8 @@ El idioma puede cambiarse en cualquier momento con el botón **ES/EN de la bande
 En **Panel de control → Apariencia** puedes ver cada fondo antes de elegirlo. **Fondo de la época** cambia con el sistema. Si eliges un fondo manualmente, se conserva durante las actualizaciones. Los paisajes se incluyen en el HTML para jugar sin conexión. [Archivos y prompts de la colección](art/wallpapers/README.md)
 
 La [dirección de arte](art/DIRECCION.md) documenta las cuatro identidades de escritorio, el sistema de iconos y cómo extenderlos a pantallas nuevas. La colección **Distrito del puerto** está en Apariencia.
+
+Para pasar tu partida a otro navegador o equipo, usa **Panel de control → Sistema → Exportar código de guardado** e impórtalo en el otro lado.
 
 ### Flujo recomendado
 - **Primera sesión**: abre el correo de N0VA_SYS desde la bienvenida o la guía. NovaMail recibe los encargos al desbloquearse y conserva los mensajes de los clientes al cerrarlos. La guía resalta los controles del primer caso y puedes ocultarla cuando quieras.
@@ -33,17 +35,6 @@ La [dirección de arte](art/DIRECCION.md) documenta las cuatro identidades de es
 - **Actualizaciones**. MontaPC incorpora los componentes al llegar a su época. Cerrar el capítulo financia la próxima licencia, que también puedes pagar si reúnes los requisitos del panel. Para salir de Aero y Metro, monta primero en **Panel de control → Sistema** el componente que pide tu época actual. Las piezas instaladas modifican la energía, el disco o la velocidad de NovaNet.
 - **Bruma FX**. Examina la tarjeta gráfica en 3D en MontaPC. Cuando la montes en el taller, abre **Panel de control → Apariencia** para previsualizar **Marea de fósforo** o activarlo tras dos minutos de inactividad. El modo automático usa WebGPU cuando está disponible y recurre a Canvas 2D en los demás equipos.
 - **Circuito Nova**. Instala gratis la demo de carreras desde MontaPC o el Centro de software. Mantén ↑ o **Acelerar** y cambia de carril para adelantar. El equipo base muestra 4 FPS y un rival. Monta piezas para aumentar los FPS y la resolución, añadir decoración y rivales o cargar antes las zonas de la ciudad. Los controles usan el mismo ritmo de actualización con cualquier equipo.
-
-Los [modelos editables de MontaPC](art/montapc) se incluyen en el repositorio. Para regenerar sus recursos integrados, ejecuta `blender -b -t 4 --python tools/blender/aero_gpu.py` para la Bruma FX y `blender -b -t 4 --python tools/blender/montapc.py` para las demás piezas. Después ejecuta `npm run build`.
-
-### Plan para una edición comercial
-
-| Etapa | Decisión de producto | Cómo validarla |
-|---|---|---|
-| Primera partida | Que un jugador nuevo llegue desde el escritorio hasta su primera resolución. La guía acompaña acciones reales y se puede ocultar. | Observar sesiones sin intervenir. Registrar con consentimiento dónde se detienen los jugadores, cuánto tardan y cuándo recurren a pistas. |
-| Campaña | Mantener siete casos principales con una resolución distinta por capítulo y una actualización visible al cerrar cada época. La economía y los secundarios ofrecen rutas de juego propias. | Probar el recorrido completo en cuentas nuevas y guardados anteriores. Revisar abandonos entre casos y distinguir dificultad, falta de indicaciones y fricción de interfaz. |
-| Demo y acceso | Publicar una demo con la primera época, audio configurable, teclado, pantallas estrechas y movimiento reducido. Usar material promocional que enseñe una investigación y el cambio de época. | Comprobar la demo en los navegadores y dispositivos objetivo, verificar la continuidad del guardado y observar si los jugadores quieren seguir tras Classic. |
-| Lanzamiento y actualizaciones | Dar motivos para volver con casos nuevos que reutilicen las aplicaciones, webs ocultas y el Archivo ∞. Mantener el modo local disponible. | Medir retorno voluntario y casos completados en pruebas con consentimiento. Priorizar contenido nuevo según lo que los jugadores eligen abrir y terminar. |
 
 ### Apps del sistema
 | App | Función |
@@ -65,6 +56,7 @@ Los [modelos editables de MontaPC](art/montapc) se incluyen en el repositorio. P
 | Sala de Trofeos | 10 logros permanentes con insignias, rarezas, progreso y recompensas reclamables |
 | Administrador de tareas | Abre con Ctrl+Mayús+Esc: cierra ventanas colgadas y muestra CPU/RAM simuladas |
 | Panel de control | Temas, 6 fondos, 16 avatares, sonido, notificaciones, cuenta y gestión del guardado |
+
 
 ---
 
@@ -92,54 +84,14 @@ Cada web también ofrece un favor opcional. Al resolverlo, su fondo aparece en *
 
 El Archivo ∞ rota entre tres expedientes diarios en UTC. Un encargo aceptado conserva su prueba y recompensa al cambiar el día; los adjuntos de días distintos se guardan por separado.
 
-## 🛡️ Seguridad (lo que hace el juego para evitar trampas)
-
-Este es un juego de navegador: el código se ejecuta en tu máquina, por lo que **ningún juego 100 % cliente-side puede ser inexpugnable**. Dicho esto, NovaVista aplica varias capas de defensa:
-
-1. **Guardado firmado**: cada partida se serializa y se firma con un hash de dos pasadas + una **sal aleatoria de instalación** persistente. Editar `localStorage` o importar un guardado modificado rompe la firma y el juego lo rechaza.
-2. **Copia de seguridad firmada**: ante un guardado corrupto o manipulado, se intenta restaurar automáticamente la última copia válida.
-3. **Cuarentena**: si se detecta manipulación (guardado alterado, valores corruptos, saltos de reloj, `Math.random` parcheado, contaminación de prototipos o edición en memoria del estado), el sistema entra en **cuarentena**: deja de guardar progreso y muestra una alerta en NovaShield. Solo se sale restaurando una copia válida o formateando.
-4. **Estado en closure**: las monedas y el progreso viven en un cierre inaccesible; la UI solo recibe copias. Toda mutación pasa por funciones validadas (números finitos, no negativos, límites).
-5. **Verificador en memoria**: un chequeo periódico valida invariantes del estado (dinero no negativo, energía ≤ máximo, disco ≤ máximo, niveles enteros…) y un **ledger anti-crecimiento** detecta aumentos de dinero absurdos entre comprobaciones (p. ej. `addCash(1e9)` por consola). Cualquier valor inválido → cuarentena. La API del estado está sellada (no se pueden reemplazar sus funciones).
-6. **Tiempo acotado**: los deltas entre ticks están limitados y el cálculo offline (50 % de eficiencia) tiene un tope de 8 horas, para que adelantar el reloj no sirva de mucho.
-7. **Entrada saneada**: la consola y los campos de texto se renderizan con `textContent` (sin inyección HTML); el navegador simulado solo muestra páginas internas y escapa cualquier entrada del usuario.
-
-> Nota honesta: un usuario con conocimientos avanzados puede parchear funciones o leer el código fuente. La cuarentena y las firmas están pensadas para disuadir el *cheating* casual (editar el guardado, inyectar dinero por consola) y como parte del tema del juego (¡el propio antivirus te atrapa!). Si modificas el juego, el sistema te lo hará saber de la forma más auténtica posible.
-
 ---
 
-## 🧪 Tests
+## Para desarrolladores
 
-```bash
-node test/core.test.js       # lógica pura (economía, catálogo CTF, estado, física e integridad)
-node test/dom.test.js        # integración con jsdom, incluido el primer CTF y la Red táctica
-TARGET="$(pwd)/dist/index.html" node test/dom.test.js   # mismos tests contra el build
-node test/layout.test.js     # auditoría visual con Chromium (idiomas, ventanas, CTF y Red táctica)
-node test/layout.test.js dist# idem contra dist/index.html (capturas en test/shots/)
-node test/investigation.test.js      # campaña completa entre apps, FTP, MD5, iconos, webs y persistencia
-node test/investigation.test.js dist # mismo recorrido contra el build autocontenido
-```
-
-## 🏗️ Build de producción
-
-```bash
-node build/build.js   # genera dist/index.html (CSS+JS inline, comentarios fuera)
-```
-
-## 📁 Estructura
-
-```
-index.html            # shell del SO + sprite SVG de iconos
-css/main.css          # chrome del sistema (tema Luna/XP, ventanas, barra de tareas)
-css/apps.css          # estilos de las aplicaciones
-js/core/              # utils, seguridad, guardado, catálogo, estado, ventanas, eventos
-js/apps/              # boot, diálogos, escritorio, barra, panel, archivos, terminal,
-                      # correo, banco, social, navegador, antivirus, CTF y Red táctica
-js/main.js            # arranque y bucle del juego
-build/build.js        # generador de dist/
-test/                 # suites de tests
-```
+Cómo ejecutar el juego desde el código, la arquitectura de módulos, el build, los tests, el servidor y la publicación: [docs/DESARROLLO.md](docs/DESARROLLO.md). El plan de producto está en [docs/PLAN.md](docs/PLAN.md).
 
 ## ©
 
-NovaVista 2004 es una obra de ficción. Cualquier parecido con sistemas operativos reales es puramente nostálgico. No se realiza ninguna conexión de red real: todo el «internet» del juego es simulado dentro de tu navegador.
+NovaVista 2004 es una obra de ficción. Cualquier parecido con sistemas operativos reales es puramente nostálgico. El «internet» del juego es simulado dentro de tu navegador; solo las cuentas en línea opcionales se conectan al servidor del propio juego.
+
+© 2026 Zunraz. Todos los derechos reservados: el código y el arte están publicados para que puedas jugar y leerlos, no para reutilizarlos. Consulta [LICENSE](LICENSE).

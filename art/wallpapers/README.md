@@ -1,6 +1,6 @@
 # Fondos de NovaVista 2004
 
-Las ocho imágenes WebP fueron generadas con la herramienta integrada de OpenAI ImageGen para esta colección. Los archivos se incorporan al juego con `node tools/gen-assets.js` y `npm run build`.
+Las ocho imágenes WebP fueron generadas con la herramienta integrada de OpenAI ImageGen para esta colección. El juego los carga desde esta carpeta (registrados en `js/core/media.js`); `npm run build` los copia a la versión web y los incrusta en la versión sin conexión. Los tres fondos `proc-*.jpg` los dibuja `node tools/gen-assets.js`.
 
 ## Prompts
 

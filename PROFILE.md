@@ -1,26 +1,25 @@
 # NovaVista 2004
 
-NovaVista 2004 is an incremental roguelite disguised as a complete early-2000s desktop operating system. It combines nostalgic window management with a persistent economy, simulated social networks, minigames and procedural network raids.
+NovaVista 2004 is an investigation game disguised as a complete early-2000s desktop operating system. You take CTF-style contracts in NovaOps and solve them across the desktop: inspect web pages, log into fictional FTP servers, decode attachments in NovaLab, cross-check archive documents and decide what to report. The campaign spans four desktop eras, from Classic to Nova.
 
 ## What makes it different
 
-- A usable Windows 98/XP-inspired desktop with draggable windows, taskbar, Start menu and system applications.
-- Long-term progression built around cash, followers, data, NovaCoins, implants and prestige.
-- Procedural network raids with risk, trace management and permanent upgrades.
-- Fully playable in Spanish and English, with instant language switching from the system tray.
-- Browser-first and self-contained: the production build runs from a single HTML file.
-- Automated coverage for game logic, the interface, server behavior and visual regressions.
+- A usable 2000s-style desktop with draggable windows, taskbar, Start menu and two dozen applications.
+- Seven main cases and many side contracts that chain several apps together, each with its own documents, witnesses and endings.
+- Four eras (Classic, Aero, Metro and Nova) that change the icons, windows, music and hardware. MontaPC sells parts modelled in Blender that you can inspect in 3D.
+- A light incremental layer (bank, social network, NovaCoins, prestige) and an optional roguelite network mode, plus minigames: pinball, pool, Minesweeper and a racing demo.
+- Fully playable in Spanish and English, with instant language switching.
+- Browser-first with no runtime dependencies: a web version that streams its artwork, and a single HTML file that runs offline.
+- Automated tests for game logic, the interface, the full campaign, visual regressions and the optional online server.
 
-## Project status
+## Under the hood
 
-The current release focuses on a complete and balanced core loop: earn, invest, raid, upgrade and prestige. Pool includes an active CPU opponent, rankings use consistent ordering, and the desktop interface has been polished for clearer feedback and stronger event-driven progression.
-
-The project is designed as both a playable game and a showcase of dependency-light JavaScript architecture, deterministic testing, interface simulation and systems-driven game design.
+Vanilla JavaScript ES modules bundled with esbuild, synthesized WebAudio music, WebGL and WebGPU viewers, and an optional Node + SQLite server for accounts, cloud saves, friends and rankings. See [docs/DESARROLLO.md](docs/DESARROLLO.md).
 
 ---
 
 ## NovaVista 2004 (ES)
 
-NovaVista 2004 es un roguelite incremental camuflado como un sistema operativo completo de principios de los 2000. Une la nostalgia de Windows 98/XP con una economía persistente, redes sociales simuladas, minijuegos y asaltos de red procedurales.
+NovaVista 2004 es un juego de investigación camuflado como un sistema operativo completo de principios de los 2000. Aceptas encargos de estilo CTF en NovaOps y los resuelves por todo el escritorio: inspeccionas webs, entras en servidores FTP ficticios, decodificas adjuntos en NovaLab, cotejas documentos de archivo y decides qué incluir en el informe. La campaña recorre cuatro épocas de escritorio, de Classic a Nova.
 
-Se puede jugar íntegramente en español o inglés, funciona sin conexión y su versión de producción está contenida en un único archivo HTML.
+Tiene una capa incremental ligera (banco, red social, NovaCoins y prestigio), un modo roguelite opcional y minijuegos. Se juega íntegramente en español o inglés, en el navegador o sin conexión con un único archivo HTML.

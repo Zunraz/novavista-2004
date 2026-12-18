@@ -2,6 +2,14 @@
 
 Las versiones publicadas y sus notas están en [GitHub Releases](https://github.com/Zunraz/novavista-2004/releases). Puedes suscribirte con **Watch → Custom → Releases** en el repositorio o añadir el [feed Atom](https://github.com/Zunraz/novavista-2004/releases.atom) a tu lector.
 
+## Sin publicar
+
+- Tu código de guardado exportado y la copia en la nube se pueden importar en otro navegador o equipo. Al importar un código compartido, el juego neutraliza cualquier HTML que contenga.
+- La versión web carga los fondos y los modelos 3D cuando los necesitas: la primera descarga pasa de 7 MB a 2,6 MB. Cada Release incluye un HTML para jugar sin conexión con doble clic.
+- Si el navegador no puede reproducir la música, el escritorio arranca igualmente.
+- Cuentas en línea más seguras: sesiones que caducan, contraseñas de al menos 8 caracteres para cuentas nuevas y bloqueo temporal tras varios intentos fallidos. El servidor ya no expone la base de datos ni su código.
+- Los guardados con puntuaciones imposibles se conservan pero no aparecen en el ranking.
+
 ## 0.17.0 · Cuatro notas en el puerto
 
 - Quince temas originales recorren las cuatro épocas. El motivo del primer arranque vuelve en La última silla, la pieza del desenlace.
@@ -101,7 +109,9 @@ Las versiones publicadas y sus notas están en [GitHub Releases](https://github.
 - El salvapantallas usa WebGPU cuando hay un adaptador compatible y cambia automáticamente a Canvas 2D si no puede usarlo. Respeta la preferencia del dispositivo de reducir el movimiento y funciona en el HTML descargable.
 - La numeración vuelve a la serie `0.x.x` para reflejar que NovaVista sigue en desarrollo. Esta entrega conserva las partidas de `4.0.0`.
 
-## 4.0.0 · Expedientes de RED-NOVA
+## 4.0.0 · Expedientes de RED-NOVA (numeración anterior)
+
+> Esta versión usó una numeración provisional. Es anterior a la 0.5.0, que volvió a la serie `0.x.x`.
 
 - Los 13 encargos enlazan varias actividades y tienen archivos propios. Para cerrar un expediente hay que cotejar documentos y adjuntar las pruebas pertinentes.
 - **Memoria bajo el cristal** lleva de una hoja de custodia y varios sobres a la intranet de Aero. La emisión de NullPointer se sintoniza en directo. En **La huella duplicada** se cruzan dos fuentes. En Metro hay que separar emisiones del mismo puerto por horario.

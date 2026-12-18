@@ -1,0 +1,41 @@
+name: Adjuntar la versión sin conexión a la Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release a la que adjuntar el archivo (por ejemplo v0.18.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+          cp dist/novavista-offline.html "NovaVista-2004-${TAG}-offline.html"
+
+      - name: Adjuntar a la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "NovaVista-2004-${TAG}-offline.html" --clobber

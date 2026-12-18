@@ -1,6 +1,6 @@
 # Distrito del puerto
 
-Serie de cuatro panoramas creada con la herramienta integrada de OpenAI ImageGen. Los originales se integran como WebP en `js/core/assets.js`. Puedes seleccionarlos en **Apariencia → Distrito del puerto**. En Aero, Metro y Nova también ilustran NovaNet, MontaPC y las transiciones.
+Serie de cuatro panoramas creada con la herramienta integrada de OpenAI ImageGen. Los originales se cargan como WebP desde esta carpeta (registrados en `js/core/media.js`) y el build sin conexión los incrusta. Puedes seleccionarlos en **Apariencia → Distrito del puerto**. En Aero, Metro y Nova también ilustran NovaNet, MontaPC y las transiciones.
 
 ## Prompts de generación
 
