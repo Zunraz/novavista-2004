@@ -321,7 +321,7 @@
         if (!code) { NS.UI.alert('Sistema', 'No se pudo exportar.', 'ic-error'); return; }
         NS.UI.dialog({
           title: 'Exportar guardado', icon: 'ic-save',
-          message: 'Copia este código (incluye firma de integridad). Para importarlo en otro equipo, necesitas la misma instalación.',
+          message: 'Copia este código (incluye firma de integridad). Puedes importarlo en otro navegador o equipo desde Panel de control → Sistema.',
           input: true, inputValue: code
         });
       });

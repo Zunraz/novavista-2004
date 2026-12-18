@@ -239,6 +239,15 @@ var imp = Save.importSave(code);
 ok(imp.ok, 'importación acepta código válido');
 var impBad = Save.importSave(code.slice(0, -5) + 'AAAA');
 ok(!impBad.ok, 'importación rechaza código alterado');
+// el código exportado sirve en otra instalación (otra sal local)
+var oldSalt = localStorage.getItem('novavista.salt.v2');
+localStorage.setItem('novavista.salt.v2', 'otra-instalacion');
+var impElsewhere = Save.importSave(code);
+ok(impElsewhere.ok && impElsewhere.state.currencies.cash === State.get().currencies.cash, 'importación funciona en otro navegador o equipo');
+var tamperedBox = JSON.parse(decodeURIComponent(escape(atob(code))));
+tamperedBox.d = tamperedBox.d.replace('"cash":', '"cash":9');
+ok(!Save.importSave(btoa(unescape(encodeURIComponent(JSON.stringify(tamperedBox))))).ok, 'importación portable sigue rechazando ediciones');
+localStorage.setItem('novavista.salt.v2', oldSalt);
 
 /* ================= net: generación procedural ================= */
 console.log('net — generación de asaltos');

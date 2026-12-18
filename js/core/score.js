@@ -257,11 +257,15 @@
   function wake() {
     if (!live || !NS.Audio.isEnabled()) return;
     if (!ctx) {
-      ctx = NS.Audio.context();
-      if (!ctx) return;
-      analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-      analyser.connect(ctx.destination);
+      var audio = NS.Audio.context();
+      if (!audio) return;
+      // Un WebAudio incompleto deja el juego sin música, nunca sin escritorio.
+      try {
+        analyser = audio.createAnalyser();
+        analyser.fftSize = 128;
+        analyser.connect(audio.destination);
+      } catch (e) { live = false; analyser = null; return; }
+      ctx = audio;
       timer = setInterval(pump, 65);
       holdUntil = ctx.currentTime + .7;
     }

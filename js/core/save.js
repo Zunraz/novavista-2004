@@ -143,17 +143,21 @@
     return s;
   }
 
-  function sign(payload) {
+  /* Los códigos exportados y la copia en la nube usan una sal fija para poder
+     importarse en otro navegador o equipo. El guardado local sigue usando la
+     sal de esta instalación. */
+  var TRANSFER_SALT = 'novavista-transfer-v1';
+
+  function signWith(payload, salt) {
     // Doble paso con sal: cualquier byte alterado rompe la firma.
-    var a = Util.hashStr(payload + '::' + getSalt());
-    var b = Util.hashStr(payload.split('').reverse().join('') + '::' + getSalt());
+    var a = Util.hashStr(payload + '::' + salt);
+    var b = Util.hashStr(payload.split('').reverse().join('') + '::' + salt);
     return a + b;
   }
+  function sign(payload) { return signWith(payload, getSalt()); }
 
-  function verify(payload, sig) {
-    var a = Util.hashStr(payload + '::' + getSalt());
-    var b = Util.hashStr(payload.split('').reverse().join('') + '::' + getSalt());
-    var expect = a + b;
+  function verify(payload, sig, salt) {
+    var expect = signWith(payload, salt || getSalt());
     if (expect.length !== sig.length) return false;
     // Comparación a prueba de timing (constante)
     var diff = 0;
@@ -246,13 +250,13 @@
   /* Exportar a texto (base64, seguro para copiar) */
   function exportSave(state) {
     var payload = JSON.stringify(state);
-    var full = JSON.stringify({ d: payload, h: sign(payload) });
+    var full = JSON.stringify({ d: payload, h: signWith(payload, TRANSFER_SALT), t: 1 });
     try {
       return btoa(unescape(encodeURIComponent(full)));
     } catch (e) { return null; }
   }
 
-  /* Importar: la firma debe ser válida con la sal de esta instalación */
+  /* Importar: vale un código portable o uno antiguo de esta misma instalación */
   function importSave(text) {
     if (!text || typeof text !== 'string') return { ok: false, error: 'Texto vacío.' };
     try {
@@ -261,8 +265,8 @@
       if (!box || typeof box.d !== 'string' || typeof box.h !== 'string') {
         return { ok: false, error: 'Código de importación malformado.' };
       }
-      if (!verify(box.d, box.h)) {
-        return { ok: false, error: 'La firma de integridad no es válida para esta instalación.' };
+      if (!verify(box.d, box.h, TRANSFER_SALT) && !verify(box.d, box.h)) {
+        return { ok: false, error: 'La firma de integridad no es válida (código editado o incompleto).' };
       }
       var state = JSON.parse(box.d);
       if (!structuralCheck(state)) return { ok: false, error: 'Estado no válido.' };

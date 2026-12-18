@@ -21,11 +21,20 @@
   function isOnline() { return state.online; }
   function user() { return state.user; }
 
+  /* El token va en la cabecera Authorization, nunca en la URL (no queda en logs ni historial). */
+  function headers(opts) {
+    var h = {};
+    if (opts.body) h['Content-Type'] = 'application/json';
+    var tok = opts.token !== undefined ? opts.token : state.token;
+    if (tok) h['Authorization'] = 'Bearer ' + tok;
+    return h;
+  }
+
   function api(path, opts) {
     opts = opts || {};
     return fetch(path, {
       method: opts.method || 'GET',
-      headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+      headers: headers(opts),
       body: opts.body ? JSON.stringify(opts.body) : undefined,
       signal: AbortSignal.timeout(opts.timeout || 8000)
     }).then(function (r) {
@@ -51,7 +60,7 @@
     if (!saved) return Promise.resolve(false);
     state.token = saved;
     state.online = false;
-    return api('/api/me?token=' + encodeURIComponent(saved)).then(function (j) {
+    return api('/api/me', { token: saved }).then(function (j) {
       state.user = { username: j.username, avatar: j.avatar, level: j.level };
       state.online = true;
       return true;
@@ -79,7 +88,7 @@
   }
   function logout() {
     if (state.token) {
-      try { api('/api/logout?token=' + encodeURIComponent(state.token), { method: 'POST' }).catch(function () {}); } catch (e) {}
+      try { api('/api/logout', { method: 'POST' }).catch(function () {}); } catch (e) {}
     }
     setSession(null, null);
     try { window.localStorage.removeItem(TOKEN_KEY); } catch (e) {}
@@ -88,7 +97,7 @@
   /* -------- guardado -------- */
   function fetchRemoteSave() {
     if (!state.token) return Promise.resolve(null);
-    return api('/api/save?token=' + encodeURIComponent(state.token)).then(function (j) {
+    return api('/api/save').then(function (j) {
       return j.data || null;
     }).catch(function () { return null; });
   }
@@ -97,7 +106,7 @@
     var nowMs = Date.now();
     if (nowMs - state.lastPush < 5000) return Promise.resolve(false); // mínimo 5 s entre envíos
     state.lastPush = nowMs;
-    return api('/api/save?token=' + encodeURIComponent(state.token), { method: 'POST', body: { data: signedData }, timeout: 12000 })
+    return api('/api/save', { method: 'POST', body: { data: signedData }, timeout: 12000 })
       .then(function () { return true; })
       .catch(function () { return false; });
   }
@@ -112,7 +121,7 @@
   /* -------- rankings -------- */
   function rankings(type) {
     if (!state.token) return Promise.resolve(null);
-    return api('/api/rankings?type=' + (type === 'elo' ? 'elo' : 'power') + '&token=' + encodeURIComponent(state.token))
+    return api('/api/rankings?type=' + (type === 'elo' ? 'elo' : 'power'))
       .then(function (j) { return j.list || null; })
       .catch(function () { return null; });
   }
@@ -120,27 +129,27 @@
   /* -------- amigos y perfiles -------- */
   function searchUsers(q) {
     if (!state.token) return Promise.resolve([]);
-    return api('/api/users/search?q=' + encodeURIComponent(q) + '&token=' + encodeURIComponent(state.token))
+    return api('/api/users/search?q=' + encodeURIComponent(q))
       .then(function (j) { return j.list || []; })
       .catch(function () { return []; });
   }
   function myFriends() {
     if (!state.token) return Promise.resolve({ friends: [], incoming: [], outgoing: [] });
-    return api('/api/friends?token=' + encodeURIComponent(state.token))
+    return api('/api/friends')
       .then(function (j) { return { friends: j.friends || [], incoming: j.incoming || [], outgoing: j.outgoing || [] }; })
       .catch(function () { return { friends: [], incoming: [], outgoing: [] }; });
   }
   function sendFriendRequest(to) {
-    return api('/api/friends/request?token=' + encodeURIComponent(state.token), { method: 'POST', body: { to: to } }).then(function () { return true; });
+    return api('/api/friends/request', { method: 'POST', body: { to: to } }).then(function () { return true; });
   }
   function acceptFriend(from) {
-    return api('/api/friends/accept?token=' + encodeURIComponent(state.token), { method: 'POST', body: { from: from } }).then(function () { return true; });
+    return api('/api/friends/accept', { method: 'POST', body: { from: from } }).then(function () { return true; });
   }
   function removeFriend(username) {
-    return api('/api/friends/remove?token=' + encodeURIComponent(state.token), { method: 'POST', body: { username: username } }).then(function () { return true; });
+    return api('/api/friends/remove', { method: 'POST', body: { username: username } }).then(function () { return true; });
   }
   function getProfile(username) {
-    return api('/api/profile/' + encodeURIComponent(username) + '?token=' + encodeURIComponent(state.token || ''))
+    return api('/api/profile/' + encodeURIComponent(username))
       .then(function (j) { return j.profile || null; })
       .catch(function () { return null; });
   }

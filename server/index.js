@@ -17,6 +17,9 @@ const ROOT = path.join(__dirname, '..');
 const DATA_DIR = process.env.NOVAVISTA_DATA_DIR || path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'nova.db');
 const PORT = parseInt(process.argv[2] || process.env.PORT || '3000', 10);
+// Carpeta servida: el repositorio (desarrollo) o un build (p. ej. dist/web).
+const STATIC_ROOT = path.resolve(process.env.NOVAVISTA_STATIC_DIR || ROOT);
+const SESSION_TTL = 30 * 24 * 60 * 60 * 1000; // 30 días
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -56,6 +59,22 @@ try {
     db.exec('ALTER TABLE users ADD COLUMN last_active INTEGER NOT NULL DEFAULT 0');
   }
 } catch (e) {}
+// migración: control de plausibilidad del ranking
+try {
+  const cols = db.prepare("PRAGMA table_info(saves)").all();
+  if (!cols.some(c => c.name === 'ranked')) {
+    db.exec('ALTER TABLE saves ADD COLUMN ranked INTEGER NOT NULL DEFAULT 1');
+    db.exec('ALTER TABLE saves ADD COLUMN base_power INTEGER NOT NULL DEFAULT 0');
+    db.exec('ALTER TABLE saves ADD COLUMN base_elo INTEGER NOT NULL DEFAULT 400');
+    db.exec('ALTER TABLE saves ADD COLUMN base_at INTEGER NOT NULL DEFAULT 0');
+  }
+} catch (e) {}
+// sesiones caducadas
+function purgeSessions() {
+  try { db.prepare('DELETE FROM sessions WHERE created_at < ?').run(Date.now() - SESSION_TTL); } catch (e) {}
+}
+purgeSessions();
+setInterval(purgeSessions, 60 * 60 * 1000).unref();
 
 /* ---------- utilidades ---------- */
 function now() { return Date.now(); }
@@ -81,7 +100,7 @@ function readBody(req, limit) {
 }
 function json(res, code, obj) {
   const body = JSON.stringify(obj);
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(body);
 }
 
@@ -96,11 +115,22 @@ function rateLimited(ip) {
   RATE.set(key, w);
   return w.n > 120; // 120 peticiones/minuto por IP
 }
-setInterval(() => { RATE.clear(); }, 60000).unref();
+setInterval(() => { RATE.clear(); LOGIN_FAILS.clear(); }, 60000).unref();
+// Fallos de inicio de sesión: 10 por minuto por IP y nombre de usuario
+const LOGIN_FAILS = new Map();
+function loginBlocked(ip, username) {
+  const k = ip + '|' + String(username || '').toLowerCase();
+  return (LOGIN_FAILS.get(k) || 0) >= 10;
+}
+function loginFailed(ip, username) {
+  const k = ip + '|' + String(username || '').toLowerCase();
+  LOGIN_FAILS.set(k, (LOGIN_FAILS.get(k) || 0) + 1);
+}
 
 /* ---------- validación de usuarios ---------- */
 function validUsername(u) { return /^[A-Za-z0-9_ .\-áéíóúñÁÉÍÓÚÑ]{2,20}$/.test(String(u || '')); }
-function validPassword(p) { return typeof p === 'string' && p.length >= 4 && p.length <= 64; }
+// Las cuentas nuevas necesitan 8 caracteres; las antiguas siguen entrando con la suya.
+function validPassword(p) { return typeof p === 'string' && p.length >= 8 && p.length <= 64; }
 
 function findUser(username) {
   return db.prepare('SELECT * FROM users WHERE username = ?').get(String(username).toLowerCase());
@@ -139,6 +169,25 @@ function scoreOf(state) {
   }
 }
 
+/* Comprobaciones del guardado que sube el cliente */
+function structurallyValid(o) {
+  if (!o || typeof o !== 'object' || !o.currencies || !o.meta) return false;
+  const c = o.currencies;
+  const nums = [c.cash, c.novaCoins, c.xp, c.level, c.legacy, o.bank?.balance,
+    o.social?.followers, o.bots?.count];
+  // Los campos que faltan cuentan como 0; los presentes deben ser números finitos y no negativos.
+  return nums.every(n => n === undefined || (typeof n === 'number' && isFinite(n) && n >= 0 && n < 1e15));
+}
+/* ¿Es verosímil el salto respecto a la última referencia aceptada?
+   Margen generoso: el juego es incremental y tiene progreso sin conexión. */
+function plausible(prev, sc, t) {
+  if (!prev || !prev.base_at) return sc.power <= 250000 && sc.elo <= 3000;
+  const minutes = Math.max(1, (t - prev.base_at) / 60000);
+  const maxPower = prev.base_power * (1 + 0.5 * minutes) + 20000 * minutes + 50000;
+  const maxElo = prev.base_elo + 300 + 100 * minutes;
+  return sc.power <= maxPower && sc.elo <= maxElo;
+}
+
 /* ---------- manejador de API ---------- */
 async function handleApi(req, res, url) {
   const ip = req.socket.remoteAddress || '0.0.0.0';
@@ -152,7 +201,7 @@ async function handleApi(req, res, url) {
     try { body = await readBody(req, 4096); } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
     const username = String(body.username || '').trim();
     if (!validUsername(username)) return json(res, 400, { ok: false, error: 'Nombre no válido (2-20 caracteres, sin símbolos raros).' });
-    if (!validPassword(body.password)) return json(res, 400, { ok: false, error: 'La contraseña debe tener al menos 4 caracteres.' });
+    if (!validPassword(body.password)) return json(res, 400, { ok: false, error: 'La contraseña debe tener entre 8 y 64 caracteres.' });
     const lower = username.toLowerCase();
     const exists = db.prepare('SELECT id FROM users WHERE username = ?').get(lower);
     if (exists) return json(res, 409, { ok: false, error: 'Ese nombre de usuario ya existe.' });
@@ -170,12 +219,16 @@ async function handleApi(req, res, url) {
   if (p === '/api/login' && method === 'POST') {
     let body;
     try { body = await readBody(req, 4096); } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+    if (loginBlocked(ip, body.username)) return json(res, 429, { ok: false, error: 'Demasiados intentos. Espera un minuto.' });
+    if (typeof body.password !== 'string' || body.password.length > 64) {
+      loginFailed(ip, body.username);
+      return json(res, 401, { ok: false, error: 'Usuario o contraseña incorrectos.' });
+    }
     const u = findUser(body.username);
-    if (!u) return json(res, 401, { ok: false, error: 'Usuario o contraseña incorrectos.' });
-    const salt = crypto.randomBytes(16).toString('hex');
-    const h1 = scryptPwd(body.password, u.pwd_salt);
-    const h2 = scryptPwd(body.password, salt); // tiempo constante a prueba de timing
-    if (!crypto.timingSafeEqual(Buffer.from(h1, 'hex'), Buffer.from(u.pwd_hash, 'hex'))) {
+    // Con usuario inexistente se calcula igualmente un hash para no revelar qué nombres existen.
+    const h1 = scryptPwd(body.password, u ? u.pwd_salt : crypto.randomBytes(16).toString('hex'));
+    if (!u || !crypto.timingSafeEqual(Buffer.from(h1, 'hex'), Buffer.from(u.pwd_hash, 'hex'))) {
+      loginFailed(ip, body.username);
       return json(res, 401, { ok: false, error: 'Usuario o contraseña incorrectos.' });
     }
     const token = newToken();
@@ -184,10 +237,12 @@ async function handleApi(req, res, url) {
   }
 
   // ---- sesión ---- 
-  const auth = url.searchParams.get('token');
+  // El token viaja en la cabecera Authorization: Bearer <token>, nunca en la URL.
+  const m = /^Bearer\s+([a-f0-9]{64})$/i.exec(req.headers['authorization'] || '');
+  const auth = m ? m[1] : null;
   let session = null;
   if (auth) {
-    session = db.prepare('SELECT s.token, s.user_id, u.username, u.avatar FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?').get(auth);
+    session = db.prepare('SELECT s.token, s.user_id, u.username, u.avatar FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.created_at >= ?').get(auth, now() - SESSION_TTL);
     if (session) db.prepare('UPDATE users SET last_active = ? WHERE id = ?').run(now(), session.user_id);
   }
   const ONLINE_WINDOW = 5 * 60 * 1000; // 5 min
@@ -254,9 +309,20 @@ async function handleApi(req, res, url) {
     if (typeof body.data !== 'string' || body.data.length < 50 || body.data.length > 500000) {
       return json(res, 400, { ok: false, error: 'Guardado no válido.' });
     }
-    db.prepare('INSERT INTO saves (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
-      .run(session.user_id, body.data, now());
-    return json(res, 200, { ok: true });
+    const st = parseState(body.data);
+    if (!st || !structurallyValid(st)) return json(res, 400, { ok: false, error: 'Guardado no válido.' });
+    const prev = db.prepare('SELECT base_power, base_elo, base_at FROM saves WHERE user_id = ?').get(session.user_id);
+    const sc = scoreOf(st);
+    const t = now();
+    const ranked = plausible(prev, sc, t);
+    // Un guardado inverosímil se conserva (no se pierde progreso) pero no entra en el ranking.
+    // La referencia solo avanza con guardados verosímiles; con el tiempo el margen vuelve a crecer.
+    const base = ranked ? { p: sc.power, e: sc.elo, at: t } : { p: prev.base_power, e: prev.base_elo, at: prev.base_at };
+    db.prepare(`INSERT INTO saves (user_id, data, updated_at, ranked, base_power, base_elo, base_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at, ranked = excluded.ranked,
+      base_power = excluded.base_power, base_elo = excluded.base_elo, base_at = excluded.base_at`)
+      .run(session.user_id, body.data, t, ranked ? 1 : 0, base.p, base.e, base.at);
+    return json(res, 200, { ok: true, ranked });
   }
 
   // ---- búsqueda de usuarios (amigos) ----
@@ -264,8 +330,9 @@ async function handleApi(req, res, url) {
     if (!session) return json(res, 401, { ok: false, error: 'Sesión no válida.' });
     const q = String(url.searchParams.get('q') || '').toLowerCase().trim();
     if (!q) return json(res, 200, { ok: true, list: [] });
-    const all = db.prepare('SELECT * FROM users WHERE id != ?').all(session.user_id);
-    const out = all.filter(u => u.username.indexOf(q) !== -1).slice(0, 20).map(u => profileOf(u, session.user_id));
+    const like = '%' + q.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+    const out = db.prepare("SELECT * FROM users WHERE id != ? AND username LIKE ? ESCAPE '\\' LIMIT 20").all(session.user_id, like)
+      .map(u => profileOf(u, session.user_id));
     return json(res, 200, { ok: true, list: out });
   }
 
@@ -336,7 +403,7 @@ async function handleApi(req, res, url) {
 
   // ---- rankings ----
   if (p === '/api/rankings' && method === 'GET') {    const type = url.searchParams.get('type') === 'elo' ? 'elo' : 'power';
-    const rows = db.prepare('SELECT u.username, u.avatar, s.data FROM users u LEFT JOIN saves s ON s.user_id = u.id').all();
+    const rows = db.prepare('SELECT u.username, u.avatar, s.data FROM users u LEFT JOIN saves s ON s.user_id = u.id WHERE s.ranked IS NULL OR s.ranked = 1').all();
     const out = [];
     for (const r of rows) {
       let sc = { power: 0, elo: 400, level: 1 };
@@ -357,25 +424,50 @@ async function handleApi(req, res, url) {
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.glb': 'model/gltf-binary',
+  '.wav': 'audio/wav',
   '.txt': 'text/plain; charset=utf-8'
 };
+// Solo se sirve lo que el juego necesita. Nunca server/, .git/, tests ni la base de datos.
+const PUBLIC_FILES = new Set(['/index.html', '/favicon.ico']);
+const PUBLIC_DIRS = ['/css/', '/js/', '/art/', '/assets/'];
+function isPublic(rel) {
+  if (PUBLIC_FILES.has(rel)) return true;
+  if (!PUBLIC_DIRS.some(d => rel.startsWith(d))) return false;
+  return Object.prototype.hasOwnProperty.call(MIME, path.extname(rel).toLowerCase());
+}
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+    "img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; " +
+    "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+};
 function serveStatic(req, res, url) {
-  let rel = decodeURIComponent(url.pathname);
+  let rel;
+  try { rel = decodeURIComponent(url.pathname); } catch (e) { res.writeHead(400, SECURITY_HEADERS); res.end('Bad request'); return; }
   if (rel === '/') rel = '/index.html';
-  let file = path.normalize(path.join(ROOT, rel));
-  if (!file.startsWith(ROOT)) { res.writeHead(403); res.end('Forbidden'); return; }
+  rel = path.posix.normalize(rel.replace(/\\/g, '/'));
+  const file = path.join(STATIC_ROOT, rel);
+  if (rel.includes('\0') || !file.startsWith(STATIC_ROOT + path.sep) || !isPublic(rel)) {
+    res.writeHead(404, SECURITY_HEADERS); res.end('Not found'); return;
+  }
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); res.end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
-    res.end(data);
+    if (err) { res.writeHead(404, SECURITY_HEADERS); res.end('Not found'); return; }
+    res.writeHead(200, Object.assign({ 'Content-Type': MIME[path.extname(file).toLowerCase()] }, SECURITY_HEADERS));
+    res.end(req.method === 'HEAD' ? undefined : data);
   });
 }
 
@@ -401,5 +493,6 @@ server.listen(PORT, () => {
   console.log('  NovaVista 2004 — servidor en línea');
   console.log('  Juego:   http://localhost:' + PORT);
   console.log('  BD:      ' + DB_PATH + ' (SQLite)');
+  console.log('  Sirve:   ' + STATIC_ROOT);
   console.log('══════════════════════════════════════════════');
 });

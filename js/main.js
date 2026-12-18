@@ -76,8 +76,9 @@
     NS.Desktop.refresh();
     NS.Desktop.buildIcons();
     NS.Audio.setEnabled(S.settings.sound);
-    NS.Audio.startup();
-    NS.Score.begin();
+    // El sonido es opcional: un fallo de audio no debe impedir entrar al escritorio.
+    try { NS.Audio.startup(); } catch (e) {}
+    try { NS.Score.begin(); } catch (e) {}
     NS.Taskbar.buildStartMenu();
     NS.Taskbar.refreshTray();
     NS.Taskbar.updateLanguage();
